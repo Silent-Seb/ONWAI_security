@@ -21,29 +21,38 @@ use super::{
 };
 use crate::out::Report;
 
-fn h<const N: usize>(text: &str, what: &'static str, flag: &str) -> Result<[u8; N], String> {
+pub(crate) fn h<const N: usize>(
+    text: &str,
+    what: &'static str,
+    flag: &str,
+) -> Result<[u8; N], String> {
     hex::decode_array::<N>(text, what).map_err(|e| format!("{flag}: {e}"))
 }
 
-fn plmn(text: &str) -> Result<Plmn, String> {
+pub(crate) fn plmn(text: &str) -> Result<Plmn, String> {
     Plmn::parse(text)
         .map_err(|e| format!("--plmn: {e} (MCC+MNC digits, for example 00101 or 310260)"))
 }
 
-fn count(text: &str, flag: &str) -> Result<u32, String> {
+pub(crate) fn count(text: &str, flag: &str) -> Result<u32, String> {
     parse_count(text).map_err(|e| e.replacen("--count", flag, 1))
 }
 
-fn cipher_alg(text: &str) -> Result<CipherAlg, String> {
+pub(crate) fn cipher_alg(text: &str) -> Result<CipherAlg, String> {
     CipherAlg::parse(text).ok_or_else(|| format!("--enc {text:?}: expected 0-3 or eea0..eea3"))
 }
 
-fn int_alg(text: &str) -> Result<IntegrityAlg, String> {
+pub(crate) fn int_alg(text: &str) -> Result<IntegrityAlg, String> {
     IntegrityAlg::parse(text).ok_or_else(|| format!("--int {text:?}: expected 0-3 or eia0..eia3"))
 }
 
 /// Adds FC, S and the HMAC key (with `--explain`).
-fn trace(r: &mut Report, input: &KdfInput, key: &[u8], explain: bool) -> Result<(), String> {
+pub(crate) fn trace(
+    r: &mut Report,
+    input: &KdfInput,
+    key: &[u8],
+    explain: bool,
+) -> Result<(), String> {
     if explain {
         let s = input.s().map_err(|e| e.to_string())?;
         r.field(

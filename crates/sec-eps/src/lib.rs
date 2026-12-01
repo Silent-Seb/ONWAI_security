@@ -36,5 +36,6 @@ pub mod annex_a;
 mod error;
 pub mod hierarchy;
 pub mod keys;
+pub mod non3gpp;
 
 pub use error::Error;

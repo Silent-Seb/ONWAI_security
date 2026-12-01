@@ -1,8 +1,8 @@
 //! Fixed-size public values that travel over the air or between nodes in clear: RAND and AUTN.
 //! (Unlike keys they may be printed and compared without constant-time care.)
 
-use crate::{error::Error, hex};
-
+/// Defines a public (non-secret) fixed-size value type: `public_bytes!(ResStar, 16, "RES*");`.
+#[macro_export]
 macro_rules! public_bytes {
     ($name:ident, $len:expr, $doc:expr) => {
         #[doc = $doc]
@@ -11,12 +11,12 @@ macro_rules! public_bytes {
 
         impl $name {
             /// Parses hex text of the exact length.
-            pub fn from_hex(text: &str) -> Result<Self, Error> {
-                hex::decode_array::<$len>(text, stringify!($name)).map(Self)
+            pub fn from_hex(text: &str) -> Result<Self, $crate::Error> {
+                $crate::hex::decode_array::<$len>(text, stringify!($name)).map(Self)
             }
             /// Lower-case hex.
             pub fn to_hex(&self) -> String {
-                hex::encode(&self.0)
+                $crate::hex::encode(&self.0)
             }
             /// The octets.
             pub fn as_bytes(&self) -> &[u8; $len] {

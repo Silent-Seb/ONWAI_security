@@ -1,0 +1,2992 @@
+{
+ "description": "TS 33.501 Annex A key derivations, computed by tools/gen_5gs_vectors.py (independent Python oracle)",
+ "source": "TS 33.501 Annex A, TS 33.220 B.2.0, TS 24.501 9.12.1 (SNN); chains from the TS 35.208 test sets",
+ "cases": [
+  {
+   "name": "A.2 KAUSF from TS 35.208 4.3.2 test set 2, 00101",
+   "fn": "kausf",
+   "in": {
+    "ck": "b40ba9a3c58b2a05bbf0d987b21bf8cb",
+    "ik": "f769bcd751044604127672711c6d3441",
+    "snn": "5G:mnc001.mcc001.3gppnetwork.org",
+    "sqn_xor_ak": "55f328b43577"
+   },
+   "s": "6a35473a6d6e633030312e6d63633030312e336770706e6574776f726b2e6f7267002055f328b435770006",
+   "out": "474698caf02cc715db2ec0726510cfee6caa5bb1a649cb01224f2e23af94de1b"
+  },
+  {
+   "name": "A.3 CK',IK' from TS 35.208 4.3.2 test set 2, 00101",
+   "fn": "ck_ik_prime",
+   "in": {
+    "ck": "b40ba9a3c58b2a05bbf0d987b21bf8cb",
+    "ik": "f769bcd751044604127672711c6d3441",
+    "snn": "5G:mnc001.mcc001.3gppnetwork.org",
+    "sqn_xor_ak": "55f328b43577"
+   },
+   "s": "2035473a6d6e633030312e6d63633030312e336770706e6574776f726b2e6f7267002055f328b435770006",
+   "out": "2def1303f911a1dbf383c5c43603af11ed618c501a81783428dbcb39707d5532"
+  },
+  {
+   "name": "A.4 RES* from TS 35.208 4.3.2 test set 2, 00101",
+   "fn": "res_star",
+   "in": {
+    "ck": "b40ba9a3c58b2a05bbf0d987b21bf8cb",
+    "ik": "f769bcd751044604127672711c6d3441",
+    "snn": "5G:mnc001.mcc001.3gppnetwork.org",
+    "rand": "23553cbe9637a89d218ae64dae47bf35",
+    "res": "a54211d5e3ba50bf"
+   },
+   "s": "6b35473a6d6e633030312e6d63633030312e336770706e6574776f726b2e6f7267002023553cbe9637a89d218ae64dae47bf350010a54211d5e3ba50bf0008",
+   "out": "f236a7417272bfb2d66d4d670733b527"
+  },
+  {
+   "name": "A.5 HRES* from TS 35.208 4.3.2 test set 2, 00101",
+   "fn": "hres_star",
+   "in": {
+    "rand": "23553cbe9637a89d218ae64dae47bf35",
+    "res_star": "f236a7417272bfb2d66d4d670733b527"
+   },
+   "s": "23553cbe9637a89d218ae64dae47bf35f236a7417272bfb2d66d4d670733b527",
+   "out": "20a71900b01776bfd773e8c15a825446"
+  },
+  {
+   "name": "A.6 KSEAF from TS 35.208 4.3.2 test set 2, 00101",
+   "fn": "kseaf",
+   "in": {
+    "kausf": "474698caf02cc715db2ec0726510cfee6caa5bb1a649cb01224f2e23af94de1b",
+    "snn": "5G:mnc001.mcc001.3gppnetwork.org"
+   },
+   "s": "6c35473a6d6e633030312e6d63633030312e336770706e6574776f726b2e6f72670020",
+   "out": "8dff166c02edd5b177950d50cdd3fe93756cc53951856a95cb5ee9aabd35e220"
+  },
+  {
+   "name": "A.7 KAMF from TS 35.208 4.3.2 test set 2, 00101",
+   "fn": "kamf",
+   "in": {
+    "kseaf": "8dff166c02edd5b177950d50cdd3fe93756cc53951856a95cb5ee9aabd35e220",
+    "supi": "001010000000001",
+    "abba": "0000"
+   },
+   "s": "6d303031303130303030303030303031000f00000002",
+   "out": "daae216bc3dc9c6e0db9e56d2b744ea247d67eed51fdf2411847d056ec45a666"
+  },
+  {
+   "name": "A.9 KgNB from TS 35.208 4.3.2 test set 2, 00101, UL COUNT 913351",
+   "fn": "access_key",
+   "in": {
+    "kamf": "daae216bc3dc9c6e0db9e56d2b744ea247d67eed51fdf2411847d056ec45a666",
+    "count": 913351,
+    "access": 1
+   },
+   "s": "6e000defc70004010001",
+   "out": "375c70b293ed7f5a328824cfafbfd0a60397e91177d16303e5357c7c7c61be1f"
+  },
+  {
+   "name": "A.10 NH (first)",
+   "fn": "nh",
+   "in": {
+    "kamf": "daae216bc3dc9c6e0db9e56d2b744ea247d67eed51fdf2411847d056ec45a666",
+    "sync": "375c70b293ed7f5a328824cfafbfd0a60397e91177d16303e5357c7c7c61be1f"
+   },
+   "s": "6f375c70b293ed7f5a328824cfafbfd0a60397e91177d16303e5357c7c7c61be1f0020",
+   "out": "823271e4d99ad837180a490cd0876bb920a7b17ee824ae67d5773ed3df964fc3"
+  },
+  {
+   "name": "A.8 algorithm key type 1 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "daae216bc3dc9c6e0db9e56d2b744ea247d67eed51fdf2411847d056ec45a666",
+    "type": 1,
+    "alg": 2
+   },
+   "s": "69010001020001",
+   "out": "d4c73a6303aa6b0cae734c0518134f1e"
+  },
+  {
+   "name": "A.8 algorithm key type 2 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "daae216bc3dc9c6e0db9e56d2b744ea247d67eed51fdf2411847d056ec45a666",
+    "type": 2,
+    "alg": 2
+   },
+   "s": "69020001020001",
+   "out": "06c661bdcb505f1690bea90685d939f5"
+  },
+  {
+   "name": "A.8 algorithm key type 3 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "375c70b293ed7f5a328824cfafbfd0a60397e91177d16303e5357c7c7c61be1f",
+    "type": 3,
+    "alg": 2
+   },
+   "s": "69030001020001",
+   "out": "0bcadad73eb4f390b59104fe2891602f"
+  },
+  {
+   "name": "A.8 algorithm key type 4 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "375c70b293ed7f5a328824cfafbfd0a60397e91177d16303e5357c7c7c61be1f",
+    "type": 4,
+    "alg": 2
+   },
+   "s": "69040001020001",
+   "out": "3433c1f06eeb57053553e058979a285f"
+  },
+  {
+   "name": "A.8 algorithm key type 5 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "375c70b293ed7f5a328824cfafbfd0a60397e91177d16303e5357c7c7c61be1f",
+    "type": 5,
+    "alg": 2
+   },
+   "s": "69050001020001",
+   "out": "d6f8ca55f44ce2d965f0290da09b70d5"
+  },
+  {
+   "name": "A.8 algorithm key type 6 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "375c70b293ed7f5a328824cfafbfd0a60397e91177d16303e5357c7c7c61be1f",
+    "type": 6,
+    "alg": 2
+   },
+   "s": "69060001020001",
+   "out": "38f44d06e3f7c8cc4d7ebb22e080ffd3"
+  },
+  {
+   "name": "A.2 KAUSF from TS 35.208 4.3.3 test set 3, 310260",
+   "fn": "kausf",
+   "in": {
+    "ck": "5dbdbb2954e8f3cde665b046179a5098",
+    "ik": "59a92d3b476a0443487055cf88b2307b",
+    "snn": "5G:mnc260.mcc310.3gppnetwork.org",
+    "sqn_xor_ak": "ae4a3a9b4c97"
+   },
+   "s": "6a35473a6d6e633236302e6d63633331302e336770706e6574776f726b2e6f72670020ae4a3a9b4c970006",
+   "out": "d7b472f5ea519eb0ccfa40eb29977c5731199d58ef290fa9602d7cfc00b6de54"
+  },
+  {
+   "name": "A.3 CK',IK' from TS 35.208 4.3.3 test set 3, 310260",
+   "fn": "ck_ik_prime",
+   "in": {
+    "ck": "5dbdbb2954e8f3cde665b046179a5098",
+    "ik": "59a92d3b476a0443487055cf88b2307b",
+    "snn": "5G:mnc260.mcc310.3gppnetwork.org",
+    "sqn_xor_ak": "ae4a3a9b4c97"
+   },
+   "s": "2035473a6d6e633236302e6d63633331302e336770706e6574776f726b2e6f72670020ae4a3a9b4c970006",
+   "out": "7544cb474f2b273f7bb63308abbfb217c6f7285642cfade2dd6a688d75664318"
+  },
+  {
+   "name": "A.4 RES* from TS 35.208 4.3.3 test set 3, 310260",
+   "fn": "res_star",
+   "in": {
+    "ck": "5dbdbb2954e8f3cde665b046179a5098",
+    "ik": "59a92d3b476a0443487055cf88b2307b",
+    "snn": "5G:mnc260.mcc310.3gppnetwork.org",
+    "rand": "9f7c8d021accf4db213ccff0c7f71a6a",
+    "res": "8011c48c0c214ed2"
+   },
+   "s": "6b35473a6d6e633236302e6d63633331302e336770706e6574776f726b2e6f726700209f7c8d021accf4db213ccff0c7f71a6a00108011c48c0c214ed20008",
+   "out": "3fcfebba935e9e769a5f1359105cbc50"
+  },
+  {
+   "name": "A.5 HRES* from TS 35.208 4.3.3 test set 3, 310260",
+   "fn": "hres_star",
+   "in": {
+    "rand": "9f7c8d021accf4db213ccff0c7f71a6a",
+    "res_star": "3fcfebba935e9e769a5f1359105cbc50"
+   },
+   "s": "9f7c8d021accf4db213ccff0c7f71a6a3fcfebba935e9e769a5f1359105cbc50",
+   "out": "82febd93c595ca4cf879a6f5b2e30a2d"
+  },
+  {
+   "name": "A.6 KSEAF from TS 35.208 4.3.3 test set 3, 310260",
+   "fn": "kseaf",
+   "in": {
+    "kausf": "d7b472f5ea519eb0ccfa40eb29977c5731199d58ef290fa9602d7cfc00b6de54",
+    "snn": "5G:mnc260.mcc310.3gppnetwork.org"
+   },
+   "s": "6c35473a6d6e633236302e6d63633331302e336770706e6574776f726b2e6f72670020",
+   "out": "ef2b71f680da2348e2b4b856b8308d81008f2134dc738457f064c5d33b09aff6"
+  },
+  {
+   "name": "A.7 KAMF from TS 35.208 4.3.3 test set 3, 310260",
+   "fn": "kamf",
+   "in": {
+    "kseaf": "ef2b71f680da2348e2b4b856b8308d81008f2134dc738457f064c5d33b09aff6",
+    "supi": "310260123456789",
+    "abba": "0000"
+   },
+   "s": "6d333130323630313233343536373839000f00000002",
+   "out": "deb7ab46566b41bd36971921a2ea908420dc246c3a894b18f545037a8f7d05be"
+  },
+  {
+   "name": "A.9 KgNB from TS 35.208 4.3.3 test set 3, 310260, UL COUNT 3166985",
+   "fn": "access_key",
+   "in": {
+    "kamf": "deb7ab46566b41bd36971921a2ea908420dc246c3a894b18f545037a8f7d05be",
+    "count": 3166985,
+    "access": 1
+   },
+   "s": "6e003053090004010001",
+   "out": "e5574f18c5a7259ce671ce0e573cd0b14184b56440fa1dda404ece4ce760f5df"
+  },
+  {
+   "name": "A.10 NH (first)",
+   "fn": "nh",
+   "in": {
+    "kamf": "deb7ab46566b41bd36971921a2ea908420dc246c3a894b18f545037a8f7d05be",
+    "sync": "e5574f18c5a7259ce671ce0e573cd0b14184b56440fa1dda404ece4ce760f5df"
+   },
+   "s": "6fe5574f18c5a7259ce671ce0e573cd0b14184b56440fa1dda404ece4ce760f5df0020",
+   "out": "c56f291fe6814c41d92d931104d932ae7781dd503b652931d72783797a0fb8be"
+  },
+  {
+   "name": "A.8 algorithm key type 1 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "deb7ab46566b41bd36971921a2ea908420dc246c3a894b18f545037a8f7d05be",
+    "type": 1,
+    "alg": 2
+   },
+   "s": "69010001020001",
+   "out": "4bca4f1051ac4079568be5640ab26819"
+  },
+  {
+   "name": "A.8 algorithm key type 2 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "deb7ab46566b41bd36971921a2ea908420dc246c3a894b18f545037a8f7d05be",
+    "type": 2,
+    "alg": 2
+   },
+   "s": "69020001020001",
+   "out": "b24e1a71c0e99beaf1b235f03ee7dc8c"
+  },
+  {
+   "name": "A.8 algorithm key type 3 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "e5574f18c5a7259ce671ce0e573cd0b14184b56440fa1dda404ece4ce760f5df",
+    "type": 3,
+    "alg": 2
+   },
+   "s": "69030001020001",
+   "out": "e6141183591e3a1d3f43a014107ee214"
+  },
+  {
+   "name": "A.8 algorithm key type 4 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "e5574f18c5a7259ce671ce0e573cd0b14184b56440fa1dda404ece4ce760f5df",
+    "type": 4,
+    "alg": 2
+   },
+   "s": "69040001020001",
+   "out": "fd39af6e4df4a64a956c1336188879bf"
+  },
+  {
+   "name": "A.8 algorithm key type 5 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "e5574f18c5a7259ce671ce0e573cd0b14184b56440fa1dda404ece4ce760f5df",
+    "type": 5,
+    "alg": 2
+   },
+   "s": "69050001020001",
+   "out": "e79b54046864207fce4d6a15fb00fff2"
+  },
+  {
+   "name": "A.8 algorithm key type 6 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "e5574f18c5a7259ce671ce0e573cd0b14184b56440fa1dda404ece4ce760f5df",
+    "type": 6,
+    "alg": 2
+   },
+   "s": "69060001020001",
+   "out": "5c55340c0fd2395ccc710b3fb9615733"
+  },
+  {
+   "name": "A.2 KAUSF from TS 35.208 4.3.4 test set 4, 26202",
+   "fn": "kausf",
+   "in": {
+    "ck": "e203edb3971574f5a94b0d61b816345d",
+    "ik": "0c4524adeac041c4dd830d20854fc46b",
+    "snn": "5G:mnc002.mcc262.3gppnetwork.org",
+    "sqn_xor_ak": "fbd98a0b3c86"
+   },
+   "s": "6a35473a6d6e633030322e6d63633236322e336770706e6574776f726b2e6f72670020fbd98a0b3c860006",
+   "out": "f3901272fcedb7a128f1d6420bdb1f1dda1baeb82ef1bd8a853d4cada6e8a226"
+  },
+  {
+   "name": "A.3 CK',IK' from TS 35.208 4.3.4 test set 4, 26202",
+   "fn": "ck_ik_prime",
+   "in": {
+    "ck": "e203edb3971574f5a94b0d61b816345d",
+    "ik": "0c4524adeac041c4dd830d20854fc46b",
+    "snn": "5G:mnc002.mcc262.3gppnetwork.org",
+    "sqn_xor_ak": "fbd98a0b3c86"
+   },
+   "s": "2035473a6d6e633030322e6d63633236322e336770706e6574776f726b2e6f72670020fbd98a0b3c860006",
+   "out": "637bc5eb8e0dd7a4dd07de598b5bd6d2c45ff1dffae0a27048d979efbed5af3c"
+  },
+  {
+   "name": "A.4 RES* from TS 35.208 4.3.4 test set 4, 26202",
+   "fn": "res_star",
+   "in": {
+    "ck": "e203edb3971574f5a94b0d61b816345d",
+    "ik": "0c4524adeac041c4dd830d20854fc46b",
+    "snn": "5G:mnc002.mcc262.3gppnetwork.org",
+    "rand": "ce83dbc54ac0274a157c17f80d017bd6",
+    "res": "f365cd683cd92e96"
+   },
+   "s": "6b35473a6d6e633030322e6d63633236322e336770706e6574776f726b2e6f72670020ce83dbc54ac0274a157c17f80d017bd60010f365cd683cd92e960008",
+   "out": "75b0a414f9026bbe23ece52164f7fde4"
+  },
+  {
+   "name": "A.5 HRES* from TS 35.208 4.3.4 test set 4, 26202",
+   "fn": "hres_star",
+   "in": {
+    "rand": "ce83dbc54ac0274a157c17f80d017bd6",
+    "res_star": "75b0a414f9026bbe23ece52164f7fde4"
+   },
+   "s": "ce83dbc54ac0274a157c17f80d017bd675b0a414f9026bbe23ece52164f7fde4",
+   "out": "86da7d53e7dcf87ba6fb0662cf3657b7"
+  },
+  {
+   "name": "A.6 KSEAF from TS 35.208 4.3.4 test set 4, 26202",
+   "fn": "kseaf",
+   "in": {
+    "kausf": "f3901272fcedb7a128f1d6420bdb1f1dda1baeb82ef1bd8a853d4cada6e8a226",
+    "snn": "5G:mnc002.mcc262.3gppnetwork.org"
+   },
+   "s": "6c35473a6d6e633030322e6d63633236322e336770706e6574776f726b2e6f72670020",
+   "out": "7674b7aa2835f919ac4dad098ff35ad7c42cbf210be7eeb82b0bd782c7450850"
+  },
+  {
+   "name": "A.7 KAMF from TS 35.208 4.3.4 test set 4, 26202",
+   "fn": "kamf",
+   "in": {
+    "kseaf": "7674b7aa2835f919ac4dad098ff35ad7c42cbf210be7eeb82b0bd782c7450850",
+    "supi": "262021234567",
+    "abba": "0000"
+   },
+   "s": "6d323632303231323334353637000c00000002",
+   "out": "75e90ca37f64bdfebf15f20812a68af66b296866191b4a4706a3428821b15ed3"
+  },
+  {
+   "name": "A.9 KgNB from TS 35.208 4.3.4 test set 4, 26202, UL COUNT 2485816",
+   "fn": "access_key",
+   "in": {
+    "kamf": "75e90ca37f64bdfebf15f20812a68af66b296866191b4a4706a3428821b15ed3",
+    "count": 2485816,
+    "access": 1
+   },
+   "s": "6e0025ee380004010001",
+   "out": "f723d1c7c47f4041e6d94fefe2b53ea2996acdf1564df8d883905510daea093c"
+  },
+  {
+   "name": "A.10 NH (first)",
+   "fn": "nh",
+   "in": {
+    "kamf": "75e90ca37f64bdfebf15f20812a68af66b296866191b4a4706a3428821b15ed3",
+    "sync": "f723d1c7c47f4041e6d94fefe2b53ea2996acdf1564df8d883905510daea093c"
+   },
+   "s": "6ff723d1c7c47f4041e6d94fefe2b53ea2996acdf1564df8d883905510daea093c0020",
+   "out": "1cf22bb1033c37dc96a2bdc09a022cd2331f1bf10123f5da282a7edb347233f4"
+  },
+  {
+   "name": "A.8 algorithm key type 1 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "75e90ca37f64bdfebf15f20812a68af66b296866191b4a4706a3428821b15ed3",
+    "type": 1,
+    "alg": 2
+   },
+   "s": "69010001020001",
+   "out": "e0062cb4b627d04e9c9bd69cee0d156e"
+  },
+  {
+   "name": "A.8 algorithm key type 2 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "75e90ca37f64bdfebf15f20812a68af66b296866191b4a4706a3428821b15ed3",
+    "type": 2,
+    "alg": 2
+   },
+   "s": "69020001020001",
+   "out": "c4a38adce393e0e34f7425ccf994a7cd"
+  },
+  {
+   "name": "A.8 algorithm key type 3 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "f723d1c7c47f4041e6d94fefe2b53ea2996acdf1564df8d883905510daea093c",
+    "type": 3,
+    "alg": 2
+   },
+   "s": "69030001020001",
+   "out": "9643cb4e960858e15725c915a475e84f"
+  },
+  {
+   "name": "A.8 algorithm key type 4 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "f723d1c7c47f4041e6d94fefe2b53ea2996acdf1564df8d883905510daea093c",
+    "type": 4,
+    "alg": 2
+   },
+   "s": "69040001020001",
+   "out": "027d4049c39628921baaa3a0b781b216"
+  },
+  {
+   "name": "A.8 algorithm key type 5 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "f723d1c7c47f4041e6d94fefe2b53ea2996acdf1564df8d883905510daea093c",
+    "type": 5,
+    "alg": 2
+   },
+   "s": "69050001020001",
+   "out": "140c1a8d01e91c7c1d7e8c26e9dca75f"
+  },
+  {
+   "name": "A.8 algorithm key type 6 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "f723d1c7c47f4041e6d94fefe2b53ea2996acdf1564df8d883905510daea093c",
+    "type": 6,
+    "alg": 2
+   },
+   "s": "69060001020001",
+   "out": "b728a024521d6d50728c0ad0e046aeb7"
+  },
+  {
+   "name": "A.2 KAUSF from TS 35.208 4.3.5 test set 5, 23415",
+   "fn": "kausf",
+   "in": {
+    "ck": "7657766b373d1c2138f307e3de9242f9",
+    "ik": "1c42e960d89b8fa99f2744e0708ccb53",
+    "snn": "5G:mnc015.mcc234.3gppnetwork.org",
+    "sqn_xor_ak": "d961bbd511ae"
+   },
+   "s": "6a35473a6d6e633031352e6d63633233342e336770706e6574776f726b2e6f72670020d961bbd511ae0006",
+   "out": "522188e04aa661cec5c5afaeb886e30bad6f7dd46570fb6557be9652108e75bb"
+  },
+  {
+   "name": "A.3 CK',IK' from TS 35.208 4.3.5 test set 5, 23415",
+   "fn": "ck_ik_prime",
+   "in": {
+    "ck": "7657766b373d1c2138f307e3de9242f9",
+    "ik": "1c42e960d89b8fa99f2744e0708ccb53",
+    "snn": "5G:mnc015.mcc234.3gppnetwork.org",
+    "sqn_xor_ak": "d961bbd511ae"
+   },
+   "s": "2035473a6d6e633031352e6d63633233342e336770706e6574776f726b2e6f72670020d961bbd511ae0006",
+   "out": "ab6064dac23c8d79ded5b1c22b2ec44458afbe1ec3037fd3b724e114eb10b0e6"
+  },
+  {
+   "name": "A.4 RES* from TS 35.208 4.3.5 test set 5, 23415",
+   "fn": "res_star",
+   "in": {
+    "ck": "7657766b373d1c2138f307e3de9242f9",
+    "ik": "1c42e960d89b8fa99f2744e0708ccb53",
+    "snn": "5G:mnc015.mcc234.3gppnetwork.org",
+    "rand": "74b0cd6031a1c8339b2b6ce2b8c4a186",
+    "res": "5860fc1bce351e7e"
+   },
+   "s": "6b35473a6d6e633031352e6d63633233342e336770706e6574776f726b2e6f7267002074b0cd6031a1c8339b2b6ce2b8c4a18600105860fc1bce351e7e0008",
+   "out": "1168aca9c87f240b25b624288bcc24d4"
+  },
+  {
+   "name": "A.5 HRES* from TS 35.208 4.3.5 test set 5, 23415",
+   "fn": "hres_star",
+   "in": {
+    "rand": "74b0cd6031a1c8339b2b6ce2b8c4a186",
+    "res_star": "1168aca9c87f240b25b624288bcc24d4"
+   },
+   "s": "74b0cd6031a1c8339b2b6ce2b8c4a1861168aca9c87f240b25b624288bcc24d4",
+   "out": "2a3d9cb70cfafe2e2b1d84ffa7ba5dcb"
+  },
+  {
+   "name": "A.6 KSEAF from TS 35.208 4.3.5 test set 5, 23415",
+   "fn": "kseaf",
+   "in": {
+    "kausf": "522188e04aa661cec5c5afaeb886e30bad6f7dd46570fb6557be9652108e75bb",
+    "snn": "5G:mnc015.mcc234.3gppnetwork.org"
+   },
+   "s": "6c35473a6d6e633031352e6d63633233342e336770706e6574776f726b2e6f72670020",
+   "out": "0fcc630ff7b8ea85176c3c6cc2256757e9d471bdda7b89cf7b1c9365dfac6362"
+  },
+  {
+   "name": "A.7 KAMF from TS 35.208 4.3.5 test set 5, 23415",
+   "fn": "kamf",
+   "in": {
+    "kseaf": "0fcc630ff7b8ea85176c3c6cc2256757e9d471bdda7b89cf7b1c9365dfac6362",
+    "supi": "234150000000099",
+    "abba": "0000"
+   },
+   "s": "6d323334313530303030303030303939000f00000002",
+   "out": "54bcafb6aabd3039cd0c86e372a0c8b364a77071c8fdcc39c869369b67a539fc"
+  },
+  {
+   "name": "A.9 KgNB from TS 35.208 4.3.5 test set 5, 23415, UL COUNT 16637253",
+   "fn": "access_key",
+   "in": {
+    "kamf": "54bcafb6aabd3039cd0c86e372a0c8b364a77071c8fdcc39c869369b67a539fc",
+    "count": 16637253,
+    "access": 1
+   },
+   "s": "6e00fddd450004010001",
+   "out": "82ee93e10b792eb4edb882563f608c4900372ba6d638257631baa22ab036868c"
+  },
+  {
+   "name": "A.10 NH (first)",
+   "fn": "nh",
+   "in": {
+    "kamf": "54bcafb6aabd3039cd0c86e372a0c8b364a77071c8fdcc39c869369b67a539fc",
+    "sync": "82ee93e10b792eb4edb882563f608c4900372ba6d638257631baa22ab036868c"
+   },
+   "s": "6f82ee93e10b792eb4edb882563f608c4900372ba6d638257631baa22ab036868c0020",
+   "out": "fe3518718bc7a8f4bce436119eee59904e1652cb1f7dc6b351625738de3a7af5"
+  },
+  {
+   "name": "A.8 algorithm key type 1 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "54bcafb6aabd3039cd0c86e372a0c8b364a77071c8fdcc39c869369b67a539fc",
+    "type": 1,
+    "alg": 2
+   },
+   "s": "69010001020001",
+   "out": "7f95f7eec7fa777090a81e9e1f034427"
+  },
+  {
+   "name": "A.8 algorithm key type 2 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "54bcafb6aabd3039cd0c86e372a0c8b364a77071c8fdcc39c869369b67a539fc",
+    "type": 2,
+    "alg": 2
+   },
+   "s": "69020001020001",
+   "out": "a8ce406468a636859b449d5362ebbaab"
+  },
+  {
+   "name": "A.8 algorithm key type 3 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "82ee93e10b792eb4edb882563f608c4900372ba6d638257631baa22ab036868c",
+    "type": 3,
+    "alg": 2
+   },
+   "s": "69030001020001",
+   "out": "fe4322ab15ece19b189037df3e352330"
+  },
+  {
+   "name": "A.8 algorithm key type 4 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "82ee93e10b792eb4edb882563f608c4900372ba6d638257631baa22ab036868c",
+    "type": 4,
+    "alg": 2
+   },
+   "s": "69040001020001",
+   "out": "b0e3bd467ddf51d639985f0e60b2cb6c"
+  },
+  {
+   "name": "A.8 algorithm key type 5 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "82ee93e10b792eb4edb882563f608c4900372ba6d638257631baa22ab036868c",
+    "type": 5,
+    "alg": 2
+   },
+   "s": "69050001020001",
+   "out": "9c25e510b1401c82a1fb30e12abbe7bd"
+  },
+  {
+   "name": "A.8 algorithm key type 6 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "82ee93e10b792eb4edb882563f608c4900372ba6d638257631baa22ab036868c",
+    "type": 6,
+    "alg": 2
+   },
+   "s": "69060001020001",
+   "out": "ae210f6c5d8f80089deb96eca0a5fe8c"
+  },
+  {
+   "name": "A.2 KAUSF from TS 35.208 4.3.6 test set 6, 50501",
+   "fn": "kausf",
+   "in": {
+    "ck": "3f8c7587fe8e4b233af676aede30ba3b",
+    "ik": "a7466cc1e6b2a1337d49d3b66e95d7b4",
+    "snn": "5G:mnc001.mcc505.3gppnetwork.org",
+    "sqn_xor_ak": "04fb6eb891ed"
+   },
+   "s": "6a35473a6d6e633030312e6d63633530352e336770706e6574776f726b2e6f7267002004fb6eb891ed0006",
+   "out": "f7311bbb2284a088cf867a06438ef463a9175c45acb3bb2219f79ac6b1ba8e44"
+  },
+  {
+   "name": "A.3 CK',IK' from TS 35.208 4.3.6 test set 6, 50501",
+   "fn": "ck_ik_prime",
+   "in": {
+    "ck": "3f8c7587fe8e4b233af676aede30ba3b",
+    "ik": "a7466cc1e6b2a1337d49d3b66e95d7b4",
+    "snn": "5G:mnc001.mcc505.3gppnetwork.org",
+    "sqn_xor_ak": "04fb6eb891ed"
+   },
+   "s": "2035473a6d6e633030312e6d63633530352e336770706e6574776f726b2e6f7267002004fb6eb891ed0006",
+   "out": "bafb9d59d38bcf20022f52da8ea8041dc5c69fe949a7db8d21e6288eef301a87"
+  },
+  {
+   "name": "A.4 RES* from TS 35.208 4.3.6 test set 6, 50501",
+   "fn": "res_star",
+   "in": {
+    "ck": "3f8c7587fe8e4b233af676aede30ba3b",
+    "ik": "a7466cc1e6b2a1337d49d3b66e95d7b4",
+    "snn": "5G:mnc001.mcc505.3gppnetwork.org",
+    "rand": "ee6466bc96202c5a557abbeff8babf63",
+    "res": "16c8233f05a0ac28"
+   },
+   "s": "6b35473a6d6e633030312e6d63633530352e336770706e6574776f726b2e6f72670020ee6466bc96202c5a557abbeff8babf63001016c8233f05a0ac280008",
+   "out": "e7674b5efb84230de2deecd802fe3d7f"
+  },
+  {
+   "name": "A.5 HRES* from TS 35.208 4.3.6 test set 6, 50501",
+   "fn": "hres_star",
+   "in": {
+    "rand": "ee6466bc96202c5a557abbeff8babf63",
+    "res_star": "e7674b5efb84230de2deecd802fe3d7f"
+   },
+   "s": "ee6466bc96202c5a557abbeff8babf63e7674b5efb84230de2deecd802fe3d7f",
+   "out": "274ded04faa85e85ec74c7af1431dc87"
+  },
+  {
+   "name": "A.6 KSEAF from TS 35.208 4.3.6 test set 6, 50501",
+   "fn": "kseaf",
+   "in": {
+    "kausf": "f7311bbb2284a088cf867a06438ef463a9175c45acb3bb2219f79ac6b1ba8e44",
+    "snn": "5G:mnc001.mcc505.3gppnetwork.org"
+   },
+   "s": "6c35473a6d6e633030312e6d63633530352e336770706e6574776f726b2e6f72670020",
+   "out": "c9c6501901adf19f25f030efd68cf5fb23a954edbbd1d41f5c095c4ebc003936"
+  },
+  {
+   "name": "A.7 KAMF from TS 35.208 4.3.6 test set 6, 50501",
+   "fn": "kamf",
+   "in": {
+    "kseaf": "c9c6501901adf19f25f030efd68cf5fb23a954edbbd1d41f5c095c4ebc003936",
+    "supi": "505010000000123",
+    "abba": "0000"
+   },
+   "s": "6d353035303130303030303030313233000f00000002",
+   "out": "2bc1469cad09b00b4a0380f1f12cb8589508accf46358dc2fac05b641ed76e72"
+  },
+  {
+   "name": "A.9 KgNB from TS 35.208 4.3.6 test set 6, 50501, UL COUNT 14644842",
+   "fn": "access_key",
+   "in": {
+    "kamf": "2bc1469cad09b00b4a0380f1f12cb8589508accf46358dc2fac05b641ed76e72",
+    "count": 14644842,
+    "access": 1
+   },
+   "s": "6e00df766a0004010001",
+   "out": "5aea1cb8256372cac285391443056a0fc21993d94e2517395e9f0fb6ad7cadac"
+  },
+  {
+   "name": "A.10 NH (first)",
+   "fn": "nh",
+   "in": {
+    "kamf": "2bc1469cad09b00b4a0380f1f12cb8589508accf46358dc2fac05b641ed76e72",
+    "sync": "5aea1cb8256372cac285391443056a0fc21993d94e2517395e9f0fb6ad7cadac"
+   },
+   "s": "6f5aea1cb8256372cac285391443056a0fc21993d94e2517395e9f0fb6ad7cadac0020",
+   "out": "5299438d3348a416d5917bc9b59c9c0c21de6fe9f481ffe5047792b7b13aa371"
+  },
+  {
+   "name": "A.8 algorithm key type 1 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "2bc1469cad09b00b4a0380f1f12cb8589508accf46358dc2fac05b641ed76e72",
+    "type": 1,
+    "alg": 2
+   },
+   "s": "69010001020001",
+   "out": "1c4124a0aebde4609e2df7a992e974c6"
+  },
+  {
+   "name": "A.8 algorithm key type 2 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "2bc1469cad09b00b4a0380f1f12cb8589508accf46358dc2fac05b641ed76e72",
+    "type": 2,
+    "alg": 2
+   },
+   "s": "69020001020001",
+   "out": "9e37d98cfc6fcc2e3f34e9619312d3a3"
+  },
+  {
+   "name": "A.8 algorithm key type 3 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "5aea1cb8256372cac285391443056a0fc21993d94e2517395e9f0fb6ad7cadac",
+    "type": 3,
+    "alg": 2
+   },
+   "s": "69030001020001",
+   "out": "45fb4988d02b0502b5ee7332b1119f4a"
+  },
+  {
+   "name": "A.8 algorithm key type 4 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "5aea1cb8256372cac285391443056a0fc21993d94e2517395e9f0fb6ad7cadac",
+    "type": 4,
+    "alg": 2
+   },
+   "s": "69040001020001",
+   "out": "b1976c3849ae1dd1868c60aa72d00040"
+  },
+  {
+   "name": "A.8 algorithm key type 5 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "5aea1cb8256372cac285391443056a0fc21993d94e2517395e9f0fb6ad7cadac",
+    "type": 5,
+    "alg": 2
+   },
+   "s": "69050001020001",
+   "out": "37534ae0354eac94a10b860873dd6c03"
+  },
+  {
+   "name": "A.8 algorithm key type 6 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "5aea1cb8256372cac285391443056a0fc21993d94e2517395e9f0fb6ad7cadac",
+    "type": 6,
+    "alg": 2
+   },
+   "s": "69060001020001",
+   "out": "9a77c84f24a6fc8513265a82a7a27b38"
+  },
+  {
+   "name": "A.2 KAUSF from TS 35.208 4.3.7 test set 7, 00101",
+   "fn": "kausf",
+   "in": {
+    "ck": "4cd0846020f8fa0731dd47cbdc6be411",
+    "ik": "88ab80a415f15c73711254a1d388f696",
+    "snn": "5G:mnc001.mcc001.3gppnetwork.org",
+    "sqn_xor_ak": "1592c1cb8e17"
+   },
+   "s": "6a35473a6d6e633030312e6d63633030312e336770706e6574776f726b2e6f726700201592c1cb8e170006",
+   "out": "5039f5ff978e068b5fbf25c070087d71f183fe647de1d763d1cd20ef0ff60c7d"
+  },
+  {
+   "name": "A.3 CK',IK' from TS 35.208 4.3.7 test set 7, 00101",
+   "fn": "ck_ik_prime",
+   "in": {
+    "ck": "4cd0846020f8fa0731dd47cbdc6be411",
+    "ik": "88ab80a415f15c73711254a1d388f696",
+    "snn": "5G:mnc001.mcc001.3gppnetwork.org",
+    "sqn_xor_ak": "1592c1cb8e17"
+   },
+   "s": "2035473a6d6e633030312e6d63633030312e336770706e6574776f726b2e6f726700201592c1cb8e170006",
+   "out": "86fa5a4fdb39462637994ffe821bcddc4749a2fd3192f37a05655d2ccd7cbf8d"
+  },
+  {
+   "name": "A.4 RES* from TS 35.208 4.3.7 test set 7, 00101",
+   "fn": "res_star",
+   "in": {
+    "ck": "4cd0846020f8fa0731dd47cbdc6be411",
+    "ik": "88ab80a415f15c73711254a1d388f696",
+    "snn": "5G:mnc001.mcc001.3gppnetwork.org",
+    "rand": "194aa756013896b74b4a2a3b0af4539e",
+    "res": "8c25a16cd918a1df"
+   },
+   "s": "6b35473a6d6e633030312e6d63633030312e336770706e6574776f726b2e6f72670020194aa756013896b74b4a2a3b0af4539e00108c25a16cd918a1df0008",
+   "out": "c143b0f9358e4704a4f0de6b38a22ec3"
+  },
+  {
+   "name": "A.5 HRES* from TS 35.208 4.3.7 test set 7, 00101",
+   "fn": "hres_star",
+   "in": {
+    "rand": "194aa756013896b74b4a2a3b0af4539e",
+    "res_star": "c143b0f9358e4704a4f0de6b38a22ec3"
+   },
+   "s": "194aa756013896b74b4a2a3b0af4539ec143b0f9358e4704a4f0de6b38a22ec3",
+   "out": "3a3b34e38537adfad1f9e83b11367308"
+  },
+  {
+   "name": "A.6 KSEAF from TS 35.208 4.3.7 test set 7, 00101",
+   "fn": "kseaf",
+   "in": {
+    "kausf": "5039f5ff978e068b5fbf25c070087d71f183fe647de1d763d1cd20ef0ff60c7d",
+    "snn": "5G:mnc001.mcc001.3gppnetwork.org"
+   },
+   "s": "6c35473a6d6e633030312e6d63633030312e336770706e6574776f726b2e6f72670020",
+   "out": "86c31b38895c3c093d6c3be680e34176296ed013ef81af74836ba0cebc15dc65"
+  },
+  {
+   "name": "A.7 KAMF from TS 35.208 4.3.7 test set 7, 00101",
+   "fn": "kamf",
+   "in": {
+    "kseaf": "86c31b38895c3c093d6c3be680e34176296ed013ef81af74836ba0cebc15dc65",
+    "supi": "001010000000001",
+    "abba": "0000"
+   },
+   "s": "6d303031303130303030303030303031000f00000002",
+   "out": "16101f331226450df25b94f14836e4507f5a47b0c7cff24026df33b49dc9e981"
+  },
+  {
+   "name": "A.9 KgNB from TS 35.208 4.3.7 test set 7, 00101, UL COUNT 10630978",
+   "fn": "access_key",
+   "in": {
+    "kamf": "16101f331226450df25b94f14836e4507f5a47b0c7cff24026df33b49dc9e981",
+    "count": 10630978,
+    "access": 1
+   },
+   "s": "6e00a237420004010001",
+   "out": "280bcde5ef6a4e2cf2ccfc8cc453afbae696f840523f543e94c8d731e4944017"
+  },
+  {
+   "name": "A.10 NH (first)",
+   "fn": "nh",
+   "in": {
+    "kamf": "16101f331226450df25b94f14836e4507f5a47b0c7cff24026df33b49dc9e981",
+    "sync": "280bcde5ef6a4e2cf2ccfc8cc453afbae696f840523f543e94c8d731e4944017"
+   },
+   "s": "6f280bcde5ef6a4e2cf2ccfc8cc453afbae696f840523f543e94c8d731e49440170020",
+   "out": "827c64e0aa37c5472ae368e508273e5b7a6e7db0024741ec3695f28d73d43e0b"
+  },
+  {
+   "name": "A.8 algorithm key type 1 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "16101f331226450df25b94f14836e4507f5a47b0c7cff24026df33b49dc9e981",
+    "type": 1,
+    "alg": 2
+   },
+   "s": "69010001020001",
+   "out": "8514eeb66bf304c250726c1a9b0d96a1"
+  },
+  {
+   "name": "A.8 algorithm key type 2 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "16101f331226450df25b94f14836e4507f5a47b0c7cff24026df33b49dc9e981",
+    "type": 2,
+    "alg": 2
+   },
+   "s": "69020001020001",
+   "out": "5d53d438be152df0eded3853ef6b3973"
+  },
+  {
+   "name": "A.8 algorithm key type 3 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "280bcde5ef6a4e2cf2ccfc8cc453afbae696f840523f543e94c8d731e4944017",
+    "type": 3,
+    "alg": 2
+   },
+   "s": "69030001020001",
+   "out": "fbb38e98f13c92c8c49bc635485b9407"
+  },
+  {
+   "name": "A.8 algorithm key type 4 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "280bcde5ef6a4e2cf2ccfc8cc453afbae696f840523f543e94c8d731e4944017",
+    "type": 4,
+    "alg": 2
+   },
+   "s": "69040001020001",
+   "out": "89f3b3a849a81144e4ddfc3a0e66fc90"
+  },
+  {
+   "name": "A.8 algorithm key type 5 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "280bcde5ef6a4e2cf2ccfc8cc453afbae696f840523f543e94c8d731e4944017",
+    "type": 5,
+    "alg": 2
+   },
+   "s": "69050001020001",
+   "out": "32ef1c34b54f4bce03a8871dc52bf8db"
+  },
+  {
+   "name": "A.8 algorithm key type 6 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "280bcde5ef6a4e2cf2ccfc8cc453afbae696f840523f543e94c8d731e4944017",
+    "type": 6,
+    "alg": 2
+   },
+   "s": "69060001020001",
+   "out": "51adf7439c9f43ca5e9c9d564e0e954d"
+  },
+  {
+   "name": "A.2 KAUSF from TS 35.208 4.3.8 test set 8, 310260",
+   "fn": "kausf",
+   "in": {
+    "ck": "10f05bab75a99a5fbb98a9c287679c3b",
+    "ik": "f9ec0865eb32f22369cade40c59c3a44",
+    "snn": "5G:mnc260.mcc310.3gppnetwork.org",
+    "sqn_xor_ak": "7e2631311feb"
+   },
+   "s": "6a35473a6d6e633236302e6d63633331302e336770706e6574776f726b2e6f726700207e2631311feb0006",
+   "out": "984e1c256db153d7aa34fb697e8c9b679efd91977603cdc7aa6c143e0b63ee8d"
+  },
+  {
+   "name": "A.3 CK',IK' from TS 35.208 4.3.8 test set 8, 310260",
+   "fn": "ck_ik_prime",
+   "in": {
+    "ck": "10f05bab75a99a5fbb98a9c287679c3b",
+    "ik": "f9ec0865eb32f22369cade40c59c3a44",
+    "snn": "5G:mnc260.mcc310.3gppnetwork.org",
+    "sqn_xor_ak": "7e2631311feb"
+   },
+   "s": "2035473a6d6e633236302e6d63633331302e336770706e6574776f726b2e6f726700207e2631311feb0006",
+   "out": "112d6af2c5a5dd19c074ea7825bfb1d5ecce76f45a0d66376c463e25bde90c2f"
+  },
+  {
+   "name": "A.4 RES* from TS 35.208 4.3.8 test set 8, 310260",
+   "fn": "res_star",
+   "in": {
+    "ck": "10f05bab75a99a5fbb98a9c287679c3b",
+    "ik": "f9ec0865eb32f22369cade40c59c3a44",
+    "snn": "5G:mnc260.mcc310.3gppnetwork.org",
+    "rand": "3a4c2b3245c50eb5c71d08639395764d",
+    "res": "a63241e1ffc3e5ab"
+   },
+   "s": "6b35473a6d6e633236302e6d63633331302e336770706e6574776f726b2e6f726700203a4c2b3245c50eb5c71d08639395764d0010a63241e1ffc3e5ab0008",
+   "out": "0c584ba6eb6348a595b67b84f3aacdde"
+  },
+  {
+   "name": "A.5 HRES* from TS 35.208 4.3.8 test set 8, 310260",
+   "fn": "hres_star",
+   "in": {
+    "rand": "3a4c2b3245c50eb5c71d08639395764d",
+    "res_star": "0c584ba6eb6348a595b67b84f3aacdde"
+   },
+   "s": "3a4c2b3245c50eb5c71d08639395764d0c584ba6eb6348a595b67b84f3aacdde",
+   "out": "2f2eb419fa0aebeef75ce23c5395060d"
+  },
+  {
+   "name": "A.6 KSEAF from TS 35.208 4.3.8 test set 8, 310260",
+   "fn": "kseaf",
+   "in": {
+    "kausf": "984e1c256db153d7aa34fb697e8c9b679efd91977603cdc7aa6c143e0b63ee8d",
+    "snn": "5G:mnc260.mcc310.3gppnetwork.org"
+   },
+   "s": "6c35473a6d6e633236302e6d63633331302e336770706e6574776f726b2e6f72670020",
+   "out": "58410aca51d6b37625baec1a290a6e286ff494089f3d1bdd4873a2d08f17f5ae"
+  },
+  {
+   "name": "A.7 KAMF from TS 35.208 4.3.8 test set 8, 310260",
+   "fn": "kamf",
+   "in": {
+    "kseaf": "58410aca51d6b37625baec1a290a6e286ff494089f3d1bdd4873a2d08f17f5ae",
+    "supi": "310260123456789",
+    "abba": "0000"
+   },
+   "s": "6d333130323630313233343536373839000f00000002",
+   "out": "0e6d4bfced653dd76013f56235f92f948bf6a36e70fcdf9e7f70debd9d49c3c9"
+  },
+  {
+   "name": "A.9 KgNB from TS 35.208 4.3.8 test set 8, 310260, UL COUNT 9197984",
+   "fn": "access_key",
+   "in": {
+    "kamf": "0e6d4bfced653dd76013f56235f92f948bf6a36e70fcdf9e7f70debd9d49c3c9",
+    "count": 9197984,
+    "access": 1
+   },
+   "s": "6e008c59a00004010001",
+   "out": "2d8f67f0c8d658d620482678404f4e0e50688ddab0c6260c28ab2c46c468f8e2"
+  },
+  {
+   "name": "A.10 NH (first)",
+   "fn": "nh",
+   "in": {
+    "kamf": "0e6d4bfced653dd76013f56235f92f948bf6a36e70fcdf9e7f70debd9d49c3c9",
+    "sync": "2d8f67f0c8d658d620482678404f4e0e50688ddab0c6260c28ab2c46c468f8e2"
+   },
+   "s": "6f2d8f67f0c8d658d620482678404f4e0e50688ddab0c6260c28ab2c46c468f8e20020",
+   "out": "05fd19500cc6e4ae2d1d7535680813f45ee97a4e6b31fc38eae2b537ca2ed534"
+  },
+  {
+   "name": "A.8 algorithm key type 1 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "0e6d4bfced653dd76013f56235f92f948bf6a36e70fcdf9e7f70debd9d49c3c9",
+    "type": 1,
+    "alg": 2
+   },
+   "s": "69010001020001",
+   "out": "a059cd5882a2c3a91c1ad2db847f5c59"
+  },
+  {
+   "name": "A.8 algorithm key type 2 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "0e6d4bfced653dd76013f56235f92f948bf6a36e70fcdf9e7f70debd9d49c3c9",
+    "type": 2,
+    "alg": 2
+   },
+   "s": "69020001020001",
+   "out": "971b3d0c548e53aed879c4f5d2eb16dd"
+  },
+  {
+   "name": "A.8 algorithm key type 3 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "2d8f67f0c8d658d620482678404f4e0e50688ddab0c6260c28ab2c46c468f8e2",
+    "type": 3,
+    "alg": 2
+   },
+   "s": "69030001020001",
+   "out": "60211beea29e7d49930a37ccccea432a"
+  },
+  {
+   "name": "A.8 algorithm key type 4 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "2d8f67f0c8d658d620482678404f4e0e50688ddab0c6260c28ab2c46c468f8e2",
+    "type": 4,
+    "alg": 2
+   },
+   "s": "69040001020001",
+   "out": "a4b67a11e1c18a2f2c2139fea311a107"
+  },
+  {
+   "name": "A.8 algorithm key type 5 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "2d8f67f0c8d658d620482678404f4e0e50688ddab0c6260c28ab2c46c468f8e2",
+    "type": 5,
+    "alg": 2
+   },
+   "s": "69050001020001",
+   "out": "2d9457cc71c38ad8b3efbdcaffc43a0f"
+  },
+  {
+   "name": "A.8 algorithm key type 6 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "2d8f67f0c8d658d620482678404f4e0e50688ddab0c6260c28ab2c46c468f8e2",
+    "type": 6,
+    "alg": 2
+   },
+   "s": "69060001020001",
+   "out": "3f85c08b7bfd222c6dd98c8232afd5ac"
+  },
+  {
+   "name": "A.2 KAUSF from TS 35.208 4.3.9 test set 9, 26202",
+   "fn": "kausf",
+   "in": {
+    "ck": "71236b7129f9b22ab77ea7a54c96da22",
+    "ik": "90527ebaa5588968db41727325a04d9e",
+    "snn": "5G:mnc002.mcc262.3gppnetwork.org",
+    "sqn_xor_ak": "c54ef4b1f87b"
+   },
+   "s": "6a35473a6d6e633030322e6d63633236322e336770706e6574776f726b2e6f72670020c54ef4b1f87b0006",
+   "out": "b34fb178c79f1fc7747de5b539cf3a4ea33f2f17cb30280baf49d612b9f05d5e"
+  },
+  {
+   "name": "A.3 CK',IK' from TS 35.208 4.3.9 test set 9, 26202",
+   "fn": "ck_ik_prime",
+   "in": {
+    "ck": "71236b7129f9b22ab77ea7a54c96da22",
+    "ik": "90527ebaa5588968db41727325a04d9e",
+    "snn": "5G:mnc002.mcc262.3gppnetwork.org",
+    "sqn_xor_ak": "c54ef4b1f87b"
+   },
+   "s": "2035473a6d6e633030322e6d63633236322e336770706e6574776f726b2e6f72670020c54ef4b1f87b0006",
+   "out": "2435f66c53d8d286fe62eccd66e61bf559286e204f8eb73ed762979d6c367f1e"
+  },
+  {
+   "name": "A.4 RES* from TS 35.208 4.3.9 test set 9, 26202",
+   "fn": "res_star",
+   "in": {
+    "ck": "71236b7129f9b22ab77ea7a54c96da22",
+    "ik": "90527ebaa5588968db41727325a04d9e",
+    "snn": "5G:mnc002.mcc262.3gppnetwork.org",
+    "rand": "f761e5e93d603feb730e27556cb8a2ca",
+    "res": "4a90b2171ac83a76"
+   },
+   "s": "6b35473a6d6e633030322e6d63633236322e336770706e6574776f726b2e6f72670020f761e5e93d603feb730e27556cb8a2ca00104a90b2171ac83a760008",
+   "out": "7fe8ce7099526abf1084092dc3f9e7ca"
+  },
+  {
+   "name": "A.5 HRES* from TS 35.208 4.3.9 test set 9, 26202",
+   "fn": "hres_star",
+   "in": {
+    "rand": "f761e5e93d603feb730e27556cb8a2ca",
+    "res_star": "7fe8ce7099526abf1084092dc3f9e7ca"
+   },
+   "s": "f761e5e93d603feb730e27556cb8a2ca7fe8ce7099526abf1084092dc3f9e7ca",
+   "out": "af3ee225dc9b556dd24db6ad315771e9"
+  },
+  {
+   "name": "A.6 KSEAF from TS 35.208 4.3.9 test set 9, 26202",
+   "fn": "kseaf",
+   "in": {
+    "kausf": "b34fb178c79f1fc7747de5b539cf3a4ea33f2f17cb30280baf49d612b9f05d5e",
+    "snn": "5G:mnc002.mcc262.3gppnetwork.org"
+   },
+   "s": "6c35473a6d6e633030322e6d63633236322e336770706e6574776f726b2e6f72670020",
+   "out": "e2940f30e7d66e7d8871b554d4fa4bff139fa4a618ae5975599b35fac1bb437c"
+  },
+  {
+   "name": "A.7 KAMF from TS 35.208 4.3.9 test set 9, 26202",
+   "fn": "kamf",
+   "in": {
+    "kseaf": "e2940f30e7d66e7d8871b554d4fa4bff139fa4a618ae5975599b35fac1bb437c",
+    "supi": "262021234567",
+    "abba": "0000"
+   },
+   "s": "6d323632303231323334353637000c00000002",
+   "out": "790de7966b3e06dd5450c9f0cc98d26f4bd510c53c07a13eaf9855126537bac2"
+  },
+  {
+   "name": "A.9 KgNB from TS 35.208 4.3.9 test set 9, 26202, UL COUNT 14623916",
+   "fn": "access_key",
+   "in": {
+    "kamf": "790de7966b3e06dd5450c9f0cc98d26f4bd510c53c07a13eaf9855126537bac2",
+    "count": 14623916,
+    "access": 1
+   },
+   "s": "6e00df24ac0004010001",
+   "out": "3fa2da8641d220c07b7b79551dc3250caafa222b8beb83c405cbc3bd87429edb"
+  },
+  {
+   "name": "A.10 NH (first)",
+   "fn": "nh",
+   "in": {
+    "kamf": "790de7966b3e06dd5450c9f0cc98d26f4bd510c53c07a13eaf9855126537bac2",
+    "sync": "3fa2da8641d220c07b7b79551dc3250caafa222b8beb83c405cbc3bd87429edb"
+   },
+   "s": "6f3fa2da8641d220c07b7b79551dc3250caafa222b8beb83c405cbc3bd87429edb0020",
+   "out": "4dd2b4aa07fbf4536947ebc84f68aaca6b348c9093345998839b963db9c4c7dd"
+  },
+  {
+   "name": "A.8 algorithm key type 1 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "790de7966b3e06dd5450c9f0cc98d26f4bd510c53c07a13eaf9855126537bac2",
+    "type": 1,
+    "alg": 2
+   },
+   "s": "69010001020001",
+   "out": "0aed3dd69c4ced85b9f5c081d8142dc6"
+  },
+  {
+   "name": "A.8 algorithm key type 2 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "790de7966b3e06dd5450c9f0cc98d26f4bd510c53c07a13eaf9855126537bac2",
+    "type": 2,
+    "alg": 2
+   },
+   "s": "69020001020001",
+   "out": "fb91bdc9db26e1a83b9d1e820aa1fa09"
+  },
+  {
+   "name": "A.8 algorithm key type 3 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "3fa2da8641d220c07b7b79551dc3250caafa222b8beb83c405cbc3bd87429edb",
+    "type": 3,
+    "alg": 2
+   },
+   "s": "69030001020001",
+   "out": "d08fd9dd842cdd0ad20913396e2f9a76"
+  },
+  {
+   "name": "A.8 algorithm key type 4 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "3fa2da8641d220c07b7b79551dc3250caafa222b8beb83c405cbc3bd87429edb",
+    "type": 4,
+    "alg": 2
+   },
+   "s": "69040001020001",
+   "out": "6187ad13d745ed38fefd767b4a2349d6"
+  },
+  {
+   "name": "A.8 algorithm key type 5 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "3fa2da8641d220c07b7b79551dc3250caafa222b8beb83c405cbc3bd87429edb",
+    "type": 5,
+    "alg": 2
+   },
+   "s": "69050001020001",
+   "out": "4e9127731fe08224b6ec4e2ab9733c9f"
+  },
+  {
+   "name": "A.8 algorithm key type 6 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "3fa2da8641d220c07b7b79551dc3250caafa222b8beb83c405cbc3bd87429edb",
+    "type": 6,
+    "alg": 2
+   },
+   "s": "69060001020001",
+   "out": "b12d653af9becdb9a3b47d44fccb76f5"
+  },
+  {
+   "name": "A.2 KAUSF from TS 35.208 4.3.10 test set 10, 23415",
+   "fn": "kausf",
+   "in": {
+    "ck": "08cef6d004ec61471a3c3cda048137fa",
+    "ik": "ed0318ca5deb9206272f6e8fa64ba411",
+    "snn": "5G:mnc015.mcc234.3gppnetwork.org",
+    "sqn_xor_ak": "79a45ece1fbd"
+   },
+   "s": "6a35473a6d6e633031352e6d63633233342e336770706e6574776f726b2e6f7267002079a45ece1fbd0006",
+   "out": "53b99f9d5a9bd9237e370aa56bdc2599a928c17cdaf3b7138d0adebe22a4f07b"
+  },
+  {
+   "name": "A.3 CK',IK' from TS 35.208 4.3.10 test set 10, 23415",
+   "fn": "ck_ik_prime",
+   "in": {
+    "ck": "08cef6d004ec61471a3c3cda048137fa",
+    "ik": "ed0318ca5deb9206272f6e8fa64ba411",
+    "snn": "5G:mnc015.mcc234.3gppnetwork.org",
+    "sqn_xor_ak": "79a45ece1fbd"
+   },
+   "s": "2035473a6d6e633031352e6d63633233342e336770706e6574776f726b2e6f7267002079a45ece1fbd0006",
+   "out": "5a42def0576b26fed39a48e24a4b9e1eaabb6f67c7760e4b6ebf4b1a2699db60"
+  },
+  {
+   "name": "A.4 RES* from TS 35.208 4.3.10 test set 10, 23415",
+   "fn": "res_star",
+   "in": {
+    "ck": "08cef6d004ec61471a3c3cda048137fa",
+    "ik": "ed0318ca5deb9206272f6e8fa64ba411",
+    "snn": "5G:mnc015.mcc234.3gppnetwork.org",
+    "rand": "08eff828b13fdb562722c65c7f30a9b2",
+    "res": "4bc2212d8624910a"
+   },
+   "s": "6b35473a6d6e633031352e6d63633233342e336770706e6574776f726b2e6f7267002008eff828b13fdb562722c65c7f30a9b200104bc2212d8624910a0008",
+   "out": "95e5eb4fd8415f73c272689c18870f56"
+  },
+  {
+   "name": "A.5 HRES* from TS 35.208 4.3.10 test set 10, 23415",
+   "fn": "hres_star",
+   "in": {
+    "rand": "08eff828b13fdb562722c65c7f30a9b2",
+    "res_star": "95e5eb4fd8415f73c272689c18870f56"
+   },
+   "s": "08eff828b13fdb562722c65c7f30a9b295e5eb4fd8415f73c272689c18870f56",
+   "out": "e6b5c41999fd38fa5a87b81b27abb783"
+  },
+  {
+   "name": "A.6 KSEAF from TS 35.208 4.3.10 test set 10, 23415",
+   "fn": "kseaf",
+   "in": {
+    "kausf": "53b99f9d5a9bd9237e370aa56bdc2599a928c17cdaf3b7138d0adebe22a4f07b",
+    "snn": "5G:mnc015.mcc234.3gppnetwork.org"
+   },
+   "s": "6c35473a6d6e633031352e6d63633233342e336770706e6574776f726b2e6f72670020",
+   "out": "1db17350ab499df6a30443521b67109d560644a19f3aaf6c573b8f9e484689da"
+  },
+  {
+   "name": "A.7 KAMF from TS 35.208 4.3.10 test set 10, 23415",
+   "fn": "kamf",
+   "in": {
+    "kseaf": "1db17350ab499df6a30443521b67109d560644a19f3aaf6c573b8f9e484689da",
+    "supi": "234150000000099",
+    "abba": "0000"
+   },
+   "s": "6d323334313530303030303030303939000f00000002",
+   "out": "7cf3e0740c77cc312d6b07a5a790c533465eceed6080c3f05367cbfec86dd9ac"
+  },
+  {
+   "name": "A.9 KgNB from TS 35.208 4.3.10 test set 10, 23415, UL COUNT 14633034",
+   "fn": "access_key",
+   "in": {
+    "kamf": "7cf3e0740c77cc312d6b07a5a790c533465eceed6080c3f05367cbfec86dd9ac",
+    "count": 14633034,
+    "access": 1
+   },
+   "s": "6e00df484a0004010001",
+   "out": "b3dcb27796fb93a44ad76295c339b22e3471da1928dc9d68ba076b413ff82e68"
+  },
+  {
+   "name": "A.10 NH (first)",
+   "fn": "nh",
+   "in": {
+    "kamf": "7cf3e0740c77cc312d6b07a5a790c533465eceed6080c3f05367cbfec86dd9ac",
+    "sync": "b3dcb27796fb93a44ad76295c339b22e3471da1928dc9d68ba076b413ff82e68"
+   },
+   "s": "6fb3dcb27796fb93a44ad76295c339b22e3471da1928dc9d68ba076b413ff82e680020",
+   "out": "4beae1bf27507e62ec1a5b11d64ce213b46836ba214783c6106371a4d46028f8"
+  },
+  {
+   "name": "A.8 algorithm key type 1 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "7cf3e0740c77cc312d6b07a5a790c533465eceed6080c3f05367cbfec86dd9ac",
+    "type": 1,
+    "alg": 2
+   },
+   "s": "69010001020001",
+   "out": "d705c7493a694f8f57e9547f981f0804"
+  },
+  {
+   "name": "A.8 algorithm key type 2 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "7cf3e0740c77cc312d6b07a5a790c533465eceed6080c3f05367cbfec86dd9ac",
+    "type": 2,
+    "alg": 2
+   },
+   "s": "69020001020001",
+   "out": "5d18340122cb810bfe6cdbc3e55b69be"
+  },
+  {
+   "name": "A.8 algorithm key type 3 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "b3dcb27796fb93a44ad76295c339b22e3471da1928dc9d68ba076b413ff82e68",
+    "type": 3,
+    "alg": 2
+   },
+   "s": "69030001020001",
+   "out": "9bf059eedfe07a2b722a6d43fe55ee8b"
+  },
+  {
+   "name": "A.8 algorithm key type 4 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "b3dcb27796fb93a44ad76295c339b22e3471da1928dc9d68ba076b413ff82e68",
+    "type": 4,
+    "alg": 2
+   },
+   "s": "69040001020001",
+   "out": "e961ec63a67ba1f27bbf179507bee5f6"
+  },
+  {
+   "name": "A.8 algorithm key type 5 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "b3dcb27796fb93a44ad76295c339b22e3471da1928dc9d68ba076b413ff82e68",
+    "type": 5,
+    "alg": 2
+   },
+   "s": "69050001020001",
+   "out": "3d7d27418e1b7d9c53875e694ec526d2"
+  },
+  {
+   "name": "A.8 algorithm key type 6 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "b3dcb27796fb93a44ad76295c339b22e3471da1928dc9d68ba076b413ff82e68",
+    "type": 6,
+    "alg": 2
+   },
+   "s": "69060001020001",
+   "out": "1d913134781d1818e502f12189f83376"
+  },
+  {
+   "name": "A.2 KAUSF from TS 35.208 4.3.11 test set 11, 50501",
+   "fn": "kausf",
+   "in": {
+    "ck": "69b1cae7c7429d975e245cacb05a517c",
+    "ik": "74f24e8c26df58e1b38d7dcd4f1b7fbd",
+    "snn": "5G:mnc001.mcc505.3gppnetwork.org",
+    "sqn_xor_ak": "2270abf07357"
+   },
+   "s": "6a35473a6d6e633030312e6d63633530352e336770706e6574776f726b2e6f726700202270abf073570006",
+   "out": "5e53cb93b2a0a17980f2bf9211e92bff014f81739b7e7eac86feca1b440b6eba"
+  },
+  {
+   "name": "A.3 CK',IK' from TS 35.208 4.3.11 test set 11, 50501",
+   "fn": "ck_ik_prime",
+   "in": {
+    "ck": "69b1cae7c7429d975e245cacb05a517c",
+    "ik": "74f24e8c26df58e1b38d7dcd4f1b7fbd",
+    "snn": "5G:mnc001.mcc505.3gppnetwork.org",
+    "sqn_xor_ak": "2270abf07357"
+   },
+   "s": "2035473a6d6e633030312e6d63633530352e336770706e6574776f726b2e6f726700202270abf073570006",
+   "out": "2e588ce9d7ebe44b035dc25c4de7f84c10c60f5ce3585a02be05f1992349f7d8"
+  },
+  {
+   "name": "A.4 RES* from TS 35.208 4.3.11 test set 11, 50501",
+   "fn": "res_star",
+   "in": {
+    "ck": "69b1cae7c7429d975e245cacb05a517c",
+    "ik": "74f24e8c26df58e1b38d7dcd4f1b7fbd",
+    "snn": "5G:mnc001.mcc505.3gppnetwork.org",
+    "rand": "679ac4dbacd7d233ff9d6806f4149ce3",
+    "res": "6fc30fee6d123523"
+   },
+   "s": "6b35473a6d6e633030312e6d63633530352e336770706e6574776f726b2e6f72670020679ac4dbacd7d233ff9d6806f4149ce300106fc30fee6d1235230008",
+   "out": "54a9f6fe908942e85d2f1ec6c3f867a3"
+  },
+  {
+   "name": "A.5 HRES* from TS 35.208 4.3.11 test set 11, 50501",
+   "fn": "hres_star",
+   "in": {
+    "rand": "679ac4dbacd7d233ff9d6806f4149ce3",
+    "res_star": "54a9f6fe908942e85d2f1ec6c3f867a3"
+   },
+   "s": "679ac4dbacd7d233ff9d6806f4149ce354a9f6fe908942e85d2f1ec6c3f867a3",
+   "out": "7f2f3ad5033152a14bf11469712bc60d"
+  },
+  {
+   "name": "A.6 KSEAF from TS 35.208 4.3.11 test set 11, 50501",
+   "fn": "kseaf",
+   "in": {
+    "kausf": "5e53cb93b2a0a17980f2bf9211e92bff014f81739b7e7eac86feca1b440b6eba",
+    "snn": "5G:mnc001.mcc505.3gppnetwork.org"
+   },
+   "s": "6c35473a6d6e633030312e6d63633530352e336770706e6574776f726b2e6f72670020",
+   "out": "5e82c65b9de263fb9e43511a9dd1176e450ec13064a53e9e8cac643d35449397"
+  },
+  {
+   "name": "A.7 KAMF from TS 35.208 4.3.11 test set 11, 50501",
+   "fn": "kamf",
+   "in": {
+    "kseaf": "5e82c65b9de263fb9e43511a9dd1176e450ec13064a53e9e8cac643d35449397",
+    "supi": "505010000000123",
+    "abba": "0000"
+   },
+   "s": "6d353035303130303030303030313233000f00000002",
+   "out": "c770a3cca5aa39a05ea976e39fa38d2e77eb3124662f088be7b6ff629daa2c61"
+  },
+  {
+   "name": "A.9 KgNB from TS 35.208 4.3.11 test set 11, 50501, UL COUNT 13421830",
+   "fn": "access_key",
+   "in": {
+    "kamf": "c770a3cca5aa39a05ea976e39fa38d2e77eb3124662f088be7b6ff629daa2c61",
+    "count": 13421830,
+    "access": 1
+   },
+   "s": "6e00cccd060004010001",
+   "out": "fbd9d7e6aea1f0696c0c48f0b5021353684e01e27675a8ae75ab22f498aaf2db"
+  },
+  {
+   "name": "A.10 NH (first)",
+   "fn": "nh",
+   "in": {
+    "kamf": "c770a3cca5aa39a05ea976e39fa38d2e77eb3124662f088be7b6ff629daa2c61",
+    "sync": "fbd9d7e6aea1f0696c0c48f0b5021353684e01e27675a8ae75ab22f498aaf2db"
+   },
+   "s": "6ffbd9d7e6aea1f0696c0c48f0b5021353684e01e27675a8ae75ab22f498aaf2db0020",
+   "out": "1e44e71415bdd1d58e4d80c56086144e6e3d90e5b3708002242713ddc456d9c5"
+  },
+  {
+   "name": "A.8 algorithm key type 1 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "c770a3cca5aa39a05ea976e39fa38d2e77eb3124662f088be7b6ff629daa2c61",
+    "type": 1,
+    "alg": 2
+   },
+   "s": "69010001020001",
+   "out": "65fed4ad6cb24c06a2432043f8bf89e9"
+  },
+  {
+   "name": "A.8 algorithm key type 2 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "c770a3cca5aa39a05ea976e39fa38d2e77eb3124662f088be7b6ff629daa2c61",
+    "type": 2,
+    "alg": 2
+   },
+   "s": "69020001020001",
+   "out": "6cfc9d66fbca7bcec321775678d537b5"
+  },
+  {
+   "name": "A.8 algorithm key type 3 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "fbd9d7e6aea1f0696c0c48f0b5021353684e01e27675a8ae75ab22f498aaf2db",
+    "type": 3,
+    "alg": 2
+   },
+   "s": "69030001020001",
+   "out": "f67e2d7854cc618e89aa616185aaa089"
+  },
+  {
+   "name": "A.8 algorithm key type 4 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "fbd9d7e6aea1f0696c0c48f0b5021353684e01e27675a8ae75ab22f498aaf2db",
+    "type": 4,
+    "alg": 2
+   },
+   "s": "69040001020001",
+   "out": "257bdb453191ef9f4e238c77eb647d86"
+  },
+  {
+   "name": "A.8 algorithm key type 5 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "fbd9d7e6aea1f0696c0c48f0b5021353684e01e27675a8ae75ab22f498aaf2db",
+    "type": 5,
+    "alg": 2
+   },
+   "s": "69050001020001",
+   "out": "b7d79fa92d34c508214ebf5ab8831790"
+  },
+  {
+   "name": "A.8 algorithm key type 6 alg 2 from that chain",
+   "fn": "alg_key",
+   "in": {
+    "parent": "fbd9d7e6aea1f0696c0c48f0b5021353684e01e27675a8ae75ab22f498aaf2db",
+    "type": 6,
+    "alg": 2
+   },
+   "s": "69060001020001",
+   "out": "08be8e56f33cd2d6123a0a917677b40e"
+  },
+  {
+   "name": "A.2 KAUSF 5G:mnc001.mcc001.3gppnetwork.org",
+   "fn": "kausf",
+   "in": {
+    "ck": "2d2e3e2cda1e7bf5cb549199fa53f3ed",
+    "ik": "e4943ad95720c5a1d20f3c45707d4a70",
+    "snn": "5G:mnc001.mcc001.3gppnetwork.org",
+    "sqn_xor_ak": "a82ba94822bf"
+   },
+   "s": "6a35473a6d6e633030312e6d63633030312e336770706e6574776f726b2e6f72670020a82ba94822bf0006",
+   "out": "3174087ed13517b1f58c91d7e87e55870f0166bbfdbe28d26df237a16d09565c"
+  },
+  {
+   "name": "A.6 KSEAF 5G:mnc001.mcc001.3gppnetwork.org",
+   "fn": "kseaf",
+   "in": {
+    "kausf": "7c2c6c080e35fbc1a385801528d5f6c65c9512fd61248ff986da493d97482eec",
+    "snn": "5G:mnc001.mcc001.3gppnetwork.org"
+   },
+   "s": "6c35473a6d6e633030312e6d63633030312e336770706e6574776f726b2e6f72670020",
+   "out": "2b3d6340d0afde0a92497dc5e98e4b3769f49a20c71297970244d18c0c808717"
+  },
+  {
+   "name": "A.2 KAUSF 5G:mnc260.mcc310.3gppnetwork.org",
+   "fn": "kausf",
+   "in": {
+    "ck": "3fafd299432e6d81788a8c9aca7333af",
+    "ik": "28e62340f85dd6386342952cb439e9f4",
+    "snn": "5G:mnc260.mcc310.3gppnetwork.org",
+    "sqn_xor_ak": "3cf41ce328d7"
+   },
+   "s": "6a35473a6d6e633236302e6d63633331302e336770706e6574776f726b2e6f726700203cf41ce328d70006",
+   "out": "15dc5f935e2936ebf11ac038a2b321e59db673f5ab2f917a3e30b113b5e5d6b1"
+  },
+  {
+   "name": "A.6 KSEAF 5G:mnc260.mcc310.3gppnetwork.org",
+   "fn": "kseaf",
+   "in": {
+    "kausf": "a03c84380a7ad8cec01bb6580c1ebe8025d064cdfe275880b5433c96fed1df63",
+    "snn": "5G:mnc260.mcc310.3gppnetwork.org"
+   },
+   "s": "6c35473a6d6e633236302e6d63633331302e336770706e6574776f726b2e6f72670020",
+   "out": "ebef7defed19acbf8885801e8ebe592d53bc59a0c7b025c44eabea4c03c1e4bd"
+  },
+  {
+   "name": "A.2 KAUSF 5G:mnc002.mcc262.3gppnetwork.org",
+   "fn": "kausf",
+   "in": {
+    "ck": "c91484145b8af3a827b8cbfd1337c829",
+    "ik": "c1b5ec9da4eed613cacbc1b08e1e2de6",
+    "snn": "5G:mnc002.mcc262.3gppnetwork.org",
+    "sqn_xor_ak": "2e81aaf244f9"
+   },
+   "s": "6a35473a6d6e633030322e6d63633236322e336770706e6574776f726b2e6f726700202e81aaf244f90006",
+   "out": "61bfbe15e02b3e7bfeb3da7b5ff53dcb4f46df07ed7e0f76b5a99ba04d8c27ac"
+  },
+  {
+   "name": "A.6 KSEAF 5G:mnc002.mcc262.3gppnetwork.org",
+   "fn": "kseaf",
+   "in": {
+    "kausf": "1022bd36e24a3025c0897cfaee6a529fbcdb4f07c7aa6e5f8516bee4e5e53bad",
+    "snn": "5G:mnc002.mcc262.3gppnetwork.org"
+   },
+   "s": "6c35473a6d6e633030322e6d63633236322e336770706e6574776f726b2e6f72670020",
+   "out": "252f16266408aa9fdfdaff7a80316acf296e772310ce03e92c7c4c95b527986b"
+  },
+  {
+   "name": "A.2 KAUSF 5G:mnc015.mcc234.3gppnetwork.org",
+   "fn": "kausf",
+   "in": {
+    "ck": "52594f555d33a69a1b2066a01bd22149",
+    "ik": "d6f5d827c75559b51a670ae06f123c13",
+    "snn": "5G:mnc015.mcc234.3gppnetwork.org",
+    "sqn_xor_ak": "552307e53fc1"
+   },
+   "s": "6a35473a6d6e633031352e6d63633233342e336770706e6574776f726b2e6f72670020552307e53fc10006",
+   "out": "8398bca8c7de752a317b0ae15e7f6b9f55f2ede7e1dd09ce7f00c58f10896620"
+  },
+  {
+   "name": "A.6 KSEAF 5G:mnc015.mcc234.3gppnetwork.org",
+   "fn": "kseaf",
+   "in": {
+    "kausf": "97e3e40ab901f311bafeb878ae6a50d53d3bf4a1f5f48d495262c2d74030188d",
+    "snn": "5G:mnc015.mcc234.3gppnetwork.org"
+   },
+   "s": "6c35473a6d6e633031352e6d63633233342e336770706e6574776f726b2e6f72670020",
+   "out": "b05c2b92aef5791ec65ec85ee7dc6e85f9ca5baa8d6ac043392f0d4369c65df2"
+  },
+  {
+   "name": "A.2 KAUSF 5G:mnc001.mcc505.3gppnetwork.org",
+   "fn": "kausf",
+   "in": {
+    "ck": "ddc8a65ba69a08ea9408cfa933ea03dc",
+    "ik": "270f1f0a122550f514a175ed3633a8c8",
+    "snn": "5G:mnc001.mcc505.3gppnetwork.org",
+    "sqn_xor_ak": "8e74ec28162d"
+   },
+   "s": "6a35473a6d6e633030312e6d63633530352e336770706e6574776f726b2e6f726700208e74ec28162d0006",
+   "out": "a4ad10a1d7617d52817fa50532dffe3971206ac7fd2825e7416fc3d5afd6940c"
+  },
+  {
+   "name": "A.6 KSEAF 5G:mnc001.mcc505.3gppnetwork.org",
+   "fn": "kseaf",
+   "in": {
+    "kausf": "02be1fd5bf2cdbf0e9aceec9fea418784452d9b7dc894e8f7629b55fe0427060",
+    "snn": "5G:mnc001.mcc505.3gppnetwork.org"
+   },
+   "s": "6c35473a6d6e633030312e6d63633530352e336770706e6574776f726b2e6f72670020",
+   "out": "d670fc7f2f97dc036898c709e197670a7d3ce84679889e67f657c85df5508961"
+  },
+  {
+   "name": "A.2 KAUSF with an SNPN serving network name",
+   "fn": "kausf",
+   "in": {
+    "ck": "ebd0c4a8d57963887e28518a1aed0dbd",
+    "ik": "3e8e83571c3c0a212d5327e4dd215f9d",
+    "snn": "5G:mnc015.mcc234.3gppnetwork.org:123456ABCDE",
+    "sqn_xor_ak": "00c5ccf9a43d"
+   },
+   "s": "6a35473a6d6e633031352e6d63633233342e336770706e6574776f726b2e6f72673a3132333435364142434445002c00c5ccf9a43d0006",
+   "out": "d2614d67eae3b3327a07408dd18230a07ff61bc1ed6273bf9047cd63e9993d38"
+  },
+  {
+   "name": "A.4 RES* with a 4-octet RES",
+   "fn": "res_star",
+   "in": {
+    "ck": "14b3245f5c5ba03fb4c5ca99fa6319a5",
+    "ik": "659f4205ac6fe68f605dfc620669d0cd",
+    "snn": "5G:mnc001.mcc001.3gppnetwork.org",
+    "rand": "b0564cad036ac2e0bde083c35cae5679",
+    "res": "9f8c3afb"
+   },
+   "s": "6b35473a6d6e633030312e6d63633030312e336770706e6574776f726b2e6f72670020b0564cad036ac2e0bde083c35cae567900109f8c3afb0004",
+   "out": "8d6a407892f806100f1f5f8cdb9c2805"
+  },
+  {
+   "name": "A.4 RES* with a 5-octet RES",
+   "fn": "res_star",
+   "in": {
+    "ck": "06c08a493fc264cd23a0960019c9e0b3",
+    "ik": "08f696090df50d176100a8152687dba4",
+    "snn": "5G:mnc001.mcc001.3gppnetwork.org",
+    "rand": "055d645832127ffb5b030e4a5775de67",
+    "res": "d3c4819f39"
+   },
+   "s": "6b35473a6d6e633030312e6d63633030312e336770706e6574776f726b2e6f72670020055d645832127ffb5b030e4a5775de670010d3c4819f390005",
+   "out": "bbae882b0a7bc5cc265ec6b47d233368"
+  },
+  {
+   "name": "A.4 RES* with a 8-octet RES",
+   "fn": "res_star",
+   "in": {
+    "ck": "88d2208e1fefa55ffd2c50776f8e45b1",
+    "ik": "76bcc0f820d015dac3074ee457809d4f",
+    "snn": "5G:mnc001.mcc001.3gppnetwork.org",
+    "rand": "fb551b5e67428a9cc0d999263cf278b8",
+    "res": "27cfead4b77db96f"
+   },
+   "s": "6b35473a6d6e633030312e6d63633030312e336770706e6574776f726b2e6f72670020fb551b5e67428a9cc0d999263cf278b8001027cfead4b77db96f0008",
+   "out": "d68d227ab605cd1a0bdb5235ec5c0490"
+  },
+  {
+   "name": "A.4 RES* with a 16-octet RES",
+   "fn": "res_star",
+   "in": {
+    "ck": "e0c89b53213ad360b8c579163b0b4c4d",
+    "ik": "d2670dacae5d0e41268d7dc30e734aca",
+    "snn": "5G:mnc001.mcc001.3gppnetwork.org",
+    "rand": "1852d2195b5899a7d70e54fc911d9b19",
+    "res": "d5324359fc2795fd5295c496d90a2bc2"
+   },
+   "s": "6b35473a6d6e633030312e6d63633030312e336770706e6574776f726b2e6f726700201852d2195b5899a7d70e54fc911d9b190010d5324359fc2795fd5295c496d90a2bc20010",
+   "out": "886e08c9e3b64f87ff0d7d1c9b0d44cf"
+  },
+  {
+   "name": "A.5 HRES*",
+   "fn": "hres_star",
+   "in": {
+    "rand": "0dc5c82d83596e650601f0c54fee140e",
+    "res_star": "78b8a33ac55671d77463f51877aac9ed"
+   },
+   "s": "0dc5c82d83596e650601f0c54fee140e78b8a33ac55671d77463f51877aac9ed",
+   "out": "ed470901231bf340695b1e1b0524b306"
+  },
+  {
+   "name": "A.5 HRES*",
+   "fn": "hres_star",
+   "in": {
+    "rand": "aacdd05b451f798f6c69a56dee5d7403",
+    "res_star": "70df39b3bf9735d1cc9c7c6e7a908415"
+   },
+   "s": "aacdd05b451f798f6c69a56dee5d740370df39b3bf9735d1cc9c7c6e7a908415",
+   "out": "1dc9ab43c8eacd4ec929512dc3f99645"
+  },
+  {
+   "name": "A.5 HRES*",
+   "fn": "hres_star",
+   "in": {
+    "rand": "265cdd04971e812dd9e2b238db3efd1a",
+    "res_star": "2d72905ea35d5092190b1debead25de4"
+   },
+   "s": "265cdd04971e812dd9e2b238db3efd1a2d72905ea35d5092190b1debead25de4",
+   "out": "3b0d9909fa6b842416bbe9b1a412a0e8"
+  },
+  {
+   "name": "A.7 KAMF for 001010000000001, ABBA 0000",
+   "fn": "kamf",
+   "in": {
+    "kseaf": "d2294a837b51fc9d54ecb4f66b04fb96141498df442d23fd807acab24d858cfc",
+    "supi": "001010000000001",
+    "abba": "0000"
+   },
+   "s": "6d303031303130303030303030303031000f00000002",
+   "out": "d72bed894ae7c4a3fa68b3553f3bbf45a16864047906ec4b35f9a92fb7a801f6"
+  },
+  {
+   "name": "A.7 KAMF for 208930000000003, ABBA 0001",
+   "fn": "kamf",
+   "in": {
+    "kseaf": "e48abd94e4809eb40a709b1047d4d968def631b90049d4e7f9fc782b079a068f",
+    "supi": "208930000000003",
+    "abba": "0001"
+   },
+   "s": "6d323038393330303030303030303033000f00010002",
+   "out": "21e26ccdc86ef2803c806922a60f7631c70a39c29fbf33e246fdd8a70a449f70"
+  },
+  {
+   "name": "A.7 KAMF for 262021234567, ABBA 000001",
+   "fn": "kamf",
+   "in": {
+    "kseaf": "632a05e92e46146377049cb294bbd852ab40fe764e20b8bc506e84abe7c94ac1",
+    "supi": "262021234567",
+    "abba": "000001"
+   },
+   "s": "6d323632303231323334353637000c0000010003",
+   "out": "436e4b686d465efae01a5e32034c9482d21b8e3176fd612c2cf28a862e5fe7c0"
+  },
+  {
+   "name": "A.7 KAMF for user1@example.com, ABBA 0000",
+   "fn": "kamf",
+   "in": {
+    "kseaf": "fdfaa11165fb6e5c1a5c67e290a6e91c54ffd985848c31c5dbd72c0651abbf8c",
+    "supi": "user1@example.com",
+    "abba": "0000"
+   },
+   "s": "6d7573657231406578616d706c652e636f6d001100000002",
+   "out": "feddbe5be2f39a2da1573fc03b65ed5e1aaa37afc54950c191947ced4c9604a0"
+  },
+  {
+   "name": "A.8 algorithm key type 1 alg 0",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 1,
+    "alg": 0
+   },
+   "s": "69010001000001",
+   "out": "81d2f4f21b4e98b006a8b1cb8c8748ec"
+  },
+  {
+   "name": "A.8 algorithm key type 1 alg 1",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 1,
+    "alg": 1
+   },
+   "s": "69010001010001",
+   "out": "e5ca5d8f88b7a6c5f09dd24ad5833e52"
+  },
+  {
+   "name": "A.8 algorithm key type 1 alg 2",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 1,
+    "alg": 2
+   },
+   "s": "69010001020001",
+   "out": "278d8e97cd73c8a6b0f25670c956e172"
+  },
+  {
+   "name": "A.8 algorithm key type 1 alg 3",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 1,
+    "alg": 3
+   },
+   "s": "69010001030001",
+   "out": "e5874e82594a1d9d4d5863adb2e258bd"
+  },
+  {
+   "name": "A.8 algorithm key type 1 alg 15",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 1,
+    "alg": 15
+   },
+   "s": "690100010f0001",
+   "out": "c6b4249972beab04b026d8dac3639325"
+  },
+  {
+   "name": "A.8 algorithm key type 2 alg 0",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 2,
+    "alg": 0
+   },
+   "s": "69020001000001",
+   "out": "90a213fced48fd1e64a5d3fa263c9af7"
+  },
+  {
+   "name": "A.8 algorithm key type 2 alg 1",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 2,
+    "alg": 1
+   },
+   "s": "69020001010001",
+   "out": "cf5ef3296feb80e24ee569a0a2a8ec27"
+  },
+  {
+   "name": "A.8 algorithm key type 2 alg 2",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 2,
+    "alg": 2
+   },
+   "s": "69020001020001",
+   "out": "224bb2f24f91293e0cd5343967733d8c"
+  },
+  {
+   "name": "A.8 algorithm key type 2 alg 3",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 2,
+    "alg": 3
+   },
+   "s": "69020001030001",
+   "out": "4deb56d774fb5ae1ae7f6d78bbc42cc2"
+  },
+  {
+   "name": "A.8 algorithm key type 2 alg 15",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 2,
+    "alg": 15
+   },
+   "s": "690200010f0001",
+   "out": "d3a0cd8939ebf71d2556adab84752084"
+  },
+  {
+   "name": "A.8 algorithm key type 3 alg 0",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 3,
+    "alg": 0
+   },
+   "s": "69030001000001",
+   "out": "4751bcdbc1497fe4c3cc13c620d6356b"
+  },
+  {
+   "name": "A.8 algorithm key type 3 alg 1",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 3,
+    "alg": 1
+   },
+   "s": "69030001010001",
+   "out": "49f8620d85b9be5d1c275e11f7c13b01"
+  },
+  {
+   "name": "A.8 algorithm key type 3 alg 2",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 3,
+    "alg": 2
+   },
+   "s": "69030001020001",
+   "out": "19e458a9da8e37b3cc3cb5075f0dea05"
+  },
+  {
+   "name": "A.8 algorithm key type 3 alg 3",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 3,
+    "alg": 3
+   },
+   "s": "69030001030001",
+   "out": "b662ce0e89e66262e3b8d255d0f3a9da"
+  },
+  {
+   "name": "A.8 algorithm key type 3 alg 15",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 3,
+    "alg": 15
+   },
+   "s": "690300010f0001",
+   "out": "c8d3c4484dbf795f9dca8e562425ba26"
+  },
+  {
+   "name": "A.8 algorithm key type 4 alg 0",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 4,
+    "alg": 0
+   },
+   "s": "69040001000001",
+   "out": "f44ab1c7c37f29fdc59d45448a79ba20"
+  },
+  {
+   "name": "A.8 algorithm key type 4 alg 1",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 4,
+    "alg": 1
+   },
+   "s": "69040001010001",
+   "out": "0de499bfd07d48b25e3b72906c448c06"
+  },
+  {
+   "name": "A.8 algorithm key type 4 alg 2",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 4,
+    "alg": 2
+   },
+   "s": "69040001020001",
+   "out": "c4163cec8929e24d3c2375df2b231727"
+  },
+  {
+   "name": "A.8 algorithm key type 4 alg 3",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 4,
+    "alg": 3
+   },
+   "s": "69040001030001",
+   "out": "374dd5e368b5ce3442dfeedacc891829"
+  },
+  {
+   "name": "A.8 algorithm key type 4 alg 15",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 4,
+    "alg": 15
+   },
+   "s": "690400010f0001",
+   "out": "0670478637b9af03e4de6bb8cab6ccb3"
+  },
+  {
+   "name": "A.8 algorithm key type 5 alg 0",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 5,
+    "alg": 0
+   },
+   "s": "69050001000001",
+   "out": "247dd579b8c5f944fb77447cd6e91fe5"
+  },
+  {
+   "name": "A.8 algorithm key type 5 alg 1",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 5,
+    "alg": 1
+   },
+   "s": "69050001010001",
+   "out": "fb2567989564f58039a8480dc1fdd6ba"
+  },
+  {
+   "name": "A.8 algorithm key type 5 alg 2",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 5,
+    "alg": 2
+   },
+   "s": "69050001020001",
+   "out": "c57f37baf8a358d8e1740309b3cbb8e2"
+  },
+  {
+   "name": "A.8 algorithm key type 5 alg 3",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 5,
+    "alg": 3
+   },
+   "s": "69050001030001",
+   "out": "822582f9de09149f08ef828a8e05f3f6"
+  },
+  {
+   "name": "A.8 algorithm key type 5 alg 15",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 5,
+    "alg": 15
+   },
+   "s": "690500010f0001",
+   "out": "e7479fd77e142a4fda031b119c3ff2ee"
+  },
+  {
+   "name": "A.8 algorithm key type 6 alg 0",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 6,
+    "alg": 0
+   },
+   "s": "69060001000001",
+   "out": "8fe87629287167eb8b1792ba4564879e"
+  },
+  {
+   "name": "A.8 algorithm key type 6 alg 1",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 6,
+    "alg": 1
+   },
+   "s": "69060001010001",
+   "out": "f8b0634cf944fa21903f8c5aa252c482"
+  },
+  {
+   "name": "A.8 algorithm key type 6 alg 2",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 6,
+    "alg": 2
+   },
+   "s": "69060001020001",
+   "out": "dd336cc137c54f2d7cf303954f17a284"
+  },
+  {
+   "name": "A.8 algorithm key type 6 alg 3",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 6,
+    "alg": 3
+   },
+   "s": "69060001030001",
+   "out": "c722581f7052546e887aa3f0a4bfd9b6"
+  },
+  {
+   "name": "A.8 algorithm key type 6 alg 15",
+   "fn": "alg_key",
+   "in": {
+    "parent": "8b30bff1c01810b80ec623eb18442a6d35dddb1ca9b6cda6a079eb2ecbfceb85",
+    "type": 6,
+    "alg": 15
+   },
+   "s": "690600010f0001",
+   "out": "19204e33c5257b69e988b4eadcaebfb9"
+  },
+  {
+   "name": "A.9 access key, access type 1, COUNT 0x0",
+   "fn": "access_key",
+   "in": {
+    "kamf": "9d4e77f94e1b6a2547d3c17b884cd21a48aeef82639a483885c4c4f29c228f49",
+    "count": 0,
+    "access": 1
+   },
+   "s": "6e000000000004010001",
+   "out": "b3b3175c593c75e11e752a2d9b029e5bee63ec1955271134de6d9b2ed961ca59"
+  },
+  {
+   "name": "A.9 access key, access type 2, COUNT 0x0",
+   "fn": "access_key",
+   "in": {
+    "kamf": "9d4e77f94e1b6a2547d3c17b884cd21a48aeef82639a483885c4c4f29c228f49",
+    "count": 0,
+    "access": 2
+   },
+   "s": "6e000000000004020001",
+   "out": "b8277e2dbdf391b09b2edb59e153e10d2725ab1d5e577603b55ac27cbedb4585"
+  },
+  {
+   "name": "A.9 access key, access type 1, COUNT 0x1",
+   "fn": "access_key",
+   "in": {
+    "kamf": "53058e629290712d944b60ff4c848c06328a2d63e9f9dec4695d87754ee9c8ac",
+    "count": 1,
+    "access": 1
+   },
+   "s": "6e000000010004010001",
+   "out": "118d948b53cdde0a8c9c99689aa3c7670b0e5e0e12908dbbe052dff15139c6c6"
+  },
+  {
+   "name": "A.9 access key, access type 2, COUNT 0x1",
+   "fn": "access_key",
+   "in": {
+    "kamf": "53058e629290712d944b60ff4c848c06328a2d63e9f9dec4695d87754ee9c8ac",
+    "count": 1,
+    "access": 2
+   },
+   "s": "6e000000010004020001",
+   "out": "69c8618a06ab19621be716dfc6912da6647f74eec525efb2cbffb32a845294bd"
+  },
+  {
+   "name": "A.9 access key, access type 1, COUNT 0x100",
+   "fn": "access_key",
+   "in": {
+    "kamf": "166e4b77a078c65b92df250f72010be30e56130ab6dc93c1a43a362d61e1e913",
+    "count": 256,
+    "access": 1
+   },
+   "s": "6e000001000004010001",
+   "out": "51be3ad5608ba33edde7b147ac3006ba4e44d1c23c8ef2b5a19ed22108a06c9c"
+  },
+  {
+   "name": "A.9 access key, access type 2, COUNT 0x100",
+   "fn": "access_key",
+   "in": {
+    "kamf": "166e4b77a078c65b92df250f72010be30e56130ab6dc93c1a43a362d61e1e913",
+    "count": 256,
+    "access": 2
+   },
+   "s": "6e000001000004020001",
+   "out": "caf22b88a0055027de71afbe56d414a44942b701a9d2f407dba53482f294a33a"
+  },
+  {
+   "name": "A.9 access key, access type 1, COUNT 0xffffff",
+   "fn": "access_key",
+   "in": {
+    "kamf": "6d9020b62b3f92079b193c4bbf4bf41336061800d8a1741292fa42011979303a",
+    "count": 16777215,
+    "access": 1
+   },
+   "s": "6e00ffffff0004010001",
+   "out": "29d80c1a20ebe551b006e5d99c940f9128f88e1cc4eecaa41b2c0cd02ed70a8c"
+  },
+  {
+   "name": "A.9 access key, access type 2, COUNT 0xffffff",
+   "fn": "access_key",
+   "in": {
+    "kamf": "6d9020b62b3f92079b193c4bbf4bf41336061800d8a1741292fa42011979303a",
+    "count": 16777215,
+    "access": 2
+   },
+   "s": "6e00ffffff0004020001",
+   "out": "d73953a29cdd7e0d0e035543786faff9340b791800801fc49d9a27f882a4cde0"
+  },
+  {
+   "name": "A.9 access key, access type 1, COUNT 0xffffffff",
+   "fn": "access_key",
+   "in": {
+    "kamf": "6e594eabb84d9d49a6d9fd68d5b1ef7a02cc0ab27dfff96122d7e6332186d57c",
+    "count": 4294967295,
+    "access": 1
+   },
+   "s": "6effffffff0004010001",
+   "out": "4f48bf181c133667d031581a5ef984e20751277d65c04736d4144110c56121f9"
+  },
+  {
+   "name": "A.9 access key, access type 2, COUNT 0xffffffff",
+   "fn": "access_key",
+   "in": {
+    "kamf": "6e594eabb84d9d49a6d9fd68d5b1ef7a02cc0ab27dfff96122d7e6332186d57c",
+    "count": 4294967295,
+    "access": 2
+   },
+   "s": "6effffffff0004020001",
+   "out": "43cff0de09d69e76cb914d2aa7b7b9548bdbee228f242f7b1eed4f873bca62f0"
+  },
+  {
+   "name": "A.10 NH",
+   "fn": "nh",
+   "in": {
+    "kamf": "f14110416e2a3b1d7457852b2e3e78ddbf58bb74fe7ffced5edd4abb774225af",
+    "sync": "637df6e7a840d443b795da850d8656e496e347eed12da6f6c572a9f178a8367a"
+   },
+   "s": "6f637df6e7a840d443b795da850d8656e496e347eed12da6f6c572a9f178a8367a0020",
+   "out": "16a0fa98e1f39f0404bf87460142b4a930f3d24922c83accf25717c654cc5123"
+  },
+  {
+   "name": "A.10 NH",
+   "fn": "nh",
+   "in": {
+    "kamf": "8887cc4a6742e2b58e3ec09dcc01375c0726d9b088a3a743f7e666b6002b0a0a",
+    "sync": "73d6e33392a201c674918fb9763768ea95f6e713764aee975e86baade6b9a681"
+   },
+   "s": "6f73d6e33392a201c674918fb9763768ea95f6e713764aee975e86baade6b9a6810020",
+   "out": "c15f4aae58e3ab3a671a03e1551e446f5c5f2485142d52b8b50216b61bb07b15"
+  },
+  {
+   "name": "A.10 NH",
+   "fn": "nh",
+   "in": {
+    "kamf": "c138957c9a54325644ac1837cd4a61793f6030c11504da5614faceff7f0a4cb6",
+    "sync": "634308b923eb2748becc94976c1e8b2d3ebd515ebe976089eab04dab28ea818f"
+   },
+   "s": "6f634308b923eb2748becc94976c1e8b2d3ebd515ebe976089eab04dab28ea818f0020",
+   "out": "ae820dc0e08f738bd7ffaacc8e98133afb0a6762fde0a81948ed6b207603c41e"
+  },
+  {
+   "name": "A.11/12 KNG-RAN* gnb PCI 0 freq 0",
+   "fn": "kng_ran_star",
+   "in": {
+    "base": "71e9a66619194de0f3ba0d03fd85660050fc06bad2183209a4f40854734682fc",
+    "target": "gnb",
+    "pci": 0,
+    "freq": 0
+   },
+   "s": "70000000020000000003",
+   "out": "c6cd0e3186e5213b38be7a03d36265f233920b965751eebcea77dc3497bdf476"
+  },
+  {
+   "name": "A.11/12 KNG-RAN* gnb PCI 1007 freq 632628",
+   "fn": "kng_ran_star",
+   "in": {
+    "base": "d696495842e5fa8689391f554f9bf32b1cb566e1728f02d6e759a95e6445daf8",
+    "target": "gnb",
+    "pci": 1007,
+    "freq": 632628
+   },
+   "s": "7003ef000209a7340003",
+   "out": "8b7575c6186572b8e7e833c99bb1a6bde4c1667e486e820161f7813bc4fb9b1e"
+  },
+  {
+   "name": "A.11/12 KNG-RAN* gnb PCI 503 freq 3279165",
+   "fn": "kng_ran_star",
+   "in": {
+    "base": "71527325560a7b8556d0ee1ba85007807f07487532d192d5ac84eb2bdabf2cb3",
+    "target": "gnb",
+    "pci": 503,
+    "freq": 3279165
+   },
+   "s": "7001f7000232093d0003",
+   "out": "d7b1fbcbee8034f5bc131fe4652e4ef5a744564f9f27fa9c3e7e086100cb5d3d"
+  },
+  {
+   "name": "A.11/12 KNG-RAN* gnb PCI 17 freq 65536",
+   "fn": "kng_ran_star",
+   "in": {
+    "base": "f9e0fcebd864a44fb35e6ce0c10a285aac3a5e8e56a4bd7c575a687057cd37a0",
+    "target": "gnb",
+    "pci": 17,
+    "freq": 65536
+   },
+   "s": "70001100020100000003",
+   "out": "95ebd2d4fc53db5d635b9eca1c835b20bd3080438eeacabe9140bf7c07c10fe9"
+  },
+  {
+   "name": "A.11/12 KNG-RAN* gnb PCI 400 freq 262143",
+   "fn": "kng_ran_star",
+   "in": {
+    "base": "15edc22cd55bacb32f1664851fedd650815409af1ed51026498d72fa26dd8e07",
+    "target": "gnb",
+    "pci": 400,
+    "freq": 262143
+   },
+   "s": "700190000203ffff0003",
+   "out": "80aa9604002b82d7a6eeb40a974ad7684a41aaed64e141a2714558287fefeea5"
+  },
+  {
+   "name": "A.11/12 KNG-RAN* gnb PCI 5 freq 16777215",
+   "fn": "kng_ran_star",
+   "in": {
+    "base": "717d9a624cfc4ab6ff81b6d75cfff9ef5bfd7f7b5eaf3a16f3d1396f575044f5",
+    "target": "gnb",
+    "pci": 5,
+    "freq": 16777215
+   },
+   "s": "7000050002ffffff0003",
+   "out": "c7de455d1eb1bff5db71dd13cd07ae783978508cfb63191368f3257473ba1675"
+  },
+  {
+   "name": "A.11/12 KNG-RAN* ng_enb PCI 0 freq 0",
+   "fn": "kng_ran_star",
+   "in": {
+    "base": "469782d3a7c022a0def64964207823fa8c6169fe10fef9c5a9fe4fba8e754fe1",
+    "target": "ng_enb",
+    "pci": 0,
+    "freq": 0
+   },
+   "s": "71000000020000000003",
+   "out": "973d91283280f6203f1c66065ba1724d9d5d74aa96edc568039adb4d8740c496"
+  },
+  {
+   "name": "A.11/12 KNG-RAN* ng_enb PCI 1007 freq 632628",
+   "fn": "kng_ran_star",
+   "in": {
+    "base": "ee1b0d73315bbf81b6318bc7d67eb61f08a780e33b1a160da677848858eb000e",
+    "target": "ng_enb",
+    "pci": 1007,
+    "freq": 632628
+   },
+   "s": "7103ef000209a7340003",
+   "out": "b1522f51c7a74141816c5682ac3fa030c3884ea726219b51b429d5f02a52c8ab"
+  },
+  {
+   "name": "A.11/12 KNG-RAN* ng_enb PCI 503 freq 3279165",
+   "fn": "kng_ran_star",
+   "in": {
+    "base": "2fb08c68996f72567011a0a944335840eeb2360d9e7a2666d3ff2d14f18f34eb",
+    "target": "ng_enb",
+    "pci": 503,
+    "freq": 3279165
+   },
+   "s": "7101f7000232093d0003",
+   "out": "8b340819a117b1d9b6b007e7a3b492514aadbc3617b9d2fff154461e6fdf7ec6"
+  },
+  {
+   "name": "A.11/12 KNG-RAN* ng_enb PCI 17 freq 65536",
+   "fn": "kng_ran_star",
+   "in": {
+    "base": "91cd9f40439e036b100202f5655bcc195103216f6f02663f8d011fc6cd1ad0f4",
+    "target": "ng_enb",
+    "pci": 17,
+    "freq": 65536
+   },
+   "s": "71001100020100000003",
+   "out": "6a953b0e929c138b1be9f01f9d9988c4224b4bd7fb3c232ece31495fb75ace69"
+  },
+  {
+   "name": "A.11/12 KNG-RAN* ng_enb PCI 400 freq 262143",
+   "fn": "kng_ran_star",
+   "in": {
+    "base": "66bdcf535532e902630ddeba2bdda6ca57303429e2062e70abd2f3698baf2377",
+    "target": "ng_enb",
+    "pci": 400,
+    "freq": 262143
+   },
+   "s": "710190000203ffff0003",
+   "out": "d0ee672229da7757cec978fa51d08317f04e21bfebb77288eaebf6eb070b8912"
+  },
+  {
+   "name": "A.11/12 KNG-RAN* ng_enb PCI 5 freq 16777215",
+   "fn": "kng_ran_star",
+   "in": {
+    "base": "53be09c057b4fea74fd5215cf8d349508c0eede667262cd36c855024bc84c971",
+    "target": "ng_enb",
+    "pci": 5,
+    "freq": 16777215
+   },
+   "s": "7100050002ffffff0003",
+   "out": "35aacb61666c4263cb6b8c9546d0aa8b477238b12561a88815c353867638e763"
+  },
+  {
+   "name": "A.13 KAMF' handover COUNT 0x0",
+   "fn": "kamf_prime",
+   "in": {
+    "kamf": "7466a3202e9ee030912eff34d13f0a21c20857e86de0b6dd5d452b2cf15cd54b",
+    "kind": "handover",
+    "count": 0
+   },
+   "s": "72010001000000000004",
+   "out": "0b9f486fbe607f802b48c9f7fb04451c3484c18fff526167cd9e880dfd4ef570"
+  },
+  {
+   "name": "A.13 KAMF' idle COUNT 0x0",
+   "fn": "kamf_prime",
+   "in": {
+    "kamf": "7466a3202e9ee030912eff34d13f0a21c20857e86de0b6dd5d452b2cf15cd54b",
+    "kind": "idle",
+    "count": 0
+   },
+   "s": "72000001000000000004",
+   "out": "e2fea75d4b1bcc2491e29797dbda8d3f1e20e12430af2ab0ec426ee114fc64e3"
+  },
+  {
+   "name": "A.14.1 K'ASME idle COUNT 0x0",
+   "fn": "kasme_prime",
+   "in": {
+    "kamf": "7466a3202e9ee030912eff34d13f0a21c20857e86de0b6dd5d452b2cf15cd54b",
+    "kind": "idle",
+    "count": 0
+   },
+   "s": "73000000000004",
+   "out": "ab99aed4b94ed31e80a2f0a8e35d92f32a64849635fee2eb4f90e1f01d9f028e"
+  },
+  {
+   "name": "A.14.2 K'ASME handover COUNT 0x0",
+   "fn": "kasme_prime",
+   "in": {
+    "kamf": "7466a3202e9ee030912eff34d13f0a21c20857e86de0b6dd5d452b2cf15cd54b",
+    "kind": "handover",
+    "count": 0
+   },
+   "s": "74000000000004",
+   "out": "f83bbf4f65a17b2819ff21f46989debbad975c52424dc8be03725bba0fc0ad83"
+  },
+  {
+   "name": "A.15.1 KAMF' from KASME idle COUNT 0x0",
+   "fn": "kamf_from_kasme_idle",
+   "in": {
+    "kasme": "7466a3202e9ee030912eff34d13f0a21c20857e86de0b6dd5d452b2cf15cd54b",
+    "count": 0
+   },
+   "s": "75000000000004",
+   "out": "df486ee1ebaae72929b5f24a883238fd2359b69106c72a6e428cd562f83fccdb"
+  },
+  {
+   "name": "A.21 KASME_SRVCC COUNT 0x0",
+   "fn": "kasme_srvcc",
+   "in": {
+    "kamf": "7466a3202e9ee030912eff34d13f0a21c20857e86de0b6dd5d452b2cf15cd54b",
+    "count": 0
+   },
+   "s": "7d000000000004",
+   "out": "0d2858274bfbe4398cb9bca4038beaaaae14fd4e5da23d1c1981e637e36e3f3f"
+  },
+  {
+   "name": "A.13 KAMF' handover COUNT 0x9",
+   "fn": "kamf_prime",
+   "in": {
+    "kamf": "5fe0ff0a68e5fbfb44e8652259505aaf0d812b627980ca50ffa4596224326b5d",
+    "kind": "handover",
+    "count": 9
+   },
+   "s": "72010001000000090004",
+   "out": "15031b3c43df081e9f906d5f43d07d6d194e2f2194a433768ddceb923148bb66"
+  },
+  {
+   "name": "A.13 KAMF' idle COUNT 0x9",
+   "fn": "kamf_prime",
+   "in": {
+    "kamf": "5fe0ff0a68e5fbfb44e8652259505aaf0d812b627980ca50ffa4596224326b5d",
+    "kind": "idle",
+    "count": 9
+   },
+   "s": "72000001000000090004",
+   "out": "27c8ebb1aefcf5eafc6e4a1beb378c006fc4dc45e2f8ed16a8787fe47536cfe7"
+  },
+  {
+   "name": "A.14.1 K'ASME idle COUNT 0x9",
+   "fn": "kasme_prime",
+   "in": {
+    "kamf": "5fe0ff0a68e5fbfb44e8652259505aaf0d812b627980ca50ffa4596224326b5d",
+    "kind": "idle",
+    "count": 9
+   },
+   "s": "73000000090004",
+   "out": "be59ff005577d88e933a578c0c040541cec62c4d17e5fda5f8e8a9bd7017a961"
+  },
+  {
+   "name": "A.14.2 K'ASME handover COUNT 0x9",
+   "fn": "kasme_prime",
+   "in": {
+    "kamf": "5fe0ff0a68e5fbfb44e8652259505aaf0d812b627980ca50ffa4596224326b5d",
+    "kind": "handover",
+    "count": 9
+   },
+   "s": "74000000090004",
+   "out": "4e73e30b66160cea347e923b741ca1b1bfc0636421f65b192bbe6f7457b916e1"
+  },
+  {
+   "name": "A.15.1 KAMF' from KASME idle COUNT 0x9",
+   "fn": "kamf_from_kasme_idle",
+   "in": {
+    "kasme": "5fe0ff0a68e5fbfb44e8652259505aaf0d812b627980ca50ffa4596224326b5d",
+    "count": 9
+   },
+   "s": "75000000090004",
+   "out": "244b908dcea9d3cd7d826f1d330c3938955090f541b32ef586be71d6af19a299"
+  },
+  {
+   "name": "A.21 KASME_SRVCC COUNT 0x9",
+   "fn": "kasme_srvcc",
+   "in": {
+    "kamf": "5fe0ff0a68e5fbfb44e8652259505aaf0d812b627980ca50ffa4596224326b5d",
+    "count": 9
+   },
+   "s": "7d000000090004",
+   "out": "c6c021fa429a243a9902945391bb487b63925a7162b1e968abec8f6e08668f03"
+  },
+  {
+   "name": "A.13 KAMF' handover COUNT 0x123456",
+   "fn": "kamf_prime",
+   "in": {
+    "kamf": "f23805ce9146a950563ddaa204b10372750e714bb0c4806366b0dcbc827d2f25",
+    "kind": "handover",
+    "count": 1193046
+   },
+   "s": "72010001001234560004",
+   "out": "069962e5ae2e33c8327cde88484a18346e7aea79bd54c41a48fe631815d8fc81"
+  },
+  {
+   "name": "A.13 KAMF' idle COUNT 0x123456",
+   "fn": "kamf_prime",
+   "in": {
+    "kamf": "f23805ce9146a950563ddaa204b10372750e714bb0c4806366b0dcbc827d2f25",
+    "kind": "idle",
+    "count": 1193046
+   },
+   "s": "72000001001234560004",
+   "out": "276730784c0a3ae97324b328311b1f0ef3c61eb11788daa100daca8e9ffd6408"
+  },
+  {
+   "name": "A.14.1 K'ASME idle COUNT 0x123456",
+   "fn": "kasme_prime",
+   "in": {
+    "kamf": "f23805ce9146a950563ddaa204b10372750e714bb0c4806366b0dcbc827d2f25",
+    "kind": "idle",
+    "count": 1193046
+   },
+   "s": "73001234560004",
+   "out": "e3164f6d84e8cfab3829f7c5ec363ed7bf4e7be6ca6c66760badaaec8a471c9f"
+  },
+  {
+   "name": "A.14.2 K'ASME handover COUNT 0x123456",
+   "fn": "kasme_prime",
+   "in": {
+    "kamf": "f23805ce9146a950563ddaa204b10372750e714bb0c4806366b0dcbc827d2f25",
+    "kind": "handover",
+    "count": 1193046
+   },
+   "s": "74001234560004",
+   "out": "8c6b15703f8fe14f24898a75fc86c489ee0502badde2e9f90b1f8a2cfdc0d691"
+  },
+  {
+   "name": "A.15.1 KAMF' from KASME idle COUNT 0x123456",
+   "fn": "kamf_from_kasme_idle",
+   "in": {
+    "kasme": "f23805ce9146a950563ddaa204b10372750e714bb0c4806366b0dcbc827d2f25",
+    "count": 1193046
+   },
+   "s": "75001234560004",
+   "out": "2d3445c09326fb9dfd891b94140a1cd05bf080fa396b9643bb48b16a996970bd"
+  },
+  {
+   "name": "A.21 KASME_SRVCC COUNT 0x123456",
+   "fn": "kasme_srvcc",
+   "in": {
+    "kamf": "f23805ce9146a950563ddaa204b10372750e714bb0c4806366b0dcbc827d2f25",
+    "count": 1193046
+   },
+   "s": "7d001234560004",
+   "out": "019dd9a3f8e16f9372105bcca275837c7a4c4d5f84a572b8e1a01f8c29c74489"
+  },
+  {
+   "name": "A.13 KAMF' handover COUNT 0xffffffff",
+   "fn": "kamf_prime",
+   "in": {
+    "kamf": "21bf17e940638b4f0de63094a13876d4cec8c43e58a20e47add197aaa32c7251",
+    "kind": "handover",
+    "count": 4294967295
+   },
+   "s": "72010001ffffffff0004",
+   "out": "c9ccd76b4eb95da9e99c69ebbff4d4ea80f3757198e6d1b8d607edc85d9eb259"
+  },
+  {
+   "name": "A.13 KAMF' idle COUNT 0xffffffff",
+   "fn": "kamf_prime",
+   "in": {
+    "kamf": "21bf17e940638b4f0de63094a13876d4cec8c43e58a20e47add197aaa32c7251",
+    "kind": "idle",
+    "count": 4294967295
+   },
+   "s": "72000001ffffffff0004",
+   "out": "d4240340eaf6f8904cc024bd96cf0ff8b92121e7f3d702b62c42668ea1b9bb81"
+  },
+  {
+   "name": "A.14.1 K'ASME idle COUNT 0xffffffff",
+   "fn": "kasme_prime",
+   "in": {
+    "kamf": "21bf17e940638b4f0de63094a13876d4cec8c43e58a20e47add197aaa32c7251",
+    "kind": "idle",
+    "count": 4294967295
+   },
+   "s": "73ffffffff0004",
+   "out": "9deabcd8634ff8a1b09b65c05c038427582e3b2e3d86c8b1c02128b2f487647f"
+  },
+  {
+   "name": "A.14.2 K'ASME handover COUNT 0xffffffff",
+   "fn": "kasme_prime",
+   "in": {
+    "kamf": "21bf17e940638b4f0de63094a13876d4cec8c43e58a20e47add197aaa32c7251",
+    "kind": "handover",
+    "count": 4294967295
+   },
+   "s": "74ffffffff0004",
+   "out": "ee81ebb6e3eeeb4c576f931aa611a9a7e9f2e7a392f9ad1f25a2ed1b9a064353"
+  },
+  {
+   "name": "A.15.1 KAMF' from KASME idle COUNT 0xffffffff",
+   "fn": "kamf_from_kasme_idle",
+   "in": {
+    "kasme": "21bf17e940638b4f0de63094a13876d4cec8c43e58a20e47add197aaa32c7251",
+    "count": 4294967295
+   },
+   "s": "75ffffffff0004",
+   "out": "a179aa639f4df1244625af4631692d6a018319085eca3da0cd08ba6937064dde"
+  },
+  {
+   "name": "A.21 KASME_SRVCC COUNT 0xffffffff",
+   "fn": "kasme_srvcc",
+   "in": {
+    "kamf": "21bf17e940638b4f0de63094a13876d4cec8c43e58a20e47add197aaa32c7251",
+    "count": 4294967295
+   },
+   "s": "7dffffffff0004",
+   "out": "c7043f09a5a0f89e1e6757ac407617dc8851960311fb3ff76beadc1b06cd9eea"
+  },
+  {
+   "name": "A.15.2 KAMF' from KASME at handover",
+   "fn": "kamf_from_kasme_handover",
+   "in": {
+    "kasme": "924bc87bfef11360052c33a68b52c0ed61d0bcb315469a7e3b7791081f92ec2b",
+    "nh": "47922e171a68d1a6a8d80db1bb4f95667d8569dca1e3770f1918f6df4a514450"
+   },
+   "s": "7647922e171a68d1a6a8d80db1bb4f95667d8569dca1e3770f1918f6df4a5144500020",
+   "out": "326ea4ffd6abd11b0d3dee64b06675c9b11f3ab7a44c068a2f57fd18bd5d111a"
+  },
+  {
+   "name": "A.15.2 KAMF' from KASME at handover",
+   "fn": "kamf_from_kasme_handover",
+   "in": {
+    "kasme": "f2f6f8a72749f9c164c8189ac34d64f7d43f7fc8b4da02f460f273ed6504a5a8",
+    "nh": "adb8e9392e19ce9ca4ec0ae400b3b2bf8459e5c81e45dfa9e421711e7ccbe4ea"
+   },
+   "s": "76adb8e9392e19ce9ca4ec0ae400b3b2bf8459e5c81e45dfa9e421711e7ccbe4ea0020",
+   "out": "19d588c89e2ee534357b80611135d33060a4227abc0f6ef42b56a704891da6bd"
+  },
+  {
+   "name": "A.15.2 KAMF' from KASME at handover",
+   "fn": "kamf_from_kasme_handover",
+   "in": {
+    "kasme": "03dd258638e36cd5e5d5a67634a98b28703b3d2902964e161f1c8deb3df9da9d",
+    "nh": "8dd2b67076d8ab75ee5c015b8313a76bd79c19ec48f857d32454efe32ed23667"
+   },
+   "s": "768dd2b67076d8ab75ee5c015b8313a76bd79c19ec48f857d32454efe32ed236670020",
+   "out": "56f67e354887087db930dd981d6d772955206dfb175b82a0be85a7411359b6a2"
+  },
+  {
+   "name": "A.16 KSN counter 0",
+   "fn": "ksn",
+   "in": {
+    "key": "f4b982e7757ae8f82a79b6ba88758dfa5850590f3d7fe9c50354ef3f84a67990",
+    "counter": 0
+   },
+   "s": "7900000002",
+   "out": "d423660bc0212a5ab8efa86e97905e6f6f0dd44dff47085e5ea2e38982f0230b"
+  },
+  {
+   "name": "A.16 KSN counter 1",
+   "fn": "ksn",
+   "in": {
+    "key": "3b98445b2b0b1c44774a70b993ec8bf178bd70ce9f68e028febc0b64b04b8845",
+    "counter": 1
+   },
+   "s": "7900010002",
+   "out": "e7db8640cf57eb50c2058b0d2b3fb8429e0fee6fb31f70466294bb1475fe1596"
+  },
+  {
+   "name": "A.16 KSN counter 65535",
+   "fn": "ksn",
+   "in": {
+    "key": "08ccd838b03d1269b6b96926d51cdd5a051c3f9a55b566d368cfcafed5270821",
+    "counter": 65535
+   },
+   "s": "79ffff0002",
+   "out": "6d1ac4562325213bd3473603c98f631d62319605f3f310c3643df65516f5e526"
+  },
+  {
+   "name": "A.17 SoR-MAC-IAUSF with data, counter 1",
+   "fn": "sor_mac_iausf",
+   "in": {
+    "kausf": "45f08ec500cb18b7d4a6f04498b067ec40b1e04703b40e39635e1f394083f0d2",
+    "header": "cf",
+    "counter": 1,
+    "data": "a8896384540b52762abd0c6b1c75debf5ecf9457a6e04487"
+   },
+   "s": "77cf000100010002a8896384540b52762abd0c6b1c75debf5ecf9457a6e044870018",
+   "out": "90430f5567e7fc21fbb6c2e6d960934e"
+  },
+  {
+   "name": "A.17 SoR-MAC-IAUSF without data, counter 1",
+   "fn": "sor_mac_iausf",
+   "in": {
+    "kausf": "45f08ec500cb18b7d4a6f04498b067ec40b1e04703b40e39635e1f394083f0d2",
+    "header": "cf",
+    "counter": 1,
+    "data": null
+   },
+   "s": "77cf000100010002",
+   "out": "ece6ae8bc335fd48687761ea6e020ca2"
+  },
+  {
+   "name": "A.18 SoR-MAC-IUE counter 1",
+   "fn": "sor_mac_iue",
+   "in": {
+    "kausf": "45f08ec500cb18b7d4a6f04498b067ec40b1e04703b40e39635e1f394083f0d2",
+    "counter": 1
+   },
+   "s": "7801000100010002",
+   "out": "71bcfd3790a1364f906057b36509e822"
+  },
+  {
+   "name": "A.19 UPU-MAC-IAUSF counter 1",
+   "fn": "upu_mac_iausf",
+   "in": {
+    "kausf": "45f08ec500cb18b7d4a6f04498b067ec40b1e04703b40e39635e1f394083f0d2",
+    "data": "4c67c168ee8eacfb",
+    "counter": 1
+   },
+   "s": "7b4c67c168ee8eacfb000800010002",
+   "out": "84b08fbf348b8b61a926291b49dfa661"
+  },
+  {
+   "name": "A.20 UPU-MAC-IUE counter 1",
+   "fn": "upu_mac_iue",
+   "in": {
+    "kausf": "45f08ec500cb18b7d4a6f04498b067ec40b1e04703b40e39635e1f394083f0d2",
+    "counter": 1
+   },
+   "s": "7c01000100010002",
+   "out": "3d6176b3f0b2dbaa8c2800e24d709837"
+  },
+  {
+   "name": "A.17 SoR-MAC-IAUSF with data, counter 2",
+   "fn": "sor_mac_iausf",
+   "in": {
+    "kausf": "9b733a6b87e81e06ee11d16fad4126c655652d790cc7b76ccf842abfdb61600f",
+    "header": "8f",
+    "counter": 2,
+    "data": "1494c4381df74754ed2102ad35a9adb371e6"
+   },
+   "s": "778f0001000200021494c4381df74754ed2102ad35a9adb371e60012",
+   "out": "1e9d61f2a00b2e2f0382528fd3b43caa"
+  },
+  {
+   "name": "A.17 SoR-MAC-IAUSF without data, counter 2",
+   "fn": "sor_mac_iausf",
+   "in": {
+    "kausf": "9b733a6b87e81e06ee11d16fad4126c655652d790cc7b76ccf842abfdb61600f",
+    "header": "8f",
+    "counter": 2,
+    "data": null
+   },
+   "s": "778f000100020002",
+   "out": "550d57b37ad3ad58815f0af26dfeded1"
+  },
+  {
+   "name": "A.18 SoR-MAC-IUE counter 2",
+   "fn": "sor_mac_iue",
+   "in": {
+    "kausf": "9b733a6b87e81e06ee11d16fad4126c655652d790cc7b76ccf842abfdb61600f",
+    "counter": 2
+   },
+   "s": "7801000100020002",
+   "out": "0648c31c24e24b77e0ebacf5fc8c6682"
+  },
+  {
+   "name": "A.19 UPU-MAC-IAUSF counter 2",
+   "fn": "upu_mac_iausf",
+   "in": {
+    "kausf": "9b733a6b87e81e06ee11d16fad4126c655652d790cc7b76ccf842abfdb61600f",
+    "data": "5aa5c136c93c455ee46b19f3700f5168c1003af5050a27c04845a28a05f030970d7c5abe319650e26401e19e",
+    "counter": 2
+   },
+   "s": "7b5aa5c136c93c455ee46b19f3700f5168c1003af5050a27c04845a28a05f030970d7c5abe319650e26401e19e002c00020002",
+   "out": "cc43c60e74974dc2a33e2d63bf39a29b"
+  },
+  {
+   "name": "A.20 UPU-MAC-IUE counter 2",
+   "fn": "upu_mac_iue",
+   "in": {
+    "kausf": "9b733a6b87e81e06ee11d16fad4126c655652d790cc7b76ccf842abfdb61600f",
+    "counter": 2
+   },
+   "s": "7c01000100020002",
+   "out": "21b1f96e4fe7402ebe2dd5eaafb114be"
+  },
+  {
+   "name": "A.17 SoR-MAC-IAUSF with data, counter 65535",
+   "fn": "sor_mac_iausf",
+   "in": {
+    "kausf": "f5ad4d84c279b770444bb284efe560684c644385be7ea26aa5ad23b2b7cb1a65",
+    "header": "3a",
+    "counter": 65535,
+    "data": "29931e564e120b04475891e123b25b427d979f2442534d4ab399126e348db050ddef"
+   },
+   "s": "773a0001ffff000229931e564e120b04475891e123b25b427d979f2442534d4ab399126e348db050ddef0022",
+   "out": "4482291fdc55aac74317780b0e150d2f"
+  },
+  {
+   "name": "A.17 SoR-MAC-IAUSF without data, counter 65535",
+   "fn": "sor_mac_iausf",
+   "in": {
+    "kausf": "f5ad4d84c279b770444bb284efe560684c644385be7ea26aa5ad23b2b7cb1a65",
+    "header": "3a",
+    "counter": 65535,
+    "data": null
+   },
+   "s": "773a0001ffff0002",
+   "out": "f931c9bfa6e8d2f1149f501ba3d79a2b"
+  },
+  {
+   "name": "A.18 SoR-MAC-IUE counter 65535",
+   "fn": "sor_mac_iue",
+   "in": {
+    "kausf": "f5ad4d84c279b770444bb284efe560684c644385be7ea26aa5ad23b2b7cb1a65",
+    "counter": 65535
+   },
+   "s": "78010001ffff0002",
+   "out": "b16a56145c87699945b6ce0d5fc25079"
+  },
+  {
+   "name": "A.19 UPU-MAC-IAUSF counter 65535",
+   "fn": "upu_mac_iausf",
+   "in": {
+    "kausf": "f5ad4d84c279b770444bb284efe560684c644385be7ea26aa5ad23b2b7cb1a65",
+    "data": "7e8d216732572698d732cbfdd9f60e6f19ac2a42a8d2916f3baae6b5bc4ba40427198cf6eb62df8dbe313573fca4071831b9",
+    "counter": 65535
+   },
+   "s": "7b7e8d216732572698d732cbfdd9f60e6f19ac2a42a8d2916f3baae6b5bc4ba40427198cf6eb62df8dbe313573fca4071831b90032ffff0002",
+   "out": "c0db15437bff643cb35e2d3c9542a5cb"
+  },
+  {
+   "name": "A.20 UPU-MAC-IUE counter 65535",
+   "fn": "upu_mac_iue",
+   "in": {
+    "kausf": "f5ad4d84c279b770444bb284efe560684c644385be7ea26aa5ad23b2b7cb1a65",
+    "counter": 65535
+   },
+   "s": "7c010001ffff0002",
+   "out": "a95d9103263932a747df8c41f8d91bba"
+  },
+  {
+   "name": "A.22 usage 1",
+   "fn": "tnap_key",
+   "in": {
+    "parent": "31384d9d0a376d5b4a9e85d264dcb2a8464454669b16c9752654b459f06b3eef",
+    "usage": 1
+   },
+   "s": "84010001",
+   "out": "85d66aee55a2288dd738d94abd0052310af9a150b0763d3ad5e4067d22305d41"
+  },
+  {
+   "name": "A.22 usage 2",
+   "fn": "tnap_key",
+   "in": {
+    "parent": "31384d9d0a376d5b4a9e85d264dcb2a8464454669b16c9752654b459f06b3eef",
+    "usage": 2
+   },
+   "s": "84020001",
+   "out": "295914ca9f52e83f972fce6b004e2ddcbb0fc620ef9fb7170d289dca8837e885"
+  },
+  {
+   "name": "A.22 usage 3",
+   "fn": "tnap_key",
+   "in": {
+    "parent": "31384d9d0a376d5b4a9e85d264dcb2a8464454669b16c9752654b459f06b3eef",
+    "usage": 3
+   },
+   "s": "84030001",
+   "out": "d168eeab8eb0eb248a1a19e2aa1823bcb1cf4ac1528d4bef3d6641a4774cbb4f"
+  },
+  {
+   "name": "A.22 usage 1",
+   "fn": "tnap_key",
+   "in": {
+    "parent": "3fa95265eb219a9084d2cbdfc4e343695a0ad9bdc623d0e415c826e8f14744c2",
+    "usage": 1
+   },
+   "s": "84010001",
+   "out": "30f70c352cde0f0d62dfaf5eebfbd90d5f2c8e1621fc86874835b9bfd099e5e7"
+  },
+  {
+   "name": "A.22 usage 2",
+   "fn": "tnap_key",
+   "in": {
+    "parent": "3fa95265eb219a9084d2cbdfc4e343695a0ad9bdc623d0e415c826e8f14744c2",
+    "usage": 2
+   },
+   "s": "84020001",
+   "out": "d4f81902afdd56195c76f2d430029466753c57252cff8d27d305c3da265525a4"
+  },
+  {
+   "name": "A.22 usage 3",
+   "fn": "tnap_key",
+   "in": {
+    "parent": "3fa95265eb219a9084d2cbdfc4e343695a0ad9bdc623d0e415c826e8f14744c2",
+    "usage": 3
+   },
+   "s": "84030001",
+   "out": "732f14dc10b4b5f684aa789a06665448c3f5eb40c44c5994da2cb10f14df126d"
+  },
+  {
+   "name": "A.23 KIAB for 4/4-octet addresses",
+   "fn": "kiab",
+   "in": {
+    "key": "781a029b361ce5addd4317eceec364da2e82acfc715c3316253c75fbd3f87247",
+    "cu_ip": "0a000001",
+    "du_ip": "0a000002"
+   },
+   "s": "830a00000100040a0000020004",
+   "out": "1667c0f351968dd143d00a48b8fc7e03ab3b4b9aa4daa4b71b606d90e2683581"
+  },
+  {
+   "name": "A.23 KIAB for 16/16-octet addresses",
+   "fn": "kiab",
+   "in": {
+    "key": "1a7efb1cf8e869c1e3a12f0662ba46162f2d66f46228a1f640036ad2ff4e5c6b",
+    "cu_ip": "2a76f1c18b50afcc3d42b14f79dd3e0d",
+    "du_ip": "d423c9ba953dee74133d7501c0cc8c66"
+   },
+   "s": "832a76f1c18b50afcc3d42b14f79dd3e0d0010d423c9ba953dee74133d7501c0cc8c660010",
+   "out": "f5a00f6efbbcea766c3bdc0484e5e2346144f5d8cc67ec5f1844dfeb1e66276e"
+  },
+  {
+   "name": "A.23 KIAB for 4/16-octet addresses",
+   "fn": "kiab",
+   "in": {
+    "key": "e1cb907b2078ae1516325789f08b0508859762c43e8bc04267654923cdfd0255",
+    "cu_ip": "c0a80101",
+    "du_ip": "2cb87d328c53e3f201a79df71a3ee2a1"
+   },
+   "s": "83c0a8010100042cb87d328c53e3f201a79df71a3ee2a10010",
+   "out": "1599d867d79420ec1dd2e0d86510174a8e0cf48cc881926df88d1fdbc35b3475"
+  }
+ ]
+}

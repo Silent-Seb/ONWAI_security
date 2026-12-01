@@ -16,6 +16,7 @@ sec-core = { path = "crates/sec-core" }
 sec-aka = { path = "crates/sec-aka" }
 sec-ciphers = { path = "crates/sec-ciphers" }
 sec-eps = { path = "crates/sec-eps" }
+sec-5gs = { path = "crates/sec-5gs" }
 # external crates are added as each step starts using them
 
 [workspace.lints.rust]

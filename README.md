@@ -4,7 +4,7 @@ A Rust library for the **authentication and key management of the 3GPP mobile ne
 including **non-3GPP access** (N3IWF, TNGF/TWIF, W-AGF), with a **verification tool** (CLI and offline browser calculator) that reproduces every
 derivation and algorithm so you can check a network trace, a core implementation or a SIM by hand.
 
-> **Status: steps 0-3 done (specs, scaffold, CI, `sec-core` with the 3GPP KDF, `sec-aka` with Milenage, TUAK, AUTN/AUTS, USIM and AuC sides, SQN handling; `onwai-sec kdf|milenage|tuak|aka`), step 4 partly done (`sec-ciphers`: algorithms 0 and 2 = AES, `onwai-sec cipher|mac`; SNOW 3G and ZUC wait for the SAGE documents), step 5 done (`sec-eps`: all TS 33.401 Annex A derivations, EPS AKA roles, NH/NCC chain; `onwai-sec eps …`, `onwai-sec chain --gen 4g`); the rest is not implemented yet.** The checklist at the end tracks progress. The API shown is the
+> **Status: steps 0-3 done (specs, scaffold, CI, `sec-core` with the 3GPP KDF, `sec-aka` with Milenage, TUAK, AUTN/AUTS, USIM and AuC sides, SQN handling; `onwai-sec kdf|milenage|tuak|aka`), step 4 partly done (`sec-ciphers`: algorithms 0 and 2 = AES, `onwai-sec cipher|mac`; SNOW 3G and ZUC wait for the SAGE documents), step 5 done (`sec-eps`: all TS 33.401 Annex A derivations, EPS AKA roles, NH/NCC chain; `onwai-sec eps …`, `onwai-sec chain --gen 4g`), step 6 done (`sec-5gs`: every TS 33.501 Annex A derivation, serving network name, KgNB/NH/NCC chain; `onwai-sec 5g …`); the rest is not implemented yet.** The checklist at the end tracks progress. The API shown is the
 > planned shape and may change. Rules taken from specifications that are not in the local spec folder (TS 24.301, 24.502, 24.302, TS 23.003, RFCs)
 > are marked **verify**. See [`docs/specs.md`](docs/specs.md) for what is in the local folder; note that the SNOW 3G and ZUC algorithm texts are **not**
 > (TS 35.215-217 / 35.221-223 are stubs that point to ETSI SAGE documents), which affects step 4.
@@ -146,7 +146,7 @@ $ onwai-sec tuak --k <hex> --top <hex> --rand <hex> --sqn <hex> --amf 8000 [--re
 $ onwai-sec aka vector|autn|auts|resync --alg milenage|tuak --k <hex> --opc <hex> --rand <hex> ...   # AuC and USIM sides of TS 33.102 §6.3
 $ onwai-sec eps kasme --ck <hex> --ik <hex> --plmn 00101 --sqn-xor-ak <hex> --explain      # or --autn <hex>
 $ onwai-sec eps kenb|nh|kenb-star|alg-key|nas-keys|as-keys|ck-ik|nas-token|kasme-mapped|secondary-key|iops-kn ...   # TS 33.401 Annex A
-$ onwai-sec 5g kausf|res-star|hres-star|kseaf|kamf|nas-keys|kgnb|nh|kng-ran-star|kamf-prime ...
+$ onwai-sec 5g kausf|res-star|hres-star|kseaf|kamf|nas-keys|as-keys|access-key|nh|kng-ran-star|kamf-prime|kamf-from-kasme|ksn|sor-mac-*|upu-mac-*|tnap-key|kiab ...   # TS 33.501 Annex A; --plmn 00101 builds the SNN
 $ onwai-sec n3gpp kn3iwf|ktngf|ktwif|kwagf|ktipsec|ktnap|kft ...
 $ onwai-sec eap-aka-prime --ck <hex> --ik <hex> --snn 5G:mnc001.mcc001.3gppnetwork.org --identity <supi>
 $ onwai-sec suci conceal|deconceal ...
@@ -208,7 +208,7 @@ specifications allow (unauthenticated emergency sessions). SNOW 3G and ZUC use t
 - [x] 3 AUTN, USIM side, AUTS, TUAK (`onwai-sec tuak`, `onwai-sec aka`; all 6 Keccak and 6 TUAK sets of TS 35.233)
 - [~] 4 EEA/NEA, EIA/NIA 0-3: algorithms 0 (null) and 2 (AES CTR/CMAC, bit-exact on all 6 EEA2 and 8 EIA2 sets of TS 33.401 Annex C; `onwai-sec cipher`, `onwai-sec mac`) done; **1 (SNOW 3G) and 3 (ZUC) open** until the ETSI SAGE documents are supplied. The 7 EIA1 sets of Annex C are already in `vectors/ciphers.json` (marked `needs: snow3g`)
 - [x] 5 4G: sec-eps (all of TS 33.401 Annex A with an independent Python oracle, 123 vectors; HSS/MME/UE roles, NH/NCC chain; `onwai-sec eps *`, `onwai-sec chain --gen 4g`). Not in this step: CK'/IK' for non-3GPP access (step 8, TS 33.402) and KeNB/NAS key use with a negotiated algorithm that is SNOW 3G or ZUC (derivation works, the algorithms are open, see step 4)
-- [ ] 6 5G: Annex A and hierarchy
+- [x] 6 5G: Annex A and hierarchy (all of TS 33.501 A.2-A.23 incl. the N3GPP keys, SNN of TS 24.501 9.12.1, AMF/UE key chain with NH/NCC; independent Python oracle with 271 vectors in `vectors/5gs.json`; `onwai-sec 5g *`). 5G AKA procedures are step 7, EAP-AKA' step 8
 - [ ] 7 5G AKA
 - [ ] 8 EAP-AKA' (4G and 5G)
 - [ ] 9 SUCI

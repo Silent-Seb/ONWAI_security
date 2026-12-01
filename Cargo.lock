@@ -324,6 +324,15 @@ dependencies = [
 [[package]]
 name = "sec-5gs"
 version = "0.0.1"
+dependencies = [
+ "sec-aka",
+ "sec-ciphers",
+ "sec-core",
+ "sec-eps",
+ "serde_json",
+ "thiserror",
+ "zeroize",
+]
 
 [[package]]
 name = "sec-aka"
@@ -387,6 +396,7 @@ name = "sec-tool"
 version = "0.0.1"
 dependencies = [
  "clap",
+ "sec-5gs",
  "sec-aka",
  "sec-ciphers",
  "sec-core",
