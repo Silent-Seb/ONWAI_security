@@ -1,0 +1,494 @@
+{
+ "description": "Known-answer vectors for the generic 3GPP KDF, HMAC-SHA-256(Key, FC || P0 || L0 || P1 || L1 ...) (TS 33.220 B.2.0)",
+ "source": "independent oracle tools/gen_kdf_vectors.py (Python standard library hmac/hashlib); keys and parameters are pseudo-random test data, not real credentials",
+ "fields": "key, fc, params: hex; s: the string S; out: HMAC-SHA-256(key, s) (32 octets)",
+ "cases": [
+  {
+   "name": "33.401 A.2 KASME #0",
+   "key": "b170bc51b2c2e8be17bd24f8c53615887e94f983e0d24a1acf0e134bbc4a00c3",
+   "fc": "10",
+   "params": [
+    "571c5f",
+    "db2fbb875c4b"
+   ],
+   "s": "10571c5f0003db2fbb875c4b0006",
+   "out": "51c1a51f30604e7d0f14d210501dc00722010e0ccdddd257d1b83c7c36370393"
+  },
+  {
+   "name": "33.401 A.2 KASME #1",
+   "key": "20e3858583d65e8d942bcc2d5b4f32a10b2c45d403f34339e5e0fd88c51b3571",
+   "fc": "10",
+   "params": [
+    "276ccf",
+    "756bf5b1b75a"
+   ],
+   "s": "10276ccf0003756bf5b1b75a0006",
+   "out": "771a3e8076f2d3c3deb6e6628a9f752dc463438f1bb00dc8fad0474f0ae1c791"
+  },
+  {
+   "name": "33.401 A.3 KeNB #0",
+   "key": "5ebf7773794a782d1cae6d8fb401583216380da52a31665b857f3b15d092f37c",
+   "fc": "11",
+   "params": [
+    "b088f9ec"
+   ],
+   "s": "11b088f9ec0004",
+   "out": "c03768419aab45ab3d137653b97c09e5c15f568df87a110433116f7b8c639369"
+  },
+  {
+   "name": "33.401 A.3 KeNB #1",
+   "key": "0ec8150356a217a466773cf6ab6f0a3c46b98975b7ff1140ad6e2ad685ed90d7",
+   "fc": "11",
+   "params": [
+    "9c58bbfb"
+   ],
+   "s": "119c58bbfb0004",
+   "out": "90cd72c3006ea017517571def834189e0ad318f9565a6d584b7cf8bcbd4c6c0b"
+  },
+  {
+   "name": "33.401 A.4 NH #0",
+   "key": "697d7363589e6ce1545273c7fda0d2b671a2454837201e9109f8447d004818e9",
+   "fc": "12",
+   "params": [
+    "6594fb35906908120dc45045929ea730952f26159ee56aeb06d7e4a3bac5b080"
+   ],
+   "s": "126594fb35906908120dc45045929ea730952f26159ee56aeb06d7e4a3bac5b0800020",
+   "out": "ef36b50cbcd9364580538dcb5edb23b4a32ce59aabad726f4d77e9cbbcbb7299"
+  },
+  {
+   "name": "33.401 A.4 NH #1",
+   "key": "d9cdf3fff785652b2c9ac379bd696c35aeeca7721c633458474c001a141a1b10",
+   "fc": "12",
+   "params": [
+    "9665012989392718b10ee8b19f993df492752b5180e0161bf8fc34d06596bb14"
+   ],
+   "s": "129665012989392718b10ee8b19f993df492752b5180e0161bf8fc34d06596bb140020",
+   "out": "ca7356ac7a86653abe8cc7c2f8f7934315a757a831d97431f6f872679f9063e3"
+  },
+  {
+   "name": "33.401 A.5 KeNB* #0",
+   "key": "c24861d0855c7f8834a2c095b7cfae6d4813b9f0df563c207d28ecd5a0bfd83f",
+   "fc": "13",
+   "params": [
+    "538b",
+    "f024"
+   ],
+   "s": "13538b0002f0240002",
+   "out": "5688178b782a53655e48341fb4bf64d9365f341a1d67fa220f67e3ed4b3e094e"
+  },
+  {
+   "name": "33.401 A.5 KeNB* #1",
+   "key": "fe2ede4768383c563c4f07eb240462bdc2f0518e7e5148a6811b37f8abda517b",
+   "fc": "13",
+   "params": [
+    "1264",
+    "a4aa"
+   ],
+   "s": "1312640002a4aa0002",
+   "out": "8b137cc080144e5bdfcecd3dfa5029ef35f71e8b97597c922a09bb8b1d42d388"
+  },
+  {
+   "name": "33.401 A.7 algorithm key #0",
+   "key": "5d81f77dcd81d1e0b18cc6d43cfd130032c78a7fc31034fbbf669d416bd69301",
+   "fc": "15",
+   "params": [
+    "79",
+    "6c"
+   ],
+   "s": "157900016c0001",
+   "out": "28cdf6598e247f20f626a2adf49bf378fb19e4d1b84efc2d47828292b876299c"
+  },
+  {
+   "name": "33.401 A.7 algorithm key #1",
+   "key": "21ba53f62f83907fc7ec81a4d4f39294fbb61f2cd7ddb77e7e2aae736eeac14a",
+   "fc": "15",
+   "params": [
+    "4a",
+    "c2"
+   ],
+   "s": "154a0001c20001",
+   "out": "907c26f99a1c4f490a139780fea2320493a963c6d9fa2f9ecac5484bf6fc0be5"
+  },
+  {
+   "name": "33.402 A.2 CK'/IK' #0",
+   "key": "9e4aca493d15bd455176ce3dbb4b6d5645f62f26ac50b8ed126dea3f29a2a6ff",
+   "fc": "20",
+   "params": [
+    "ce46b945acacd58d028db2",
+    "cc9a5f1fa4e4"
+   ],
+   "s": "20ce46b945acacd58d028db2000bcc9a5f1fa4e40006",
+   "out": "feb96602e52687b59318f8ac11a7b406217b005f014b7c9d90ccee17c5df744a"
+  },
+  {
+   "name": "33.402 A.2 CK'/IK' #1",
+   "key": "5d22b658316621ec0b536c22ab86a822c6209ac17dd0a33565f471a8546f7589",
+   "fc": "20",
+   "params": [
+    "b6be473a0e00eaa6214765",
+    "01e7cde0cf14"
+   ],
+   "s": "20b6be473a0e00eaa6214765000b01e7cde0cf140006",
+   "out": "2d4e0906ed23f4f3aa30ce5b4d085fbf00a2986b5d427ed310754321385a64f5"
+  },
+  {
+   "name": "33.402 A.3 WLCP #0",
+   "key": "f8f58449c43d724d565ff2f4318a78a34a6e35c2340ce25fc3a320aeb3fe5b80e29e066908a9a1df34245a2431abe7fac4df68ed24e55a230c76f5d8899195e6",
+   "fc": "21",
+   "params": [
+    "dd61cacbf5c2dc35"
+   ],
+   "s": "21dd61cacbf5c2dc350008",
+   "out": "f254e619d8b7cbaa35d64e33620fd4c407de34c92e213a2bf9149cfbdc4c0b5b"
+  },
+  {
+   "name": "33.402 A.3 WLCP #1",
+   "key": "08f6eabfd23a7767db03ef879a4348d4704284352f002bdbc25e878a8f308e72b5cdb9eebe55342e9f2c2f41dd3591908455b412c1840daa6bb281409614904b",
+   "fc": "21",
+   "params": [
+    "f15615929f40d95c"
+   ],
+   "s": "21f15615929f40d95c0008",
+   "out": "353a14066b0f1b337d3fcc804dc0ed27b0e9474e5c1da3d846ed7ff304cd349c"
+  },
+  {
+   "name": "33.501 A.2 KAUSF #0",
+   "key": "553d972bd83b2f8b144066feccbde4d1a3b55304502547a9de2d8ae4c6aa5204",
+   "fc": "6a",
+   "params": [
+    "e221ef03ab452f296484af81dbc1a5c41b74d164c9574490bbd8a08372c89efd",
+    "7ad9c6f41a85"
+   ],
+   "s": "6ae221ef03ab452f296484af81dbc1a5c41b74d164c9574490bbd8a08372c89efd00207ad9c6f41a850006",
+   "out": "3e299cb819316acc2a7e48835942328411ade8f18e287bd56c87c1683c52260e"
+  },
+  {
+   "name": "33.501 A.2 KAUSF #1",
+   "key": "0b0f39ed1210ce3870cd9df872df259428ee9025d945e0b0664457fb41e4a2ec",
+   "fc": "6a",
+   "params": [
+    "233e7008734686d438737d67bac05cf401f89fb99bfa33997b219b3b8e9053b3",
+    "6e45a62e93b1"
+   ],
+   "s": "6a233e7008734686d438737d67bac05cf401f89fb99bfa33997b219b3b8e9053b300206e45a62e93b10006",
+   "out": "a3170b43e426dcf1ca2d14072981fcb49c40c239ef8294ab578c9b93b12dc9dd"
+  },
+  {
+   "name": "33.501 A.4 RES* #0",
+   "key": "7dd0a16f75229c0c18c5c9f730f209c764d123ee27a6e599e5a6aa5d5b5e1156",
+   "fc": "6b",
+   "params": [
+    "516980a2f0b84b86eed2d7e0beeff308b1f1a24239fdf4af49079b0561f4",
+    "b5bdce636927bb51c45daf639525c9cb",
+    "284045b3d73b535b"
+   ],
+   "s": "6b516980a2f0b84b86eed2d7e0beeff308b1f1a24239fdf4af49079b0561f4001eb5bdce636927bb51c45daf639525c9cb0010284045b3d73b535b0008",
+   "out": "6e5f7e57eaef48498e071d173b59ee117e17221a124c2d900030bcdc438dac28"
+  },
+  {
+   "name": "33.501 A.4 RES* #1",
+   "key": "4857d168627a178587289a29ea964945c2fbc0e57a5de593148e9756e967f344",
+   "fc": "6b",
+   "params": [
+    "cbf4be88fddda4335692283c745b3dd70c7d29ffee857982e59e167b6c80",
+    "60a5b87df228636e9e4d93ff0c184c87",
+    "aa75b2d809504c31"
+   ],
+   "s": "6bcbf4be88fddda4335692283c745b3dd70c7d29ffee857982e59e167b6c80001e60a5b87df228636e9e4d93ff0c184c870010aa75b2d809504c310008",
+   "out": "3d5a01937ff39fc16f2cb3d3f51be1dcaaa9633d34b276f7fcbb0f19a76e84f2"
+  },
+  {
+   "name": "33.501 A.6 KSEAF #0",
+   "key": "2c2ee8f451054cd0ea1bab5cf0445b6c52a84a8dcc0e42b879fc88a63f88333a",
+   "fc": "6c",
+   "params": [
+    "86ff5bfa1f1380f88235e64009dd264f0d12dade92fc555a67fc9d9e7d49b4f2"
+   ],
+   "s": "6c86ff5bfa1f1380f88235e64009dd264f0d12dade92fc555a67fc9d9e7d49b4f20020",
+   "out": "6248ee49613ebf009a04908ad383e49987cdc613e537b0e6f7fee88dc636833a"
+  },
+  {
+   "name": "33.501 A.6 KSEAF #1",
+   "key": "a0e9f377bc90ca94a8e93c51f36369a52b6cdfdd99a2a7af254e7054863e1ed5",
+   "fc": "6c",
+   "params": [
+    "19067e0e5a88a6c198d3ef384c7ecad618732d19effb321c864d8d1cb522d86e"
+   ],
+   "s": "6c19067e0e5a88a6c198d3ef384c7ecad618732d19effb321c864d8d1cb522d86e0020",
+   "out": "f76e58c95f5b391044baee449e91b7885ceefbf6704bbb6be085510f4eb8750f"
+  },
+  {
+   "name": "33.501 A.7 KAMF #0",
+   "key": "fa78249208ce5d33a7dfe79a35b288508ccec698d44866378f1dff244ef5fd92",
+   "fc": "6d",
+   "params": [
+    "12282c60409ad78aa559de312ab6c7",
+    "e849"
+   ],
+   "s": "6d12282c60409ad78aa559de312ab6c7000fe8490002",
+   "out": "069306ced092efd868e640575c97142ac7adafb0ad16e52ee6f858afa3c49823"
+  },
+  {
+   "name": "33.501 A.7 KAMF #1",
+   "key": "89eafa6b4a4fe6fe67be3188c67d7d75673cdb436afd4a376e543b580a24785b",
+   "fc": "6d",
+   "params": [
+    "b2285854338efaffc5b56e0e983f92",
+    "0e42"
+   ],
+   "s": "6db2285854338efaffc5b56e0e983f92000f0e420002",
+   "out": "4300256e78fce8661324c43ca86f18a4804e4329bf2a0c6ca58151c580948553"
+  },
+  {
+   "name": "33.501 A.9 KgNB #0",
+   "key": "93ce862dbb2b6a1098c024070b4121fd529e2f1458e6e7b9f8d2101f3c792204",
+   "fc": "6e",
+   "params": [
+    "2376b85e",
+    "38"
+   ],
+   "s": "6e2376b85e0004380001",
+   "out": "49ede415e8832ff4874856bf91f4618003d9ee406361c6b2a48c6dc38ecd6f5b"
+  },
+  {
+   "name": "33.501 A.9 KgNB #1",
+   "key": "b52de81e131de3c52b8129a0957e0421ca2a1d6c679e7aea1606452acb29b607",
+   "fc": "6e",
+   "params": [
+    "7a0fe70b",
+    "f0"
+   ],
+   "s": "6e7a0fe70b0004f00001",
+   "out": "e112db53aeb93551e82d81f11d78da9a9f0466084691df5560f9ebb26634d1d7"
+  },
+  {
+   "name": "33.501 A.10 NH #0",
+   "key": "38442c38dc536aa068c45ebb0d56eb3e3c8d7beeb0193e756798d4862b937700",
+   "fc": "6f",
+   "params": [
+    "dae2825a9e852488b1aa80e591fb530145eddcbd72009c04a050c80cf31a0377"
+   ],
+   "s": "6fdae2825a9e852488b1aa80e591fb530145eddcbd72009c04a050c80cf31a03770020",
+   "out": "2654e614e26ec6cfcdb33fe3dd18e8626d656d598815fcb885c6b052ed637ed4"
+  },
+  {
+   "name": "33.501 A.10 NH #1",
+   "key": "4b818d1668db84a6e434d56c3644546d5da3398d7a01cafa9fcee0e4a0b37391",
+   "fc": "6f",
+   "params": [
+    "1d95a9dfb851945d8907d2bdcb5329bb0d01dcdccc046491936436113438290b"
+   ],
+   "s": "6f1d95a9dfb851945d8907d2bdcb5329bb0d01dcdccc046491936436113438290b0020",
+   "out": "04d38d0b903134561b6407e5fa096c4a3e7d086d8025eade2e4d042d6f0a73b1"
+  },
+  {
+   "name": "33.501 A.11 KNG-RAN* #0",
+   "key": "c6cdd7ee73553e118a9909ab11485ef12005f7fb1f5762895628cd2629882f6d",
+   "fc": "70",
+   "params": [
+    "b839",
+    "009de1"
+   ],
+   "s": "70b8390002009de10003",
+   "out": "371ac790f62def0fc2757739875c5a19323039bbea90df6971b8f90d4399f4bf"
+  },
+  {
+   "name": "33.501 A.11 KNG-RAN* #1",
+   "key": "1fbdb552669e93de6220489fcb53e7a5d2dfb2dfeb8e3eb49cbb687a06870ddd",
+   "fc": "70",
+   "params": [
+    "aac8",
+    "60bd33"
+   ],
+   "s": "70aac8000260bd330003",
+   "out": "1d6d45a0de817ff20eaba57d4a02182ad1cead7689ec2ee2cefe236f661f8c77"
+  },
+  {
+   "name": "33.501 A.13 KAMF' #0",
+   "key": "a4384ff05005f7d17fb0d185a9f86d50a734417511d0eef60738d4efd82cfde1",
+   "fc": "72",
+   "params": [
+    "2d",
+    "3522c166"
+   ],
+   "s": "722d00013522c1660004",
+   "out": "a285f7ce82cc35d9211aa8069ebd0ef20931b001c96d757ac4728a4412b33d9f"
+  },
+  {
+   "name": "33.501 A.13 KAMF' #1",
+   "key": "a72a3e9f4de079270602f4031840d462809db861e43a042c54e374672408ddd6",
+   "fc": "72",
+   "params": [
+    "15",
+    "152093ae"
+   ],
+   "s": "72150001152093ae0004",
+   "out": "e667667b221494046f4914a510eb3d82a12db689c92675557418bf2a1357a31e"
+  },
+  {
+   "name": "33.501 A.17 SoR-MAC-IAUSF #0",
+   "key": "4754ed97abf66d7310eba5a2d9eaf3021e467c1af3a20f1db804d7355a06b761",
+   "fc": "77",
+   "params": [
+    "32d652",
+    "2e49",
+    "e144c7626a18c44c5f0edb9eddda03614dc26d5675b0634664bdd3064673d69d610a5e673c94d7ff"
+   ],
+   "s": "7732d65200032e490002e144c7626a18c44c5f0edb9eddda03614dc26d5675b0634664bdd3064673d69d610a5e673c94d7ff0028",
+   "out": "ede7a5fa5961472b821d5868c486b95beff7476c6fb02493ad2c17da2834f1fe"
+  },
+  {
+   "name": "33.501 A.17 SoR-MAC-IAUSF #1",
+   "key": "b96e1e2591e22327c9af680ac8bc9a655024aa834f0ec845c4d11b1dc4f16110",
+   "fc": "77",
+   "params": [
+    "dc9dcb",
+    "2d85",
+    "1fedf324f230a1996cceb27c7a840176d8b10f1f2a992a1cff5634c8b348291192ac74f228c55b9a"
+   ],
+   "s": "77dc9dcb00032d8500021fedf324f230a1996cceb27c7a840176d8b10f1f2a992a1cff5634c8b348291192ac74f228c55b9a0028",
+   "out": "33b79d25f8895772d0c2ae115e78a7dbc60586e9838b19879f05060ded64c369"
+  },
+  {
+   "name": "33.501 A.22 KTIPSec #0",
+   "key": "f2d75bca49a87ac0218afd03743336fb536633f90812a4e4c3c91d2002ae7369",
+   "fc": "84",
+   "params": [
+    "4a"
+   ],
+   "s": "844a0001",
+   "out": "5ef7659c704245743c16237613d6101dfdc4d2591c1f0f0eba583a637ef855bc"
+  },
+  {
+   "name": "33.501 A.22 KTIPSec #1",
+   "key": "e360d7f93b8c9a7010a754e951afb9bf30c563213a3a9197531fd4caba4d27e7",
+   "fc": "84",
+   "params": [
+    "fc"
+   ],
+   "s": "84fc0001",
+   "out": "7d128d015fc1607e346ef6e1a9f7c281e4297fc414b0e6b42347f909bb9dd29d"
+  },
+  {
+   "name": "33.501 A.23 KIAB #0",
+   "key": "2d9a593db3ec14279e8378390b1643f629d76f79d79fd1cf70ef09bea62b1918",
+   "fc": "83",
+   "params": [
+    "a4ae54f9",
+    "edc96d6e"
+   ],
+   "s": "83a4ae54f90004edc96d6e0004",
+   "out": "47eff7de8e714181185509d70da9d089c165436417d0d2dc1dc425bf5bd11b16"
+  },
+  {
+   "name": "33.501 A.23 KIAB #1",
+   "key": "df5ed559c7b6549f7ad44780cd908cc2ffb7e2e66e61b66790448bd5c3a9b233",
+   "fc": "83",
+   "params": [
+    "88b4f6c6",
+    "a57e7d08"
+   ],
+   "s": "8388b4f6c60004a57e7d080004",
+   "out": "63d4d7da9dcd89d51bae06b98196f6bd8f3bd5d803d16aa4a5eed606617ba023"
+  },
+  {
+   "name": "no parameters",
+   "key": "3468dba4a89f1c5558ad63b51da5fff5e072e113a5ed9bfd312d728fb7d657a5",
+   "fc": "69",
+   "params": [],
+   "s": "69",
+   "out": "d8bb6d1a696998f202bead2c8d8172e57079dc5dc508f255807ee1b5de2e0967"
+  },
+  {
+   "name": "empty parameter",
+   "key": "2b707b2866d115f4e33912fb6a879bf2d8ef64f8bbe9197f57617a99323db21f",
+   "fc": "69",
+   "params": [
+    "",
+    "633769",
+    ""
+   ],
+   "s": "69000063376900030000",
+   "out": "b9fdc30a5175895e76e85a374e8dded18c6c4d8eab303a199c4ff8e7e7f542dc"
+  },
+  {
+   "name": "short key (16 octets)",
+   "key": "232431051174e4acd9d80923c7da4a78",
+   "fc": "6c",
+   "params": [
+    "32787a7a41fdce453800"
+   ],
+   "s": "6c32787a7a41fdce453800000a",
+   "out": "2a4f49dde5a51f72255f0293304cc7788137a732b5dff1bd87ffb4f2379f7a07"
+  },
+  {
+   "name": "key longer than the HMAC block (100 octets)",
+   "key": "4022f2acd48f3803af9705bcffa6c1282d8135cf738ebd7ce63cc35b5666bf33e267d911a5687d47712ee565041753c2c3f3bf34e1c1b07d5448a1aad7d11f185f35a567652df83fd717b7e2ce30ab0d455bd5ca05fb5ce5dac459481ed02f6e4cc7ce4d",
+   "fc": "6c",
+   "params": [
+    "e1522a12d013d3baaa20"
+   ],
+   "s": "6ce1522a12d013d3baaa20000a",
+   "out": "76d0936ae7a23de747bf97845d1d1cebfb5b379cf9d67423ced3e688544a3e04"
+  },
+  {
+   "name": "long parameter (300 octets)",
+   "key": "5214114d27f3064c85f22e336ef5f08fcbcbd4c6b62364880a29adcdd670a7f1",
+   "fc": "15",
+   "params": [
+    "984c70fd2185adc03cbbe27e5665ec4df07eae427d14a5d09526473433eaedb479456db9a968a14699906865cfe67b59d3d746345a2fa17dc7cf5c9bbc3dee4f694c414bea7757ab78be7fbda38477db81a5a0a39083d8949dcb1160b7a2d2ee3c48c68f8cde13250c5ee437000addf2cef25acf63346fef7c2c15416b69675058c71f5f011b58d3ad1402a57e6cce7cbc56622e32a54d0864308fcbc6e44a036399bd66271e0970851d143514d89a2ebc21864112720f6ba8a43f356d740e15535f68f1ce7901be7f5d31ab15ff9e391a6a604eb233520fcceb67fef057b39461400e51bbeb08a9ceff26711ecc98181b54328c39737ed5a75ba25bee5156c92098cc576ffd4e5f4b074470ca17a98608ea743388df472c31e0c71ee384f78dc4abce931319000054e4d166",
+    "39"
+   ],
+   "s": "15984c70fd2185adc03cbbe27e5665ec4df07eae427d14a5d09526473433eaedb479456db9a968a14699906865cfe67b59d3d746345a2fa17dc7cf5c9bbc3dee4f694c414bea7757ab78be7fbda38477db81a5a0a39083d8949dcb1160b7a2d2ee3c48c68f8cde13250c5ee437000addf2cef25acf63346fef7c2c15416b69675058c71f5f011b58d3ad1402a57e6cce7cbc56622e32a54d0864308fcbc6e44a036399bd66271e0970851d143514d89a2ebc21864112720f6ba8a43f356d740e15535f68f1ce7901be7f5d31ab15ff9e391a6a604eb233520fcceb67fef057b39461400e51bbeb08a9ceff26711ecc98181b54328c39737ed5a75ba25bee5156c92098cc576ffd4e5f4b074470ca17a98608ea743388df472c31e0c71ee384f78dc4abce931319000054e4d166012c390001",
+   "out": "41572769a330420d256c661f8e8bfd1c3ba386c535b605d84a5ae309a8ca1e7e"
+  },
+  {
+   "name": "many parameters (9)",
+   "key": "4517afdba0d440afcb897da2240c40cd39cb8de3d0369caec1a7d38ce7b41a40",
+   "fc": "77",
+   "params": [
+    "",
+    "61",
+    "4da9",
+    "2cfb2d",
+    "e30eb778",
+    "c01f39163b",
+    "93cd468b4146",
+    "e328a23b90155d",
+    "7fa792ec6eeedda5"
+   ],
+   "s": "7700006100014da900022cfb2d0003e30eb7780004c01f39163b000593cd468b41460006e328a23b90155d00077fa792ec6eeedda50008",
+   "out": "9f23a60e3fb102a6fcde8288d2fb78dcaaeb02f0f7f54dee53790f24db357654"
+  },
+  {
+   "name": "two-octet FC 0xFF05",
+   "key": "d789778ec911b0d3f4762d41663f266ccffd1f8933253a07591063d7ab27741f",
+   "fc": "ff05",
+   "params": [
+    "5d4c999e2c"
+   ],
+   "s": "ff055d4c999e2c0005",
+   "out": "11f2d30980599bf73278c038c0097def30a5b330bf1a695c0408ae266b9fc12f"
+  },
+  {
+   "name": "TS 33.220 B.2.1.3 example 1 (NAS COUNT 259)",
+   "key": "32adf7c28992dd6d95ed9f376884e506ddf8585e4e9bd3b604f82ca0b2db07ee",
+   "fc": "11",
+   "params": [
+    "00000103"
+   ],
+   "s": "11000001030004",
+   "out": "66c7f0f0311f6e5b9384eaca789e392c3d8eb0c6b641dde431e2346be5d54229"
+  },
+  {
+   "name": "TS 33.220 B.2.1.3 example 2 (259, width undefined)",
+   "key": "19bcaaed675258fcd2edcd0a1533380758668eeba2a0b1fb689a6e179eac6efd",
+   "fc": "11",
+   "params": [
+    "0103"
+   ],
+   "s": "1101030002",
+   "out": "6b8cf05115be7459554e51c193793b4a9f94312a22fe0882690f32ad2948ba32"
+  }
+ ]
+}

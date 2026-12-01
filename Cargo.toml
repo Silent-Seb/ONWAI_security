@@ -11,14 +11,8 @@ authors = ["ONWAI_security contributors"]
 publish = false
 
 [workspace.dependencies]
-# internal crates
+# internal crates are listed here when the first crate depends on them
 sec-core = { path = "crates/sec-core" }
-sec-aka = { path = "crates/sec-aka" }
-sec-ciphers = { path = "crates/sec-ciphers" }
-sec-eps = { path = "crates/sec-eps" }
-sec-5gs = { path = "crates/sec-5gs" }
-sec-suci = { path = "crates/sec-suci" }
-sec-nas = { path = "crates/sec-nas" }
 # external crates are added as each step starts using them
 
 [workspace.lints.rust]
