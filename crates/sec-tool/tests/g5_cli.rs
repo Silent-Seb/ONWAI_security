@@ -441,3 +441,125 @@ fn input_errors_exit_1() {
         );
     }
 }
+
+fn oracle(prefix: &str) -> String {
+    let c = cases();
+    c.iter()
+        .find(|c| {
+            let n = c["name"].as_str().unwrap();
+            n.starts_with(prefix) && n.contains("test set 2, 00101")
+        })
+        .unwrap_or_else(|| panic!("no vector {prefix}"))["out"]
+        .as_str()
+        .unwrap()
+        .to_string()
+}
+
+fn chain_args<'a>(extra: &[&'a str]) -> Vec<&'a str> {
+    let mut a = vec![
+        "--json",
+        "chain",
+        "--gen",
+        "5g",
+        "--k",
+        "465b5ce8b199b49faa5f0a2ee238a6bc",
+        "--opc",
+        "cd63cb71954a9f4e48a5994e37a02baf",
+        "--rand",
+        "23553cbe9637a89d218ae64dae47bf35",
+        "--sqn",
+        "ff9bb4d0b607",
+        "--amf",
+        "b9b9",
+        "--plmn",
+        "00101",
+        "--supi",
+        "001010000000001",
+    ];
+    a.extend_from_slice(extra);
+    a
+}
+
+#[test]
+fn chain_5g_matches_the_oracle_chain_for_milenage_test_set_2() {
+    let o = run(&chain_args(&["--ul-count", "0"]));
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let v: Value = serde_json::from_slice(&o.stdout).unwrap();
+    assert_eq!(v["XRES*"], oracle("A.4 RES*"));
+    assert_eq!(v["RES* (UE)"], oracle("A.4 RES*"));
+    assert_eq!(v["HXRES*"], oracle("A.5 HRES*"));
+    assert_eq!(v["KAUSF (ARPF/AUSF)"], oracle("A.2 KAUSF"));
+    assert_eq!(v["KAUSF (UE)"], oracle("A.2 KAUSF"));
+    assert_eq!(v["KSEAF (AUSF/SEAF)"], oracle("A.6 KSEAF"));
+    assert_eq!(v["KAMF (SEAF/AMF)"], oracle("A.7 KAMF"));
+    assert_eq!(v["KAMF (UE)"], oracle("A.7 KAMF"));
+    assert_eq!(v["key agreement"], "OK");
+    assert_eq!(v["HRES* check (SEAF)"], "OK");
+    // the KgNB with UL COUNT 0 equals the A.9 command on the same KAMF
+    let kg = json(&[
+        "access-key",
+        "--kind",
+        "kgnb",
+        "--kamf",
+        &oracle("A.7 KAMF"),
+        "--ul-count",
+        "0",
+    ]);
+    assert_eq!(v["KgNB"], kg["KgNB"]);
+    // and the NAS keys equal the helper command
+    let nas = json(&[
+        "nas-keys",
+        "--kamf",
+        &oracle("A.7 KAMF"),
+        "--enc",
+        "nea2",
+        "--int",
+        "nia2",
+    ]);
+    assert_eq!(v["KNASenc"], nas["KNASenc"]);
+    assert_eq!(v["KNASint"], nas["KNASint"]);
+}
+
+#[test]
+fn chain_5g_needs_a_supi_and_reflects_abba() {
+    let mut a = chain_args(&[]);
+    let pos = a.iter().position(|x| *x == "--supi").unwrap();
+    a.drain(pos..pos + 2);
+    assert_eq!(run(&a).status.code(), Some(1));
+
+    let base: Value = serde_json::from_slice(&run(&chain_args(&[])).stdout).unwrap();
+    let other: Value =
+        serde_json::from_slice(&run(&chain_args(&["--abba", "0001"])).stdout).unwrap();
+    assert_eq!(base["KAUSF (UE)"], other["KAUSF (UE)"]);
+    assert_ne!(
+        base["KAMF (UE)"], other["KAMF (UE)"],
+        "ABBA is an input of KAMF"
+    );
+}
+
+#[test]
+fn chain_5g_works_with_tuak() {
+    let o = run(&[
+        "--json",
+        "chain",
+        "--gen",
+        "5g",
+        "--alg",
+        "tuak",
+        "--k",
+        "abababababababababababababababab",
+        "--top",
+        "55c5acc4fc2b80cc50a1b58b3f7d3e2c0d1c6a6e8f9aa4b3a2d1c0ffee123456",
+        "--rand",
+        "42424242424242424242424242424242",
+        "--sqn",
+        "000000000020",
+        "--plmn",
+        "262021",
+        "--supi",
+        "262021234567",
+    ]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let v: Value = serde_json::from_slice(&o.stdout).unwrap();
+    assert_eq!(v["key agreement"], "OK");
+}

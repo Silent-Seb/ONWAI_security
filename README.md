@@ -4,7 +4,7 @@ A Rust library for the **authentication and key management of the 3GPP mobile ne
 including **non-3GPP access** (N3IWF, TNGF/TWIF, W-AGF), with a **verification tool** (CLI and offline browser calculator) that reproduces every
 derivation and algorithm so you can check a network trace, a core implementation or a SIM by hand.
 
-> **Status: steps 0-3 done (specs, scaffold, CI, `sec-core` with the 3GPP KDF, `sec-aka` with Milenage, TUAK, AUTN/AUTS, USIM and AuC sides, SQN handling; `onwai-sec kdf|milenage|tuak|aka`), step 4 partly done (`sec-ciphers`: algorithms 0 and 2 = AES, `onwai-sec cipher|mac`; SNOW 3G and ZUC wait for the SAGE documents), step 5 done (`sec-eps`: all TS 33.401 Annex A derivations, EPS AKA roles, NH/NCC chain; `onwai-sec eps …`, `onwai-sec chain --gen 4g`), step 6 done (`sec-5gs`: every TS 33.501 Annex A derivation, serving network name, KgNB/NH/NCC chain; `onwai-sec 5g …`); the rest is not implemented yet.** The checklist at the end tracks progress. The API shown is the
+> **Status: steps 0-3 done (specs, scaffold, CI, `sec-core` with the 3GPP KDF, `sec-aka` with Milenage, TUAK, AUTN/AUTS, USIM and AuC sides, SQN handling; `onwai-sec kdf|milenage|tuak|aka`), step 4 partly done (`sec-ciphers`: algorithms 0 and 2 = AES, `onwai-sec cipher|mac`; SNOW 3G and ZUC wait for the SAGE documents), step 5 done (`sec-eps`: all TS 33.401 Annex A derivations, EPS AKA roles, NH/NCC chain; `onwai-sec eps …`, `onwai-sec chain --gen 4g`), step 6 done (`sec-5gs`: every TS 33.501 Annex A derivation, serving network name, KgNB/NH/NCC chain; `onwai-sec 5g …`), step 7 done (5G AKA with ARPF/AUSF/SEAF/UE roles and the failure branches; `onwai-sec chain --gen 5g`); the rest is not implemented yet.** The checklist at the end tracks progress. The API shown is the
 > planned shape and may change. Rules taken from specifications that are not in the local spec folder (TS 24.301, 24.502, 24.302, TS 23.003, RFCs)
 > are marked **verify**. See [`docs/specs.md`](docs/specs.md) for what is in the local folder; note that the SNOW 3G and ZUC algorithm texts are **not**
 > (TS 35.215-217 / 35.221-223 are stubs that point to ETSI SAGE documents), which affects step 4.
@@ -90,21 +90,15 @@ Only RustCrypto crates provide primitives (SHA-256, HMAC, AES, CMAC, X25519, P-2
 ## Using the library (planned API)
 
 ```rust
-// 5G AKA, all four roles in one process (what the tests and `examples/full_5g_aka.rs` do)
-use sec_5gs::{aka5g::{Arpf, Ausf, Seaf, Ue}, snn::SnName, Abba, Supi};
-use sec_core::Plmn;
-
-let sn   = SnName::from_plmn(&Plmn::new("001", "01")?);
-let supi = Supi::imsi("001010000000001")?;
-
-let he   = Arpf::new(k, opc).generate_he_av(&supi, sqn, amf, rand, &sn)?;   // RAND, AUTN, XRES*, KAUSF
-let (se, kseaf) = Ausf::derive_se_av(&he);                                   // RAND, AUTN, HXRES*, KSEAF
-let ue   = Ue::new(k, opc).respond(&he.rand, &he.autn, &sn)?;               // RES*, KAUSF, KSEAF (after USIM checks)
-Seaf::verify_hres_star(&he.rand, &ue.res_star, &se.hxres_star)?;
-Ausf::verify_res_star(&he.xres_star, &ue.res_star)?;
-let kamf = Seaf::derive_kamf(&kseaf, &supi, &Abba::default());              // A.7
-let (nas_int, nas_enc) = kamf.nas_keys(IntAlg::Nia2, EncAlg::Nea2);          // A.8
-let kgnb = kamf.kgnb(ul_nas_count, Access::ThreeGpp);                        // A.9
+// 5G AKA, all four roles in one process (implemented: see crates/sec-5gs/examples/full_5g_aka.rs)
+let he = Arpf::new(Milenage::new(&k, &opc)).generate_he_av(&snn, &rand, &sqn, &amf);   // AMF separation bit forced to 1; RAND, AUTN, XRES*, KAUSF
+let (se, pending) = Ausf::derive_se_av(he, &snn);                           // HXRES* (A.5); the AUSF keeps XRES* and KAUSF
+let ue_out = ue.respond(&snn, &se.rand, &se.autn)?;                         // USIM checks AUTN; RES*, KAUSF, KSEAF. Err(SyncFailure(auts)) on a stale SQN
+let seaf_ok = Seaf::check_hres_star(&se.rand, &ue_out.res_star, &se.hxres_star);   // step 9
+let confirmed = decide(seaf_ok, pending.confirm(&ue_out.res_star))?;         // step 11-12: RES* vs XRES*; Err(Rejection::..) per 6.1.3.2.2
+let kamf = Seaf::derive_kamf(confirmed.kseaf, &supi, &Abba::default());     // A.7
+let nas  = kamf.nas_keys(CipherAlg::Aes, IntegrityAlg::Aes);                // A.8
+let kgnb = sec_5gs::annex_a::kgnb(&kamf, ul_nas_count);                     // A.9
 ```
 
 ```rust
@@ -209,7 +203,7 @@ specifications allow (unauthenticated emergency sessions). SNOW 3G and ZUC use t
 - [~] 4 EEA/NEA, EIA/NIA 0-3: algorithms 0 (null) and 2 (AES CTR/CMAC, bit-exact on all 6 EEA2 and 8 EIA2 sets of TS 33.401 Annex C; `onwai-sec cipher`, `onwai-sec mac`) done; **1 (SNOW 3G) and 3 (ZUC) open** until the ETSI SAGE documents are supplied. The 7 EIA1 sets of Annex C are already in `vectors/ciphers.json` (marked `needs: snow3g`)
 - [x] 5 4G: sec-eps (all of TS 33.401 Annex A with an independent Python oracle, 123 vectors; HSS/MME/UE roles, NH/NCC chain; `onwai-sec eps *`, `onwai-sec chain --gen 4g`). Not in this step: CK'/IK' for non-3GPP access (step 8, TS 33.402) and KeNB/NAS key use with a negotiated algorithm that is SNOW 3G or ZUC (derivation works, the algorithms are open, see step 4)
 - [x] 6 5G: Annex A and hierarchy (all of TS 33.501 A.2-A.23 incl. the N3GPP keys, SNN of TS 24.501 9.12.1, AMF/UE key chain with NH/NCC; independent Python oracle with 271 vectors in `vectors/5gs.json`; `onwai-sec 5g *`). 5G AKA procedures are step 7, EAP-AKA' step 8
-- [ ] 7 5G AKA
+- [x] 7 5G AKA (`sec_5gs::aka5g`: Arpf, Ausf + PendingConfirmation, Seaf, Ue, `decide`; sync-failure recovery; RES*/HXRES*/KAUSF/KSEAF/KAMF of a Milenage chain equal the independent oracle; `onwai-sec chain --gen 5g`, `examples/full_5g_aka.rs`)
 - [ ] 8 EAP-AKA' (4G and 5G)
 - [ ] 9 SUCI
 - [ ] 10 mobility, interworking, SoR/UPU

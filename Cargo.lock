@@ -330,6 +330,7 @@ dependencies = [
  "sec-core",
  "sec-eps",
  "serde_json",
+ "subtle",
  "thiserror",
  "zeroize",
 ]

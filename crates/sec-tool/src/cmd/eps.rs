@@ -107,7 +107,7 @@ pub struct KasmeArgs {
     ik: String,
     /// Serving network: MCC followed by MNC (2 or 3 digits), for example 00101.
     #[arg(long)]
-    plmn: String,
+    pub(crate) plmn: String,
     /// SQN ⊕ AK, 6 octets hex (the first 6 octets of AUTN).
     #[arg(long, conflicts_with = "autn", required_unless_present = "autn")]
     sqn_xor_ak: Option<String>,
@@ -123,7 +123,7 @@ pub struct KenbArgs {
     kasme: String,
     /// Uplink NAS COUNT, decimal or 0x hex (0xFFFFFFFF for a mapped context).
     #[arg(long)]
-    ul_count: String,
+    pub(crate) ul_count: String,
 }
 
 #[derive(Debug, Args)]
@@ -180,10 +180,10 @@ pub struct NasKeysArgs {
     kasme: String,
     /// Ciphering algorithm: 0-3 or eea0..eea3.
     #[arg(long)]
-    enc: String,
+    pub(crate) enc: String,
     /// Integrity algorithm: 0-3 or eia0..eia3.
     #[arg(long)]
-    int: String,
+    pub(crate) int: String,
 }
 
 #[derive(Debug, Args)]
@@ -193,10 +193,10 @@ pub struct AsKeysArgs {
     kenb: String,
     /// Ciphering algorithm: 0-3 or eea0..eea3.
     #[arg(long)]
-    enc: String,
+    pub(crate) enc: String,
     /// Integrity algorithm: 0-3 or eia0..eia3.
     #[arg(long)]
-    int: String,
+    pub(crate) int: String,
 }
 
 /// Which CK/IK derivation.
@@ -230,7 +230,7 @@ pub struct NasTokenArgs {
     kasme: String,
     /// Uplink NAS COUNT, decimal or 0x hex.
     #[arg(long)]
-    ul_count: String,
+    pub(crate) ul_count: String,
 }
 
 #[derive(Debug, Args)]
@@ -518,41 +518,51 @@ pub enum Gen {
     /// 4G EPS (TS 33.401).
     #[value(name = "4g")]
     G4,
+    /// 5G (TS 33.501, 5G AKA).
+    #[value(name = "5g")]
+    G5,
 }
 
 /// Runs the whole chain from K to the radio keys: AKA vector, the UE-side check, KASME, NAS keys, KeNB, NH, AS keys.
 #[derive(Debug, Args)]
 pub struct ChainArgs {
-    /// 4g (5g follows with the 5G steps of the README checklist).
+    // fields are read by the 5G chain as well
+    /// 4g or 5g.
     #[arg(long = "gen", value_enum)]
-    generation: Gen,
+    pub(crate) generation: Gen,
     #[command(flatten)]
-    alg: AlgArgs,
+    pub(crate) alg: AlgArgs,
     /// RAND, 16 octets hex.
     #[arg(long)]
-    rand: String,
+    pub(crate) rand: String,
     /// SQN, 6 octets hex.
     #[arg(long)]
-    sqn: String,
+    pub(crate) sqn: String,
     /// AMF, 2 octets hex (the separation bit is set by the HSS, 6.1.2).
     #[arg(long, default_value = "8000")]
-    amf: String,
+    pub(crate) amf: String,
     /// Serving network: MCC followed by MNC, for example 00101.
     #[arg(long)]
-    plmn: String,
+    pub(crate) plmn: String,
     /// Ciphering algorithm: 0-3 or eea0..eea3.
     #[arg(long, default_value = "eea2")]
-    enc: String,
+    pub(crate) enc: String,
     /// Integrity algorithm: 0-3 or eia0..eia3.
     #[arg(long, default_value = "eia2")]
-    int: String,
-    /// Uplink NAS COUNT of the message that triggered the AS security (A.3).
+    pub(crate) int: String,
+    /// Uplink NAS COUNT of the message that triggered the AS security (A.3 / TS 33.501 A.9).
     #[arg(long, default_value = "0")]
-    ul_count: String,
+    pub(crate) ul_count: String,
+    /// 5g only: the SUPI (IMSI digits or NAI) for the KAMF derivation.
+    #[arg(long)]
+    pub(crate) supi: Option<String>,
+    /// 5g only: the ABBA parameter, hex.
+    #[arg(long, default_value = "0000")]
+    pub(crate) abba: String,
 }
 
 /// A policy that accepts every SQN: the tool verifies derivations, it is not a USIM with state.
-struct AcceptAny(u64);
+pub(crate) struct AcceptAny(pub(crate) u64);
 
 impl SqnPolicy for AcceptAny {
     fn check_and_accept(&mut self, sqn: u64) -> SqnCheck {
@@ -565,7 +575,13 @@ impl SqnPolicy for AcceptAny {
 }
 
 pub fn run_chain(a_: &ChainArgs, explain: bool) -> Result<Report, String> {
-    let Gen::G4 = a_.generation;
+    match a_.generation {
+        Gen::G4 => run_chain_4g(a_, explain),
+        Gen::G5 => super::g5::run_chain_5g(a_, explain),
+    }
+}
+
+fn run_chain_4g(a_: &ChainArgs, explain: bool) -> Result<Report, String> {
     let plmn = plmn(&a_.plmn)?;
     let rand = Rand::from_hex(&a_.rand).map_err(|e| format!("--rand: {e}"))?;
     let sqn = h::<6>(&a_.sqn, "SQN", "--sqn")?;

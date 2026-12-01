@@ -874,3 +874,103 @@ pub fn run(c: &G5Command, explain: bool) -> Result<Report, String> {
         }
     }
 }
+
+// ---- chain --gen 5g -----------------------------------------------------------------------------------------------------
+
+/// Runs 5G AKA with all four roles from K to the radio keys and compares the network and UE sides.
+pub fn run_chain_5g(a_: &super::eps::ChainArgs, explain: bool) -> Result<Report, String> {
+    use sec_5gs::{
+        aka5g::{Arpf, Ausf, Seaf, Ue, decide},
+        hierarchy::AsKeyChain,
+    };
+
+    let plmn = plmn(&a_.plmn)?;
+    let snn = SnName::from_plmn(&plmn);
+    let rand = sec_core::Rand::from_hex(&a_.rand).map_err(|e| format!("--rand: {e}"))?;
+    let sqn = h::<6>(&a_.sqn, "SQN", "--sqn")?;
+    let amf = h::<2>(&a_.amf, "AMF", "--amf")?;
+    let (enc, int) = (cipher_alg(&a_.enc)?, int_alg(&a_.int)?);
+    let ul_count = count(&a_.ul_count, "--ul-count")?;
+    let supi = Supi::parse(
+        a_.supi
+            .as_deref()
+            .ok_or("--supi is required for --gen 5g")?,
+    )
+    .map_err(|e| format!("--supi: {e}"))?;
+    let abba = Abba(hex::decode(&a_.abba).map_err(|e| format!("--abba: {e}"))?);
+
+    // ARPF -> AUSF -> SEAF
+    let arpf = Arpf::new(super::aka::algorithm(&a_.alg)?);
+    let he = arpf.generate_he_av(&snn, &rand, &sqn, &amf);
+    let (rand_, autn, xres_star, kausf_home) = (he.rand, he.autn, he.xres_star, he.kausf.clone());
+    let (se, pending) = Ausf::derive_se_av(he, &snn);
+
+    // UE (a USIM that accepts any SQN: the tool checks derivations, it keeps no state)
+    let usim_algo = super::aka::algorithm(&a_.alg)?;
+    let mut ue = Ue::new(usim_algo, super::eps::AcceptAny(0));
+    let ue_out = ue
+        .respond(&snn, &rand_, &autn)
+        .map_err(|e| format!("UE rejects the vector: {e}"))?;
+
+    // SEAF check, AUSF check, final decision
+    let seaf_ok = Seaf::check_hres_star(&rand_, &ue_out.res_star, &se.hxres_star);
+    let ausf = pending.confirm(&ue_out.res_star);
+    let confirmed = decide(seaf_ok, ausf).map_err(|e| format!("authentication fails: {e}"))?;
+    let kseaf_home = confirmed.kseaf.clone();
+    let kamf_net = Seaf::derive_kamf(confirmed.kseaf, &supi, &abba);
+    let kamf_ue = ue_out.kamf(&supi, &abba);
+
+    let nas = kamf_net.nas_keys(enc, int);
+    let chain = AsKeyChain::new(kamf_net.clone(), ul_count);
+    let as_keys = chain.kgnb().as_keys(enc, int);
+
+    let mut r = Report::new(
+        "5G chain: K -> KAUSF -> KSEAF -> KAMF -> NAS keys, KgNB, NH, AS keys (TS 33.501)",
+    );
+    r.field("SNN", snn.as_str());
+    r.field("AUTN", autn.to_hex());
+    r.field("XRES*", xres_star.to_hex());
+    r.field("RES* (UE)", ue_out.res_star.to_hex());
+    r.field("HXRES*", se.hxres_star.to_hex());
+    r.field("HRES* check (SEAF)", if seaf_ok { "OK" } else { "FAILED" });
+    r.field("RES* check (AUSF)", "OK");
+    r.field("KAUSF (ARPF/AUSF)", kausf_home.to_hex());
+    r.field("KAUSF (UE)", ue_out.kausf.to_hex());
+    r.field("KSEAF (AUSF/SEAF)", kseaf_home.to_hex());
+    r.field("KSEAF (UE)", ue_out.kseaf.to_hex());
+    r.field("KAMF (SEAF/AMF)", kamf_net.to_hex());
+    r.field("KAMF (UE)", kamf_ue.to_hex());
+    let agree = kausf_home == ue_out.kausf && kseaf_home == ue_out.kseaf && kamf_net == kamf_ue;
+    r.field("key agreement", if agree { "OK" } else { "FAILED" });
+    r.field("KNASenc", nas.enc.to_hex());
+    r.field("KNASint", nas.int.to_hex());
+    r.field("KgNB", chain.kgnb().to_hex());
+    r.field("NH (NCC 1)", chain.nh().0.to_hex());
+    r.field("KRRCenc", as_keys.rrc_enc.to_hex());
+    r.field("KRRCint", as_keys.rrc_int.to_hex());
+    r.field("KUPenc", as_keys.up_enc.to_hex());
+    r.field("KUPint", as_keys.up_int.to_hex());
+    if explain {
+        let sx = parse_autn(&autn).sqn_xor_ak;
+        let q = super::aka::algorithm(&a_.alg)?.f2345(&rand_);
+        let (ck, ik) = (Ck::new(*q.ck.expose()), Ik::new(*q.ik.expose()));
+        trace(
+            &mut r,
+            &a::kausf_input(&snn, &sx),
+            &ck_ik_key(&ck, &ik),
+            true,
+        )?;
+        r.field(
+            "KgNB S",
+            hex::encode(
+                &a::access_key_input(ul_count, AccessType::ThreeGpp)
+                    .s()
+                    .map_err(|e| e.to_string())?,
+            ),
+        );
+    }
+    if !agree {
+        return Err("UE and network disagree (see the fields above)".into());
+    }
+    Ok(r)
+}
