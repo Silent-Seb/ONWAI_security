@@ -31,6 +31,9 @@ pub enum Error {
     /// An invalid MCC/MNC.
     #[error("invalid PLMN: {0}")]
     InvalidPlmn(&'static str),
+    /// A parameter outside the allowed set (the message says which).
+    #[error("invalid parameter: {0}")]
+    InvalidParameter(&'static str),
     /// A forbidden FC value (the first octet 0xFF must be followed by the second FC octet).
     #[error("invalid FC: {0}")]
     InvalidFc(&'static str),

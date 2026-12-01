@@ -42,7 +42,7 @@ fn every_spec_test_set_matches() {
                 "f1* of {name}"
             );
             let r = m.f2345(&rand);
-            assert_eq!(r.res, field::<8>(c, "f2"), "f2 of {name}");
+            assert_eq!(r.res.as_bytes(), field::<8>(c, "f2"), "f2 of {name}");
             assert_eq!(r.ck.expose(), &field::<16>(c, "f3"), "f3 of {name}");
             assert_eq!(r.ik.expose(), &field::<16>(c, "f4"), "f4 of {name}");
             assert_eq!(r.ak, field::<6>(c, "f5"), "f5 of {name}");

@@ -56,7 +56,7 @@ pub fn run(a: &MilenageArgs, explain: bool) -> Result<Report, String> {
         r.field("f1* MAC-S", hex::encode(&m.f1_star(&rand, sqn, amf)));
     }
     let f = m.f2345(&rand);
-    r.field("f2  RES", hex::encode(&f.res));
+    r.field("f2  RES", f.res.to_hex());
     r.field("f3  CK", f.ck.to_hex());
     r.field("f4  IK", f.ik.to_hex());
     r.field("f5  AK", hex::encode(&f.ak));

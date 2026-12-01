@@ -33,6 +33,11 @@ enum Command {
     Kdf(cmd::kdf::KdfArgs),
     /// MILENAGE f1, f1*, f2, f3, f4, f5, f5* and OPc (TS 35.206).
     Milenage(cmd::milenage::MilenageArgs),
+    /// TUAK f1, f1*, f2, f3, f4, f5, f5* and TOPc (TS 35.231).
+    Tuak(cmd::tuak::TuakArgs),
+    /// Authentication vectors, AUTN checks, AUTS and re-synchronisation (TS 33.102 §6.3).
+    #[command(subcommand)]
+    Aka(cmd::aka::AkaCommand),
 }
 
 fn main() {
@@ -40,6 +45,8 @@ fn main() {
     let result = match &cli.command {
         Command::Kdf(a) => cmd::kdf::run(a, cli.explain),
         Command::Milenage(a) => cmd::milenage::run(a, cli.explain),
+        Command::Tuak(a) => cmd::tuak::run(a, cli.explain),
+        Command::Aka(c) => cmd::aka::run(c),
     };
     match result {
         Ok(report) => println!("{}", report.render(cli.json).trim_end()),

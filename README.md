@@ -4,7 +4,7 @@ A Rust library for the **authentication and key management of the 3GPP mobile ne
 including **non-3GPP access** (N3IWF, TNGF/TWIF, W-AGF), with a **verification tool** (CLI and offline browser calculator) that reproduces every
 derivation and algorithm so you can check a network trace, a core implementation or a SIM by hand.
 
-> **Status: steps 0-2 done (specs, scaffold, CI, `sec-core` with the 3GPP KDF, Milenage in `sec-aka`, `onwai-sec kdf` and `onwai-sec milenage`); the rest is not implemented yet.** The checklist at the end tracks progress. The API shown is the
+> **Status: steps 0-3 done (specs, scaffold, CI, `sec-core` with the 3GPP KDF, `sec-aka` with Milenage, TUAK, AUTN/AUTS, USIM and AuC sides, SQN handling; `onwai-sec kdf|milenage|tuak|aka`); the rest is not implemented yet.** The checklist at the end tracks progress. The API shown is the
 > planned shape and may change. Rules taken from specifications that are not in the local spec folder (TS 24.301, 24.502, 24.302, TS 23.003, RFCs)
 > are marked **verify**. See [`docs/specs.md`](docs/specs.md) for what is in the local folder; note that the SNOW 3G and ZUC algorithm texts are **not**
 > (TS 35.215-217 / 35.221-223 are stubs that point to ETSI SAGE documents), which affects step 4.
@@ -136,6 +136,8 @@ algorithms, KASME from CK/IK/AUTN/SN id, NAS decryption of a capture) and extend
 ```
 $ onwai-sec kdf --key <hex> --fc 0x6d --p <supi-hex> --p 0000          # raw TS 33.220 KDF
 $ onwai-sec milenage --k <hex> --opc <hex> --rand <hex> --sqn <hex> --amf 8000
+$ onwai-sec tuak --k <hex> --top <hex> --rand <hex> --sqn <hex> --amf 8000 [--res-bits 64 --iterations 1]
+$ onwai-sec aka vector|autn|auts|resync --alg milenage|tuak --k <hex> --opc <hex> --rand <hex> ...   # AuC and USIM sides of TS 33.102 §6.3
 $ onwai-sec eps kasme --ck <hex> --ik <hex> --plmn 00101 --sqn-xor-ak <hex> --explain
 $ onwai-sec eps nas-keys --kasme <hex> --enc eea1 --int eia1
 $ onwai-sec 5g kausf|res-star|hres-star|kseaf|kamf|nas-keys|kgnb|nh|kng-ran-star|kamf-prime ...
@@ -197,7 +199,7 @@ specifications allow (unauthenticated emergency sessions). SNOW 3G and ZUC use t
 - [x] 0 specs downloaded, scaffold, CI (TS 35.215-217 / 35.221-223 turned out to be stubs, see `docs/specs.md`)
 - [x] 1 sec-core: KDF and types (`onwai-sec kdf`)
 - [x] 2 Milenage (`onwai-sec milenage`; all 20 test sets of TS 35.207/35.208)
-- [ ] 3 AUTN, USIM side, AUTS, TUAK
+- [x] 3 AUTN, USIM side, AUTS, TUAK (`onwai-sec tuak`, `onwai-sec aka`; all 6 Keccak and 6 TUAK sets of TS 35.233)
 - [ ] 4 EEA/NEA, EIA/NIA 0-3 (AES part first; SNOW 3G and ZUC need the SAGE documents)
 - [ ] 5 4G: sec-eps
 - [ ] 6 5G: Annex A and hierarchy

@@ -23,7 +23,7 @@ use aes::{
 use sec_core::{Key128, Rand, hex, secret_newtype};
 use zeroize::Zeroize;
 
-use crate::{Amf, Sqn};
+use crate::{AkaAlgorithm, Amf, F2345, Res, Sqn};
 
 secret_newtype!(
     Opc,
@@ -39,25 +39,6 @@ pub fn derive_opc(k: &Key128, op: &Key128) -> Opc {
     let opc = Opc::new(out);
     out.zeroize();
     opc
-}
-
-/// The output of f2, f3, f4 and f5, which share their inputs and are computed together (as in the specification's example code).
-/// `Debug` prints nothing of the values.
-pub struct F2345 {
-    /// f2: the 64-bit response RES.
-    pub res: [u8; 8],
-    /// f3: the 128-bit confidentiality key CK.
-    pub ck: Key128,
-    /// f4: the 128-bit integrity key IK.
-    pub ik: Key128,
-    /// f5: the 48-bit anonymity key AK.
-    pub ak: [u8; 6],
-}
-
-impl core::fmt::Debug for F2345 {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        f.write_str("F2345(****)")
-    }
 }
 
 /// All intermediate values of one MILENAGE run, for the verification tools (`--explain`). They are key material: do not log them.
@@ -199,7 +180,7 @@ impl Milenage {
         let mut o3 = self.out_n(&temp, 2);
         let mut o4 = self.out_n(&temp, 3);
         let r = F2345 {
-            res: first::<8>(&o2[8..]),
+            res: Res::new(&o2[8..]).expect("8 octets"),
             ck: Key128::new(o3),
             ik: Key128::new(o4),
             ak: first::<6>(&o2[..6]),
@@ -248,4 +229,19 @@ fn xor_in_place(a: &mut [u8; 16], b: &[u8; 16]) {
 
 fn first<const N: usize>(s: &[u8]) -> [u8; N] {
     core::array::from_fn(|i| s[i])
+}
+
+impl AkaAlgorithm for Milenage {
+    fn f1(&self, rand: &Rand, sqn: &Sqn, amf: &Amf) -> [u8; 8] {
+        Milenage::f1(self, rand, sqn, amf)
+    }
+    fn f1_star(&self, rand: &Rand, sqn: &Sqn, amf: &Amf) -> [u8; 8] {
+        Milenage::f1_star(self, rand, sqn, amf)
+    }
+    fn f2345(&self, rand: &Rand) -> F2345 {
+        Milenage::f2345(self, rand)
+    }
+    fn f5_star(&self, rand: &Rand) -> [u8; 6] {
+        Milenage::f5_star(self, rand)
+    }
 }

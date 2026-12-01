@@ -312,6 +312,8 @@ dependencies = [
  "aes",
  "sec-core",
  "serde_json",
+ "subtle",
+ "thiserror",
  "zeroize",
 ]
 
@@ -351,6 +353,7 @@ dependencies = [
  "sec-aka",
  "sec-core",
  "serde_json",
+ "subtle",
 ]
 
 [[package]]
