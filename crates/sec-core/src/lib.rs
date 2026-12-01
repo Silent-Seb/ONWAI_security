@@ -7,6 +7,7 @@
 //! * [`secret`]: zeroizing, constant-time-comparable, non-printing key containers.
 //! * [`plmn`]: MCC/MNC and the 3-octet SN id of TS 33.401 Annex A.2.
 //! * [`hex`]: lower-case hex encoding and strict decoding (used by the tool and the tests).
+//! * [`value`]: the public 128-bit values RAND and AUTN.
 //! * [`rng`]: the [`Rng`](rng::Rng) trait used wherever randomness is needed, so tests can inject fixed values.
 #![forbid(unsafe_code)]
 
@@ -16,8 +17,10 @@ pub mod kdf;
 pub mod plmn;
 pub mod rng;
 pub mod secret;
+pub mod value;
 
 pub use error::Error;
 pub use kdf::{Fc, kdf};
 pub use plmn::{Plmn, SnId};
 pub use secret::{Key128, Key256, Secret};
+pub use value::{Autn, Rand};

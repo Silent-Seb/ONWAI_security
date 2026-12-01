@@ -13,6 +13,7 @@ publish = false
 [workspace.dependencies]
 # internal crates are listed here when the first crate depends on them
 sec-core = { path = "crates/sec-core" }
+sec-aka = { path = "crates/sec-aka" }
 # external crates are added as each step starts using them
 
 [workspace.lints.rust]

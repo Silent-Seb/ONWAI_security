@@ -31,12 +31,15 @@ struct Cli {
 enum Command {
     /// The raw 3GPP KDF of TS 33.220 Annex B.2.0.
     Kdf(cmd::kdf::KdfArgs),
+    /// MILENAGE f1, f1*, f2, f3, f4, f5, f5* and OPc (TS 35.206).
+    Milenage(cmd::milenage::MilenageArgs),
 }
 
 fn main() {
     let cli = Cli::parse();
     let result = match &cli.command {
         Command::Kdf(a) => cmd::kdf::run(a, cli.explain),
+        Command::Milenage(a) => cmd::milenage::run(a, cli.explain),
     };
     match result {
         Ok(report) => println!("{}", report.render(cli.json).trim_end()),
