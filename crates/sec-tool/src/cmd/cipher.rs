@@ -79,7 +79,7 @@ struct Parsed {
     bits: usize,
 }
 
-fn parse_count(text: &str) -> Result<u32, String> {
+pub(crate) fn parse_count(text: &str) -> Result<u32, String> {
     let t = text.trim();
     match t.strip_prefix("0x").or_else(|| t.strip_prefix("0X")) {
         Some(h) => u32::from_str_radix(h, 16),

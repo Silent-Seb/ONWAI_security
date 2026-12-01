@@ -48,7 +48,7 @@ pub struct AlgArgs {
     iterations: u32,
 }
 
-fn algorithm(a: &AlgArgs) -> Result<Box<dyn AkaAlgorithm>, String> {
+pub(crate) fn algorithm(a: &AlgArgs) -> Result<Box<dyn AkaAlgorithm>, String> {
     let k = Key128::from_hex(&a.k, "K").map_err(|e| format!("--k: {e}"))?;
     match a.alg {
         Alg::Milenage => {

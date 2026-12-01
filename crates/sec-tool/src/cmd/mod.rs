@@ -2,6 +2,7 @@
 
 pub mod aka;
 pub mod cipher;
+pub mod eps;
 pub mod kdf;
 pub mod milenage;
 pub mod tuak;

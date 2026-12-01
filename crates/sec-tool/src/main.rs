@@ -38,6 +38,11 @@ enum Command {
     /// Authentication vectors, AUTN checks, AUTS and re-synchronisation (TS 33.102 §6.3).
     #[command(subcommand)]
     Aka(cmd::aka::AkaCommand),
+    /// 4G key derivations of TS 33.401 Annex A (KASME, KeNB, NH, KeNB*, algorithm keys, mobility keys).
+    #[command(subcommand)]
+    Eps(cmd::eps::EpsCommand),
+    /// The whole key chain from K to the radio keys with the network and UE sides compared.
+    Chain(cmd::eps::ChainArgs),
     /// Ciphering: 128-EEA/NEA 0-3 (TS 33.401 B.1, TS 33.501 D.2).
     Cipher(cmd::cipher::CipherArgs),
     /// 32-bit integrity MAC: 128-EIA/NIA 0-3 (TS 33.401 B.2, TS 33.501 D.3).
@@ -51,6 +56,8 @@ fn main() {
         Command::Milenage(a) => cmd::milenage::run(a, cli.explain),
         Command::Tuak(a) => cmd::tuak::run(a, cli.explain),
         Command::Aka(c) => cmd::aka::run(c),
+        Command::Eps(c) => cmd::eps::run(c, cli.explain),
+        Command::Chain(a) => cmd::eps::run_chain(a, cli.explain),
         Command::Cipher(a) => cmd::cipher::run_cipher(a, cli.explain),
         Command::Mac(a) => cmd::cipher::run_mac(a, cli.explain),
     };

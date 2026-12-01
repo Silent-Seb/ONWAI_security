@@ -20,7 +20,7 @@ pub mod secret;
 pub mod value;
 
 pub use error::Error;
-pub use kdf::{Fc, kdf};
+pub use kdf::{Fc, KdfInput, kdf};
 pub use plmn::{Plmn, SnId};
 pub use secret::{Key128, Key256, Secret};
 pub use value::{Autn, Rand};

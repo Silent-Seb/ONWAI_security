@@ -107,6 +107,11 @@ macro_rules! secret_newtype {
             pub fn to_hex(&self) -> String {
                 self.0.to_hex()
             }
+            /// The inner [`Secret`](crate::secret::Secret), for APIs that take the generic container (for example a
+            /// cipher key as `&Key128`).
+            pub fn secret(&self) -> &$crate::secret::Secret<$len> {
+                &self.0
+            }
         }
 
         impl ::core::fmt::Debug for $name {
@@ -132,6 +137,7 @@ mod tests {
         assert_eq!(format!("{d:?}"), "Demo(****)");
         assert_eq!(d.to_hex(), "01020304");
         assert_eq!(d.expose(), &[1, 2, 3, 4]);
+        assert_eq!(d.secret().expose(), d.expose());
     }
 
     #[test]

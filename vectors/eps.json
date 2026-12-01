@@ -1,0 +1,1334 @@
+{
+ "description": "TS 33.401 Annex A key derivations, computed by tools/gen_eps_vectors.py (independent Python oracle)",
+ "source": "TS 33.401 Annex A, TS 33.220 B.2.0; CK/IK/AK/SQN of the KASME chains from TS 35.208 test sets",
+ "cases": [
+  {
+   "name": "A.2 KASME from TS 35.208 4.3.2 test set 2, PLMN 00101",
+   "fn": "kasme",
+   "in": {
+    "ck": "b40ba9a3c58b2a05bbf0d987b21bf8cb",
+    "ik": "f769bcd751044604127672711c6d3441",
+    "plmn": "00101",
+    "sqn_xor_ak": "55f328b43577"
+   },
+   "s": "1000f110000355f328b435770006",
+   "out": "48579af8781c742d5120e6ed8ccac13193f38c53ab7aa69396f49ca6e1b0562d"
+  },
+  {
+   "name": "A.3 KeNB from that KASME, UL COUNT 14352791",
+   "fn": "kenb",
+   "in": {
+    "kasme": "48579af8781c742d5120e6ed8ccac13193f38c53ab7aa69396f49ca6e1b0562d",
+    "count": 14352791
+   },
+   "s": "1100db01970004",
+   "out": "ee554abba29b45441ccc3f33943032539146d235b90e09600cf2f9cb5286e9ad"
+  },
+  {
+   "name": "A.4 NH (first, SYNC-input = KeNB)",
+   "fn": "nh",
+   "in": {
+    "kasme": "48579af8781c742d5120e6ed8ccac13193f38c53ab7aa69396f49ca6e1b0562d",
+    "sync": "ee554abba29b45441ccc3f33943032539146d235b90e09600cf2f9cb5286e9ad"
+   },
+   "s": "12ee554abba29b45441ccc3f33943032539146d235b90e09600cf2f9cb5286e9ad0020",
+   "out": "b65fe6ee4f25d7c5ceb0db978eeafe4e7c21c4c973d618dfc146a6cd89b084c6"
+  },
+  {
+   "name": "A.2 KASME from TS 35.208 4.3.3 test set 3, PLMN 310260",
+   "fn": "kasme",
+   "in": {
+    "ck": "5dbdbb2954e8f3cde665b046179a5098",
+    "ik": "59a92d3b476a0443487055cf88b2307b",
+    "plmn": "310260",
+    "sqn_xor_ak": "ae4a3a9b4c97"
+   },
+   "s": "101300620003ae4a3a9b4c970006",
+   "out": "fe00ad46c5cef28b046bcd08f6e7ad474c9128996798d931293ed26eae4b5dfb"
+  },
+  {
+   "name": "A.3 KeNB from that KASME, UL COUNT 10189118",
+   "fn": "kenb",
+   "in": {
+    "kasme": "fe00ad46c5cef28b046bcd08f6e7ad474c9128996798d931293ed26eae4b5dfb",
+    "count": 10189118
+   },
+   "s": "11009b793e0004",
+   "out": "515d6f91bc77bcd7e6e92c7c5e28118f76ef53af5f00ed3fd8c7ec5765f6d610"
+  },
+  {
+   "name": "A.4 NH (first, SYNC-input = KeNB)",
+   "fn": "nh",
+   "in": {
+    "kasme": "fe00ad46c5cef28b046bcd08f6e7ad474c9128996798d931293ed26eae4b5dfb",
+    "sync": "515d6f91bc77bcd7e6e92c7c5e28118f76ef53af5f00ed3fd8c7ec5765f6d610"
+   },
+   "s": "12515d6f91bc77bcd7e6e92c7c5e28118f76ef53af5f00ed3fd8c7ec5765f6d6100020",
+   "out": "f68683eeca884b63079779ce073db2f4456f12f6c520bd094445e93c1369f9c5"
+  },
+  {
+   "name": "A.2 KASME from TS 35.208 4.3.4 test set 4, PLMN 26202",
+   "fn": "kasme",
+   "in": {
+    "ck": "e203edb3971574f5a94b0d61b816345d",
+    "ik": "0c4524adeac041c4dd830d20854fc46b",
+    "plmn": "26202",
+    "sqn_xor_ak": "fbd98a0b3c86"
+   },
+   "s": "1062f2200003fbd98a0b3c860006",
+   "out": "15e98aeb12b4067a723e20bafdd8b90d85d9f671fd5d5a6ea2543a5bada71ef5"
+  },
+  {
+   "name": "A.3 KeNB from that KASME, UL COUNT 3934726",
+   "fn": "kenb",
+   "in": {
+    "kasme": "15e98aeb12b4067a723e20bafdd8b90d85d9f671fd5d5a6ea2543a5bada71ef5",
+    "count": 3934726
+   },
+   "s": "11003c0a060004",
+   "out": "f9e66351e60c106a9d7f6c63ac0617a5b388aac144c8eb99c3d7235d25ff4c55"
+  },
+  {
+   "name": "A.4 NH (first, SYNC-input = KeNB)",
+   "fn": "nh",
+   "in": {
+    "kasme": "15e98aeb12b4067a723e20bafdd8b90d85d9f671fd5d5a6ea2543a5bada71ef5",
+    "sync": "f9e66351e60c106a9d7f6c63ac0617a5b388aac144c8eb99c3d7235d25ff4c55"
+   },
+   "s": "12f9e66351e60c106a9d7f6c63ac0617a5b388aac144c8eb99c3d7235d25ff4c550020",
+   "out": "bc33f7d53f9d8714ccc20a6792f88afa9521fe3330d334ce416fec0692778655"
+  },
+  {
+   "name": "A.2 KASME from TS 35.208 4.3.5 test set 5, PLMN 234150",
+   "fn": "kasme",
+   "in": {
+    "ck": "7657766b373d1c2138f307e3de9242f9",
+    "ik": "1c42e960d89b8fa99f2744e0708ccb53",
+    "plmn": "234150",
+    "sqn_xor_ak": "d961bbd511ae"
+   },
+   "s": "103204510003d961bbd511ae0006",
+   "out": "6ef993d7c81888b2ad9e6fa3142fd2578060beee762e7fae8b270507993f2821"
+  },
+  {
+   "name": "A.3 KeNB from that KASME, UL COUNT 5157467",
+   "fn": "kenb",
+   "in": {
+    "kasme": "6ef993d7c81888b2ad9e6fa3142fd2578060beee762e7fae8b270507993f2821",
+    "count": 5157467
+   },
+   "s": "11004eb25b0004",
+   "out": "d25f17c10e5e120473f5fca906e0899a44b46766d558695a399f2d0c8bee44e5"
+  },
+  {
+   "name": "A.4 NH (first, SYNC-input = KeNB)",
+   "fn": "nh",
+   "in": {
+    "kasme": "6ef993d7c81888b2ad9e6fa3142fd2578060beee762e7fae8b270507993f2821",
+    "sync": "d25f17c10e5e120473f5fca906e0899a44b46766d558695a399f2d0c8bee44e5"
+   },
+   "s": "12d25f17c10e5e120473f5fca906e0899a44b46766d558695a399f2d0c8bee44e50020",
+   "out": "02f59a670c6aec4c5bf22fc774b40d00be301f38cf322dd431e29e9b042f7c1f"
+  },
+  {
+   "name": "A.2 KASME from TS 35.208 4.3.6 test set 6, PLMN 50501",
+   "fn": "kasme",
+   "in": {
+    "ck": "3f8c7587fe8e4b233af676aede30ba3b",
+    "ik": "a7466cc1e6b2a1337d49d3b66e95d7b4",
+    "plmn": "50501",
+    "sqn_xor_ak": "04fb6eb891ed"
+   },
+   "s": "1005f510000304fb6eb891ed0006",
+   "out": "4137862686fbba95d2dfeb118c0e8c804d01909469465547a9b1da5c952a317b"
+  },
+  {
+   "name": "A.3 KeNB from that KASME, UL COUNT 16223155",
+   "fn": "kenb",
+   "in": {
+    "kasme": "4137862686fbba95d2dfeb118c0e8c804d01909469465547a9b1da5c952a317b",
+    "count": 16223155
+   },
+   "s": "1100f78bb30004",
+   "out": "c8d845383c3ccbafa67ed0bf14e8ea514570dbdb9fdd06d2114c78bd986fe494"
+  },
+  {
+   "name": "A.4 NH (first, SYNC-input = KeNB)",
+   "fn": "nh",
+   "in": {
+    "kasme": "4137862686fbba95d2dfeb118c0e8c804d01909469465547a9b1da5c952a317b",
+    "sync": "c8d845383c3ccbafa67ed0bf14e8ea514570dbdb9fdd06d2114c78bd986fe494"
+   },
+   "s": "12c8d845383c3ccbafa67ed0bf14e8ea514570dbdb9fdd06d2114c78bd986fe4940020",
+   "out": "6ca818e351a49f5e5a69874a16429295c4abcf377765e2b9e0da43eedfbada46"
+  },
+  {
+   "name": "A.2 KASME from TS 35.208 4.3.7 test set 7, PLMN 00101",
+   "fn": "kasme",
+   "in": {
+    "ck": "4cd0846020f8fa0731dd47cbdc6be411",
+    "ik": "88ab80a415f15c73711254a1d388f696",
+    "plmn": "00101",
+    "sqn_xor_ak": "1592c1cb8e17"
+   },
+   "s": "1000f11000031592c1cb8e170006",
+   "out": "17afe907604a42a250cd561e0992d8959ce456a6f6407eeaf5729c3d2b6d8a9f"
+  },
+  {
+   "name": "A.3 KeNB from that KASME, UL COUNT 3620995",
+   "fn": "kenb",
+   "in": {
+    "kasme": "17afe907604a42a250cd561e0992d8959ce456a6f6407eeaf5729c3d2b6d8a9f",
+    "count": 3620995
+   },
+   "s": "11003740830004",
+   "out": "2109c8e9bbb3ea77e39c72d9e02b3a03fee0e56f7c65098c331eea7267f946d1"
+  },
+  {
+   "name": "A.4 NH (first, SYNC-input = KeNB)",
+   "fn": "nh",
+   "in": {
+    "kasme": "17afe907604a42a250cd561e0992d8959ce456a6f6407eeaf5729c3d2b6d8a9f",
+    "sync": "2109c8e9bbb3ea77e39c72d9e02b3a03fee0e56f7c65098c331eea7267f946d1"
+   },
+   "s": "122109c8e9bbb3ea77e39c72d9e02b3a03fee0e56f7c65098c331eea7267f946d10020",
+   "out": "68d2ce1f06aab295f9555017d9eba6f18b262235f4a93dbb63578dd1d5bd3f45"
+  },
+  {
+   "name": "A.2 KASME from TS 35.208 4.3.8 test set 8, PLMN 310260",
+   "fn": "kasme",
+   "in": {
+    "ck": "10f05bab75a99a5fbb98a9c287679c3b",
+    "ik": "f9ec0865eb32f22369cade40c59c3a44",
+    "plmn": "310260",
+    "sqn_xor_ak": "7e2631311feb"
+   },
+   "s": "1013006200037e2631311feb0006",
+   "out": "48b288cfc7990547edf7004a88c46056a6d461e5e884a6658c04ee1e86a9f5f0"
+  },
+  {
+   "name": "A.3 KeNB from that KASME, UL COUNT 9508386",
+   "fn": "kenb",
+   "in": {
+    "kasme": "48b288cfc7990547edf7004a88c46056a6d461e5e884a6658c04ee1e86a9f5f0",
+    "count": 9508386
+   },
+   "s": "11009116220004",
+   "out": "9873b455688bee0ba3fcb09fa4cbe1a4002f4f2fcd54dad1ac522ef1e91d6477"
+  },
+  {
+   "name": "A.4 NH (first, SYNC-input = KeNB)",
+   "fn": "nh",
+   "in": {
+    "kasme": "48b288cfc7990547edf7004a88c46056a6d461e5e884a6658c04ee1e86a9f5f0",
+    "sync": "9873b455688bee0ba3fcb09fa4cbe1a4002f4f2fcd54dad1ac522ef1e91d6477"
+   },
+   "s": "129873b455688bee0ba3fcb09fa4cbe1a4002f4f2fcd54dad1ac522ef1e91d64770020",
+   "out": "e79288944799327ba7873c90bc88c808b2de8b90771e83c13a4e7cbf891dd0af"
+  },
+  {
+   "name": "A.2 KASME from TS 35.208 4.3.9 test set 9, PLMN 26202",
+   "fn": "kasme",
+   "in": {
+    "ck": "71236b7129f9b22ab77ea7a54c96da22",
+    "ik": "90527ebaa5588968db41727325a04d9e",
+    "plmn": "26202",
+    "sqn_xor_ak": "c54ef4b1f87b"
+   },
+   "s": "1062f2200003c54ef4b1f87b0006",
+   "out": "3ec6757909d7bde915a881e078c958c5969fe15fb172b3d36e120208c9270aec"
+  },
+  {
+   "name": "A.3 KeNB from that KASME, UL COUNT 10223640",
+   "fn": "kenb",
+   "in": {
+    "kasme": "3ec6757909d7bde915a881e078c958c5969fe15fb172b3d36e120208c9270aec",
+    "count": 10223640
+   },
+   "s": "11009c00180004",
+   "out": "d52aec809fbc1375e2346c8f70b7a109f685e2924ae33ae8414bdee13f20339e"
+  },
+  {
+   "name": "A.4 NH (first, SYNC-input = KeNB)",
+   "fn": "nh",
+   "in": {
+    "kasme": "3ec6757909d7bde915a881e078c958c5969fe15fb172b3d36e120208c9270aec",
+    "sync": "d52aec809fbc1375e2346c8f70b7a109f685e2924ae33ae8414bdee13f20339e"
+   },
+   "s": "12d52aec809fbc1375e2346c8f70b7a109f685e2924ae33ae8414bdee13f20339e0020",
+   "out": "59e2841317497813b7aaa9f3e3dd0c49f2a6283ca8255cadd8a4ba0de360c357"
+  },
+  {
+   "name": "A.2 KASME from TS 35.208 4.3.10 test set 10, PLMN 234150",
+   "fn": "kasme",
+   "in": {
+    "ck": "08cef6d004ec61471a3c3cda048137fa",
+    "ik": "ed0318ca5deb9206272f6e8fa64ba411",
+    "plmn": "234150",
+    "sqn_xor_ak": "79a45ece1fbd"
+   },
+   "s": "10320451000379a45ece1fbd0006",
+   "out": "1979e1a7c8d8a9044c8674c4d95542c798fc373ab0b81b155247d2faa077ceb7"
+  },
+  {
+   "name": "A.2 KASME from TS 35.208 4.3.11 test set 11, PLMN 50501",
+   "fn": "kasme",
+   "in": {
+    "ck": "69b1cae7c7429d975e245cacb05a517c",
+    "ik": "74f24e8c26df58e1b38d7dcd4f1b7fbd",
+    "plmn": "50501",
+    "sqn_xor_ak": "2270abf07357"
+   },
+   "s": "1005f51000032270abf073570006",
+   "out": "9ed462f88962b19b0cbe7263888f23680f69d172a4a332035792cfd02fd4a4c0"
+  },
+  {
+   "name": "A.2 KASME from TS 35.208 4.3.12 test set 12, PLMN 00101",
+   "fn": "kasme",
+   "in": {
+    "ck": "908c43f0569cb8f74bc971e706c36c5f",
+    "ik": "c251df0d888dd9329bcf46655b226e40",
+    "plmn": "00101",
+    "sqn_xor_ak": "cee5a2fcadab"
+   },
+   "s": "1000f1100003cee5a2fcadab0006",
+   "out": "2a50648d4fa48cabffb2c540121862f8fc7b4e3c7b40e1868a2c53d4a033b1e4"
+  },
+  {
+   "name": "A.2 KASME from TS 35.208 4.3.13 test set 13, PLMN 310260",
+   "fn": "kasme",
+   "in": {
+    "ck": "44c0f23c5493cfd241e48f197e1d1012",
+    "ik": "0c9fb81613884c2535dd0eabf3b440d8",
+    "plmn": "310260",
+    "sqn_xor_ak": "9bdc9dae96f5"
+   },
+   "s": "1013006200039bdc9dae96f50006",
+   "out": "f6d77b489314830c1e116cc62a1f6c20304658d416f048cfffdabe786788c18b"
+  },
+  {
+   "name": "A.2 KASME from TS 35.208 4.3.14 test set 14, PLMN 26202",
+   "fn": "kasme",
+   "in": {
+    "ck": "5af86b80edb70df5292cc1121cbad50c",
+    "ik": "7f4d6ae7440e18789a8b75ad3f42f03a",
+    "plmn": "26202",
+    "sqn_xor_ak": "693bf37718ee"
+   },
+   "s": "1062f2200003693bf37718ee0006",
+   "out": "f337745ddb08431353849fb77655909c952554d7b0cc096ea0a56fa837135733"
+  },
+  {
+   "name": "A.2 KASME from TS 35.208 4.3.15 test set 15, PLMN 234150",
+   "fn": "kasme",
+   "in": {
+    "ck": "3f8c3f3ccf7625bf77fc94bcfd22fd26",
+    "ik": "abcbae8fd46115e9961a55d0da5f2078",
+    "plmn": "234150",
+    "sqn_xor_ak": "be1dacb60594"
+   },
+   "s": "103204510003be1dacb605940006",
+   "out": "1f3a92312678cc2e3722a03fa727ae9112a7b969f20f9001192a8077cb2d7ebf"
+  },
+  {
+   "name": "A.2 KASME from TS 35.208 4.3.16 test set 16, PLMN 50501",
+   "fn": "kasme",
+   "in": {
+    "ck": "d42b2d615e49a03ac275a5aef97af892",
+    "ik": "0b3f8d024fe6bfafaa982b8f82e319c2",
+    "plmn": "50501",
+    "sqn_xor_ak": "f979ba1c7b81"
+   },
+   "s": "1005f5100003f979ba1c7b810006",
+   "out": "3ee3c8f53bfb876ae96858abc722d5d5896580ec7a41a25c56b682bddecd1376"
+  },
+  {
+   "name": "A.2 KASME from TS 35.208 4.3.17 test set 17, PLMN 00101",
+   "fn": "kasme",
+   "in": {
+    "ck": "6edaf99e5bd9f85d5f36d91c1272fb4b",
+    "ik": "d61c853c280dd9c46f297baec386de17",
+    "plmn": "00101",
+    "sqn_xor_ak": "a8bc6f7b3b67"
+   },
+   "s": "1000f1100003a8bc6f7b3b670006",
+   "out": "dc49eb3ff54120a2dbf514a35abb53d0f1ed014f7b35499150eeca6c441f6b95"
+  },
+  {
+   "name": "A.2 KASME from TS 35.208 4.3.18 test set 18, PLMN 310260",
+   "fn": "kasme",
+   "in": {
+    "ck": "66195dbed0313274c5ca7766615fa25e",
+    "ik": "66bec707eb2afc476d7408a8f2927b36",
+    "plmn": "310260",
+    "sqn_xor_ak": "5f150f7e7ef4"
+   },
+   "s": "1013006200035f150f7e7ef40006",
+   "out": "e15b28587197cd5d21701653942bc0c25d581519bd9154969675ecf7d2458b5f"
+  },
+  {
+   "name": "A.2 KASME from TS 35.208 4.3.19 test set 19, PLMN 26202",
+   "fn": "kasme",
+   "in": {
+    "ck": "5349fbe098649f948f5d2e973a81c00f",
+    "ik": "9744871ad32bf9bbd1dd5ce54e3e2e5a",
+    "plmn": "26202",
+    "sqn_xor_ak": "bb52e91c747a"
+   },
+   "s": "1062f2200003bb52e91c747a0006",
+   "out": "0941af0d1d0fabb7eb95c739700f4126192466b7c0067680aa466f21ee3eab61"
+  },
+  {
+   "name": "A.2 KASME from TS 35.208 4.3.20 test set 20, PLMN 234150",
+   "fn": "kasme",
+   "in": {
+    "ck": "b5f2da03883b69f96bf52e029ed9ac45",
+    "ik": "b4721368bc16ea67875c5598688bb0ef",
+    "plmn": "234150",
+    "sqn_xor_ak": "a337c6f0f852"
+   },
+   "s": "103204510003a337c6f0f8520006",
+   "out": "af7a06cdbb9cb39237c537796b31d3f557c06cf0a04eeef6f682110f89031596"
+  },
+  {
+   "name": "A.2 KASME from TS 35.207 test set 2 (not in TS 35.208), PLMN 50501",
+   "fn": "kasme",
+   "in": {
+    "ck": "58c433ff7a7082acd424220f2b67c556",
+    "ik": "21a8c1f929702adb3e738488b9f5c5da",
+    "plmn": "50501",
+    "sqn_xor_ak": "39f96cd9800f"
+   },
+   "s": "1005f510000339f96cd9800f0006",
+   "out": "3c13e6df99b2a37892636adacac6e36dfaad9c41dee03487c7f41a50e781c291"
+  },
+  {
+   "name": "A.2 KASME PLMN 00101",
+   "fn": "kasme",
+   "in": {
+    "ck": "1bc21476bd3539b4f8bdac255bde0c0d",
+    "ik": "bae452cf65bf9e7591ff0dce029e799d",
+    "plmn": "00101",
+    "sqn_xor_ak": "2d931662df05"
+   },
+   "s": "1000f11000032d931662df050006",
+   "out": "a465780e73539e7c55fc94e4b754280a83923b2e44a4c45ba4a09095928574b3"
+  },
+  {
+   "name": "A.2 KASME PLMN 310260",
+   "fn": "kasme",
+   "in": {
+    "ck": "5d4cb3b0ef3394504fba87110e207c52",
+    "ik": "5192faa3cf77a8688357aafbff79e614",
+    "plmn": "310260",
+    "sqn_xor_ak": "22e051a7d5d4"
+   },
+   "s": "10130062000322e051a7d5d40006",
+   "out": "1e790077321e1979d6321f5bca93b9cbe86a904ac8bb1680cfa529fee01c431c"
+  },
+  {
+   "name": "A.2 KASME PLMN 26202",
+   "fn": "kasme",
+   "in": {
+    "ck": "3b1135d5de1cac4b46d33fff87d54019",
+    "ik": "f7dd5c997d26a70986a5561917895ff9",
+    "plmn": "26202",
+    "sqn_xor_ak": "3e70084a9bfe"
+   },
+   "s": "1062f22000033e70084a9bfe0006",
+   "out": "2758a3a19310395de7b3fb9c0a10bd36dd5c02837d8e30fda82fba8259fad5d4"
+  },
+  {
+   "name": "A.2 KASME PLMN 234150",
+   "fn": "kasme",
+   "in": {
+    "ck": "28e0a25870152fe58386a4ee9a07e18b",
+    "ik": "96d70d63d290f4bd5b9e14c85b7ed305",
+    "plmn": "234150",
+    "sqn_xor_ak": "b1e487108cf7"
+   },
+   "s": "103204510003b1e487108cf70006",
+   "out": "4ca273061076e8b2174c9d4ea0863c5ac0908bb35f5a2101ca04ae3c4620df91"
+  },
+  {
+   "name": "A.2 KASME PLMN 50501",
+   "fn": "kasme",
+   "in": {
+    "ck": "e7b1a8c9399f5acf34ab5e40d51942b5",
+    "ik": "0404feda3381410776b2757192e3773c",
+    "plmn": "50501",
+    "sqn_xor_ak": "e48e9ad9f94a"
+   },
+   "s": "1005f5100003e48e9ad9f94a0006",
+   "out": "bb34f63cc59700c6c50e5d3aa610d223de9e66b71440d0fe932dc80ef36ebfea"
+  },
+  {
+   "name": "A.3 KeNB COUNT 0x0",
+   "fn": "kenb",
+   "in": {
+    "kasme": "20ae61a59f30cd3d76ba4358f1d0b8948d75f1a5999719604c29ebf326162fbb",
+    "count": 0
+   },
+   "s": "11000000000004",
+   "out": "c51b0c12b841e11b809391e8377184fd3e11bb4f46a7227327e7f1260d833c11"
+  },
+  {
+   "name": "A.3 KeNB COUNT 0x1",
+   "fn": "kenb",
+   "in": {
+    "kasme": "d6f1ac180b1b7b7eba7f270a8c1b0da806fb627b7376737cd7094362b7db4d6d",
+    "count": 1
+   },
+   "s": "11000000010004",
+   "out": "e379faaf03edd74b97852b9c3f7f51e5ecb5d5e940bc4e4ca5896995efa0986e"
+  },
+  {
+   "name": "A.3 KeNB COUNT 0xff",
+   "fn": "kenb",
+   "in": {
+    "kasme": "9cf64fb99c5cdb5ca53df8dd57332ad44117e6e7dddebc3f727a7855dd2ddc1f",
+    "count": 255
+   },
+   "s": "11000000ff0004",
+   "out": "310e79f76c028e2520166c41fcd742e2c9fd772e96e2ea2916af680dbec47948"
+  },
+  {
+   "name": "A.3 KeNB COUNT 0x100",
+   "fn": "kenb",
+   "in": {
+    "kasme": "7734a0043525d6130504c1475d866f8349591c6e3f13b61e91e6c614bd6023aa",
+    "count": 256
+   },
+   "s": "11000001000004",
+   "out": "3b9ccb10196748dd46709bca46f23b45461dfd3d2d856d16c17dc3a69737e616"
+  },
+  {
+   "name": "A.3 KeNB COUNT 0xffffff",
+   "fn": "kenb",
+   "in": {
+    "kasme": "167c7173d00e543778a00bfa218427cbd10d0ae5fbd0b05e2c5f4db2c8081dcd",
+    "count": 16777215
+   },
+   "s": "1100ffffff0004",
+   "out": "703ebbe97f14065ecf752e152bcf6159a2d9f892a2ac0d939117888d2d2b7e99"
+  },
+  {
+   "name": "A.3 KeNB COUNT 0xffffffff",
+   "fn": "kenb",
+   "in": {
+    "kasme": "7a533f4de7998de4eaae649a4007196b1f851cc338177da0074800a31f285f9d",
+    "count": 4294967295
+   },
+   "s": "11ffffffff0004",
+   "out": "f28b2f155093767094aaa2f4166250da008c319f013538397f17bd7349b2ca55"
+  },
+  {
+   "name": "A.4 NH",
+   "fn": "nh",
+   "in": {
+    "kasme": "b51389e9eeef556a840351796f28348e739dba3178a2996f40f1704ab6e0f621",
+    "sync": "3ad8710af3fd130e112c99b709651775d765474c727c4f748473571d8cbd9953"
+   },
+   "s": "123ad8710af3fd130e112c99b709651775d765474c727c4f748473571d8cbd99530020",
+   "out": "a8344f2e02ecc70ea2a9049a9610521106aaf362b99410d15c5dfe917bd161bd"
+  },
+  {
+   "name": "A.4 NH",
+   "fn": "nh",
+   "in": {
+    "kasme": "55dac2cc1ae14158e35e026417aa7fc9836789f81a388c976b18e29e1468360a",
+    "sync": "415da8478752cf4b404085c5f5dff34d42941011d5ca62c2d4a572e47bc8cac0"
+   },
+   "s": "12415da8478752cf4b404085c5f5dff34d42941011d5ca62c2d4a572e47bc8cac00020",
+   "out": "f83f5f7404caf5b2bb2677e87e7d66aa7943cdff7a0c427d87b2e864b416ce71"
+  },
+  {
+   "name": "A.4 NH",
+   "fn": "nh",
+   "in": {
+    "kasme": "c6df6875c81ba6ccd5195c249a8e7d47209d49676ed1082040b9bfa064df42e8",
+    "sync": "eec2d9262b719e12cc8f531aa3502a62d521f2e470cf4d07bd107b08d0374f1d"
+   },
+   "s": "12eec2d9262b719e12cc8f531aa3502a62d521f2e470cf4d07bd107b08d0374f1d0020",
+   "out": "0b60d26e45f64ca9f4190724278be5786f383b5bb7a247a8f7913ba6053fc8f9"
+  },
+  {
+   "name": "A.5 KeNB* PCI 0 EARFCN-DL 0",
+   "fn": "kenb_star",
+   "in": {
+    "base": "820277cc0b85775ffadd8930fc4160292edea2b64dbef056f96ccaba3343b4fe",
+    "pci": 0,
+    "earfcn": 0
+   },
+   "s": "130000000200000002",
+   "out": "031f10ebfcc2c297950c554351fa81c88ca8238ba45edd66a3983722596b4d47"
+  },
+  {
+   "name": "A.5 KeNB* PCI 503 EARFCN-DL 1300",
+   "fn": "kenb_star",
+   "in": {
+    "base": "84840f4d5eb3b63d9a6e58dfcf0101c1189083e81cc7a4ab4726f0de0a51b46b",
+    "pci": 503,
+    "earfcn": 1300
+   },
+   "s": "1301f7000205140002",
+   "out": "b34d9f2ecf8e0897227501a733e30c0ea3faf6b23e47ccb33388cae83f8e3698"
+  },
+  {
+   "name": "A.5 KeNB* PCI 17 EARFCN-DL 65535",
+   "fn": "kenb_star",
+   "in": {
+    "base": "7c973deea5e9c03fff28a22d2c18098ea5722444934f3c86b3e8cca4fed5dff4",
+    "pci": 17,
+    "earfcn": 65535
+   },
+   "s": "1300110002ffff0002",
+   "out": "997b86db4103c5badb534def27a18d1db55ea7f704d91d484e3d277c0ed43bf0"
+  },
+  {
+   "name": "A.5 KeNB* PCI 17 EARFCN-DL 65536",
+   "fn": "kenb_star",
+   "in": {
+    "base": "6d5fd1ac6e40d213259a8fa5dda6405c9696501185a7141e44a260ba412d8061",
+    "pci": 17,
+    "earfcn": 65536
+   },
+   "s": "13001100020100000003",
+   "out": "d0f537aeb55cb36853c2547de083c1626fd01d40a72e57c179c97218b5df002d"
+  },
+  {
+   "name": "A.5 KeNB* PCI 400 EARFCN-DL 262143",
+   "fn": "kenb_star",
+   "in": {
+    "base": "ff252470e0663b9e07a7dbc17332f5ca96f02fc276bfd920ac5c749fee3df5d2",
+    "pci": 400,
+    "earfcn": 262143
+   },
+   "s": "130190000203ffff0003",
+   "out": "a693a9cbfc9c37c47765f3f7f3bd717758bfca78ece83709932f11fa2f83600a"
+  },
+  {
+   "name": "A.5 KeNB* PCI 1 EARFCN-DL 100000",
+   "fn": "kenb_star",
+   "in": {
+    "base": "c7ac05bf071118619e00ac5de474d143f522ef0f4d11077b6e6812a50bdd6801",
+    "pci": 1,
+    "earfcn": 100000
+   },
+   "s": "13000100020186a00003",
+   "out": "94afc42c6997c348f650b79e1e00f52e097e201cdc1ed73a39c89a182865f233"
+  },
+  {
+   "name": "A.7 algorithm key type 1 alg 0",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 1,
+    "alg": 0
+   },
+   "s": "15010001000001",
+   "out": "994e3f94843bed911e9df1548a481cbe"
+  },
+  {
+   "name": "A.7 algorithm key type 1 alg 1",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 1,
+    "alg": 1
+   },
+   "s": "15010001010001",
+   "out": "ac9e1cb24ff6cfc5a8fbe1c2374ee3ab"
+  },
+  {
+   "name": "A.7 algorithm key type 1 alg 2",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 1,
+    "alg": 2
+   },
+   "s": "15010001020001",
+   "out": "4c848536ede2e0001d2247cccc444c26"
+  },
+  {
+   "name": "A.7 algorithm key type 1 alg 3",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 1,
+    "alg": 3
+   },
+   "s": "15010001030001",
+   "out": "61df456ae62284b7843d5da8443121d2"
+  },
+  {
+   "name": "A.7 algorithm key type 1 alg 15",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 1,
+    "alg": 15
+   },
+   "s": "150100010f0001",
+   "out": "abf6ff6e485eec5ea1ef1aa287d0dfd4"
+  },
+  {
+   "name": "A.7 algorithm key type 2 alg 0",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 2,
+    "alg": 0
+   },
+   "s": "15020001000001",
+   "out": "d63a81d464fefda64bc0c2aaef24a558"
+  },
+  {
+   "name": "A.7 algorithm key type 2 alg 1",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 2,
+    "alg": 1
+   },
+   "s": "15020001010001",
+   "out": "f55ca7a0174e26949e24a7742b548028"
+  },
+  {
+   "name": "A.7 algorithm key type 2 alg 2",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 2,
+    "alg": 2
+   },
+   "s": "15020001020001",
+   "out": "cab1e4d24d25ca701117f2e0ba2397f3"
+  },
+  {
+   "name": "A.7 algorithm key type 2 alg 3",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 2,
+    "alg": 3
+   },
+   "s": "15020001030001",
+   "out": "048c85afa31e83c87479c513f9c9ad18"
+  },
+  {
+   "name": "A.7 algorithm key type 2 alg 15",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 2,
+    "alg": 15
+   },
+   "s": "150200010f0001",
+   "out": "dddf67d8934c7bfe3920cb6e333b04c1"
+  },
+  {
+   "name": "A.7 algorithm key type 3 alg 0",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 3,
+    "alg": 0
+   },
+   "s": "15030001000001",
+   "out": "557905059a6e2b91cc27d545efb6d56e"
+  },
+  {
+   "name": "A.7 algorithm key type 3 alg 1",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 3,
+    "alg": 1
+   },
+   "s": "15030001010001",
+   "out": "1caec3c88378b46082ca73c8fb54d27b"
+  },
+  {
+   "name": "A.7 algorithm key type 3 alg 2",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 3,
+    "alg": 2
+   },
+   "s": "15030001020001",
+   "out": "5dbe5797fe3f67c3db11dbd3d75896b9"
+  },
+  {
+   "name": "A.7 algorithm key type 3 alg 3",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 3,
+    "alg": 3
+   },
+   "s": "15030001030001",
+   "out": "09ce532f3eb6c83a24d4bee84c6449af"
+  },
+  {
+   "name": "A.7 algorithm key type 3 alg 15",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 3,
+    "alg": 15
+   },
+   "s": "150300010f0001",
+   "out": "66b4986fc1da07f0f8f12a4778e4e707"
+  },
+  {
+   "name": "A.7 algorithm key type 4 alg 0",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 4,
+    "alg": 0
+   },
+   "s": "15040001000001",
+   "out": "c2edbe31615b702fb5a81dad3fd4f501"
+  },
+  {
+   "name": "A.7 algorithm key type 4 alg 1",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 4,
+    "alg": 1
+   },
+   "s": "15040001010001",
+   "out": "a9a551bb656ac699afff0290f8f8bd06"
+  },
+  {
+   "name": "A.7 algorithm key type 4 alg 2",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 4,
+    "alg": 2
+   },
+   "s": "15040001020001",
+   "out": "19701cc2a1bbdf6539c71196fcf8a2da"
+  },
+  {
+   "name": "A.7 algorithm key type 4 alg 3",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 4,
+    "alg": 3
+   },
+   "s": "15040001030001",
+   "out": "81b57f9db667571b91c8993d95fdb51c"
+  },
+  {
+   "name": "A.7 algorithm key type 4 alg 15",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 4,
+    "alg": 15
+   },
+   "s": "150400010f0001",
+   "out": "846d3bea5132cfb24ced96bf20024df7"
+  },
+  {
+   "name": "A.7 algorithm key type 5 alg 0",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 5,
+    "alg": 0
+   },
+   "s": "15050001000001",
+   "out": "226859866f5f79e787d9380dc84e8bcb"
+  },
+  {
+   "name": "A.7 algorithm key type 5 alg 1",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 5,
+    "alg": 1
+   },
+   "s": "15050001010001",
+   "out": "359659e384fb076861fcb8048496b4d6"
+  },
+  {
+   "name": "A.7 algorithm key type 5 alg 2",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 5,
+    "alg": 2
+   },
+   "s": "15050001020001",
+   "out": "064e04fd144081a786207251eda1a9aa"
+  },
+  {
+   "name": "A.7 algorithm key type 5 alg 3",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 5,
+    "alg": 3
+   },
+   "s": "15050001030001",
+   "out": "d662763f6298bfb1818cc184cf561a5e"
+  },
+  {
+   "name": "A.7 algorithm key type 5 alg 15",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 5,
+    "alg": 15
+   },
+   "s": "150500010f0001",
+   "out": "0c6eadde5a3e80272cc446410c8dfce0"
+  },
+  {
+   "name": "A.7 algorithm key type 6 alg 0",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 6,
+    "alg": 0
+   },
+   "s": "15060001000001",
+   "out": "91babcbce648764b26345dea86933a0d"
+  },
+  {
+   "name": "A.7 algorithm key type 6 alg 1",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 6,
+    "alg": 1
+   },
+   "s": "15060001010001",
+   "out": "8501faeed716836dfb44cdefd4c3317f"
+  },
+  {
+   "name": "A.7 algorithm key type 6 alg 2",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 6,
+    "alg": 2
+   },
+   "s": "15060001020001",
+   "out": "5473cff57ae9e382975ed7b206b905d1"
+  },
+  {
+   "name": "A.7 algorithm key type 6 alg 3",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 6,
+    "alg": 3
+   },
+   "s": "15060001030001",
+   "out": "c22dcf24f07de30451dfe33fd1f90346"
+  },
+  {
+   "name": "A.7 algorithm key type 6 alg 15",
+   "fn": "alg_key",
+   "in": {
+    "parent": "1ac629942eef2ef9193ea0c0c92ca5d74e583d1b32f9a602e490d1cc161d0499",
+    "type": 6,
+    "alg": 15
+   },
+   "s": "150600010f0001",
+   "out": "208b53a2b631720f452d42682be646d7"
+  },
+  {
+   "name": "A.8 CK',IK' COUNT 0x0",
+   "fn": "ck_ik_handover",
+   "in": {
+    "kasme": "b23381aaab91a4964e786e438636e8182395f2ca66c33f888901130a22286ab3",
+    "count": 0
+   },
+   "s": "16000000000004",
+   "out": "a4238ead48241e03a5829dbf78bed6d1b522df0ab87cacc363cfd2189ac74b2b"
+  },
+  {
+   "name": "A.9 NAS-token COUNT 0x0",
+   "fn": "nas_token",
+   "in": {
+    "kasme": "b23381aaab91a4964e786e438636e8182395f2ca66c33f888901130a22286ab3",
+    "count": 0
+   },
+   "s": "17000000000004",
+   "out": "04fe09bf1561f80a6f7ee8dbac1c78ee7d5a39ae2a794ff026f1a71cc5197754"
+  },
+  {
+   "name": "A.12 CKSRVCC,IKSRVCC COUNT 0x0",
+   "fn": "ck_ik_srvcc",
+   "in": {
+    "kasme": "b23381aaab91a4964e786e438636e8182395f2ca66c33f888901130a22286ab3",
+    "count": 0
+   },
+   "s": "1a000000000004",
+   "out": "21465177b20d3fd389fd21104e552b7da572b3ea72541c22acc5084c1c37ea68"
+  },
+  {
+   "name": "A.13 CK',IK' idle COUNT 0x0",
+   "fn": "ck_ik_idle",
+   "in": {
+    "kasme": "b23381aaab91a4964e786e438636e8182395f2ca66c33f888901130a22286ab3",
+    "count": 0
+   },
+   "s": "1b000000000004",
+   "out": "881f60704abf3ae60a3cde8699aa1a5406f8c51eae74b6170edb6918fa5124d9"
+  },
+  {
+   "name": "A.8 CK',IK' COUNT 0x7",
+   "fn": "ck_ik_handover",
+   "in": {
+    "kasme": "f680d17d5a894af92ab063c797cb0314f4a37b2cab797466f211c9b3eedbbf61",
+    "count": 7
+   },
+   "s": "16000000070004",
+   "out": "84dde40b94282dd0798136b699d2b1aec9c9c16f33743e041b5569dc7619e589"
+  },
+  {
+   "name": "A.9 NAS-token COUNT 0x7",
+   "fn": "nas_token",
+   "in": {
+    "kasme": "f680d17d5a894af92ab063c797cb0314f4a37b2cab797466f211c9b3eedbbf61",
+    "count": 7
+   },
+   "s": "17000000070004",
+   "out": "9a179daac9f78213d77c5cb0566c5051641117ec716d8e327d7b713bd7a9fb81"
+  },
+  {
+   "name": "A.12 CKSRVCC,IKSRVCC COUNT 0x7",
+   "fn": "ck_ik_srvcc",
+   "in": {
+    "kasme": "f680d17d5a894af92ab063c797cb0314f4a37b2cab797466f211c9b3eedbbf61",
+    "count": 7
+   },
+   "s": "1a000000070004",
+   "out": "031707710da00ca6b9ae35181991f4c91d64a6ff4c3b55f10de4bec11de07822"
+  },
+  {
+   "name": "A.13 CK',IK' idle COUNT 0x7",
+   "fn": "ck_ik_idle",
+   "in": {
+    "kasme": "f680d17d5a894af92ab063c797cb0314f4a37b2cab797466f211c9b3eedbbf61",
+    "count": 7
+   },
+   "s": "1b000000070004",
+   "out": "7fa7b14cf1896dfd10eb38cc8193fffef5edcf0b566c814833614bf17872867c"
+  },
+  {
+   "name": "A.8 CK',IK' COUNT 0x123456",
+   "fn": "ck_ik_handover",
+   "in": {
+    "kasme": "0dc5b678adb355e87d94b611a0d541a8c46a07a11a4df2c9640417fc438b5d93",
+    "count": 1193046
+   },
+   "s": "16001234560004",
+   "out": "aa75c7bd924d1353442abb440a3c51659efc9a5803c20e7c1edccb18a37f953d"
+  },
+  {
+   "name": "A.9 NAS-token COUNT 0x123456",
+   "fn": "nas_token",
+   "in": {
+    "kasme": "0dc5b678adb355e87d94b611a0d541a8c46a07a11a4df2c9640417fc438b5d93",
+    "count": 1193046
+   },
+   "s": "17001234560004",
+   "out": "c4b12d9e4831732898a4a18076c53ca71b1d241d9a1f29d3abbfadaf22a0e262"
+  },
+  {
+   "name": "A.12 CKSRVCC,IKSRVCC COUNT 0x123456",
+   "fn": "ck_ik_srvcc",
+   "in": {
+    "kasme": "0dc5b678adb355e87d94b611a0d541a8c46a07a11a4df2c9640417fc438b5d93",
+    "count": 1193046
+   },
+   "s": "1a001234560004",
+   "out": "7aed61fcd7d0495563493b4ee66340a96465bbfdd7583dbf0d8c52903b9a8491"
+  },
+  {
+   "name": "A.13 CK',IK' idle COUNT 0x123456",
+   "fn": "ck_ik_idle",
+   "in": {
+    "kasme": "0dc5b678adb355e87d94b611a0d541a8c46a07a11a4df2c9640417fc438b5d93",
+    "count": 1193046
+   },
+   "s": "1b001234560004",
+   "out": "1be2f5a17ed874f0a8de90ccf8a430e30af6b9ba1b60294f28a2b85ecaa620a8"
+  },
+  {
+   "name": "A.8 CK',IK' COUNT 0xffffffff",
+   "fn": "ck_ik_handover",
+   "in": {
+    "kasme": "d0787e49d54108c0780e6ca0a07f759134a31547d1f6b82b20cbcffa9c75ebcb",
+    "count": 4294967295
+   },
+   "s": "16ffffffff0004",
+   "out": "3d76b9653faa76fb6ff7f77b799737b86a6e7736056ef0edfa3a5917263e965d"
+  },
+  {
+   "name": "A.9 NAS-token COUNT 0xffffffff",
+   "fn": "nas_token",
+   "in": {
+    "kasme": "d0787e49d54108c0780e6ca0a07f759134a31547d1f6b82b20cbcffa9c75ebcb",
+    "count": 4294967295
+   },
+   "s": "17ffffffff0004",
+   "out": "3783a4491277c5ac21cbd1fbbfe766cd9f14ea236cffcd3e01bb085dd9b0a6fd"
+  },
+  {
+   "name": "A.12 CKSRVCC,IKSRVCC COUNT 0xffffffff",
+   "fn": "ck_ik_srvcc",
+   "in": {
+    "kasme": "d0787e49d54108c0780e6ca0a07f759134a31547d1f6b82b20cbcffa9c75ebcb",
+    "count": 4294967295
+   },
+   "s": "1affffffff0004",
+   "out": "b268e0b4ba57019be8866c01909b130fad9bee7066659de674e88515a578b487"
+  },
+  {
+   "name": "A.13 CK',IK' idle COUNT 0xffffffff",
+   "fn": "ck_ik_idle",
+   "in": {
+    "kasme": "d0787e49d54108c0780e6ca0a07f759134a31547d1f6b82b20cbcffa9c75ebcb",
+    "count": 4294967295
+   },
+   "s": "1bffffffff0004",
+   "out": "c7353f281c123d3e276389a0ed300c0f6bf803c22fde5c4651ad3690080c072d"
+  },
+  {
+   "name": "A.10 K'ASME at handover",
+   "fn": "kasme_mapped_handover",
+   "in": {
+    "ck": "653494e8b3a44c476a419ba49c82a2ed",
+    "ik": "466080f3d1ae171668f1cd0cb8a2992b",
+    "nonce_mme": 3339760539
+   },
+   "s": "18c710b39b0004",
+   "out": "3f11adc22aae568e3a86a06454876555c3921783f9eff80de377361c3b7d6c0c"
+  },
+  {
+   "name": "A.11 K'ASME idle",
+   "fn": "kasme_mapped_idle",
+   "in": {
+    "ck": "653494e8b3a44c476a419ba49c82a2ed",
+    "ik": "466080f3d1ae171668f1cd0cb8a2992b",
+    "nonce_ue": 1986852330,
+    "nonce_mme": 3339760539
+   },
+   "s": "19766cf5ea0004c710b39b0004",
+   "out": "011d10f0b46110b36bb6f264de48eed7f591c0d28a9ef9c65eff6bd5df1fb316"
+  },
+  {
+   "name": "A.10 K'ASME at handover",
+   "fn": "kasme_mapped_handover",
+   "in": {
+    "ck": "aaddfe06bb16e3a8c1da194f8b7ddfeb",
+    "ik": "99578d9e9390bf69f4b0e1704f18a10f",
+    "nonce_mme": 689905291
+   },
+   "s": "18291f1e8b0004",
+   "out": "8adac68fd5468048c29eb8f379a3a3b952b1a4acc5b0a07b4fabba1462b1f5fb"
+  },
+  {
+   "name": "A.11 K'ASME idle",
+   "fn": "kasme_mapped_idle",
+   "in": {
+    "ck": "aaddfe06bb16e3a8c1da194f8b7ddfeb",
+    "ik": "99578d9e9390bf69f4b0e1704f18a10f",
+    "nonce_ue": 4233144769,
+    "nonce_mme": 689905291
+   },
+   "s": "19fc50a9c10004291f1e8b0004",
+   "out": "ee19b57359cdbffe00590277641e11946fd7b13dcf07061e13163ff6fb4e21f1"
+  },
+  {
+   "name": "A.10 K'ASME at handover",
+   "fn": "kasme_mapped_handover",
+   "in": {
+    "ck": "b97a0e806e1d947f3ffaf683a5cada3d",
+    "ik": "5c618a929ca4cce328a47523d217f37a",
+    "nonce_mme": 3020245167
+   },
+   "s": "18b40548af0004",
+   "out": "6a809161f9582f3b8a70700da5867b764abf1da1766c72a42bc858dd1d306ac9"
+  },
+  {
+   "name": "A.11 K'ASME idle",
+   "fn": "kasme_mapped_idle",
+   "in": {
+    "ck": "b97a0e806e1d947f3ffaf683a5cada3d",
+    "ik": "5c618a929ca4cce328a47523d217f37a",
+    "nonce_ue": 2994743167,
+    "nonce_mme": 3020245167
+   },
+   "s": "19b280277f0004b40548af0004",
+   "out": "624e0326f890ab881256dbe49c21545c87b3e18aad9114f1d1a54286682ce3b0"
+  },
+  {
+   "name": "A.15 S-KeNB SCG counter 0",
+   "fn": "s_kenb",
+   "in": {
+    "kenb": "94175b15d57f988651c6f8975c50dde6a66afbc5f765394454e742df8e5e9e1e",
+    "counter": 0
+   },
+   "s": "1c00000002",
+   "out": "b52ff44cb4fc7cb4e62bd47b414d446a0ae6f0f41825b4f607ed96e4d7293090"
+  },
+  {
+   "name": "A.16 LWIP-PSK counter 0",
+   "fn": "lwip_psk",
+   "in": {
+    "kenb": "94175b15d57f988651c6f8975c50dde6a66afbc5f765394454e742df8e5e9e1e",
+    "counter": 0
+   },
+   "s": "1e00000002",
+   "out": "ba5b40aa522b593503c10f8b462765ba41bafed69f06dc4297083109291f0961"
+  },
+  {
+   "name": "A.18 S-KWT counter 0",
+   "fn": "s_kwt",
+   "in": {
+    "kenb": "94175b15d57f988651c6f8975c50dde6a66afbc5f765394454e742df8e5e9e1e",
+    "counter": 0
+   },
+   "s": "1f00000002",
+   "out": "72ccb7754185b4e0f88101074ae4aa74bfeae0fb3ce72e1943862f3fca5a44e5"
+  },
+  {
+   "name": "A.15 S-KeNB SCG counter 1",
+   "fn": "s_kenb",
+   "in": {
+    "kenb": "09a93d5eeb2edc33364c3c2bac3dc14366b48b4924c01f67c179e556f6a543ba",
+    "counter": 1
+   },
+   "s": "1c00010002",
+   "out": "016c19875037324c8f9046548a8e9fc50c762507ba4dbde58b1568ad0864233b"
+  },
+  {
+   "name": "A.16 LWIP-PSK counter 1",
+   "fn": "lwip_psk",
+   "in": {
+    "kenb": "09a93d5eeb2edc33364c3c2bac3dc14366b48b4924c01f67c179e556f6a543ba",
+    "counter": 1
+   },
+   "s": "1e00010002",
+   "out": "178ec45865c6ffdd05011f247e0f76edaf4520cf7f094d04abbfbbcd2ffefedd"
+  },
+  {
+   "name": "A.18 S-KWT counter 1",
+   "fn": "s_kwt",
+   "in": {
+    "kenb": "09a93d5eeb2edc33364c3c2bac3dc14366b48b4924c01f67c179e556f6a543ba",
+    "counter": 1
+   },
+   "s": "1f00010002",
+   "out": "a2725a9370c2a5cac3925142dd1da3e159c27da9d2c47515554da1e6a9eeed54"
+  },
+  {
+   "name": "A.15 S-KeNB SCG counter 255",
+   "fn": "s_kenb",
+   "in": {
+    "kenb": "59422de50bbb7949c06ad7f67ae0c8960b97acf06237eb3749ffcc6fc775615c",
+    "counter": 255
+   },
+   "s": "1c00ff0002",
+   "out": "b8660a4398f6b203383c8ec20418570406a0cdefeb3483c2826cf9fa1c4cf7a3"
+  },
+  {
+   "name": "A.16 LWIP-PSK counter 255",
+   "fn": "lwip_psk",
+   "in": {
+    "kenb": "59422de50bbb7949c06ad7f67ae0c8960b97acf06237eb3749ffcc6fc775615c",
+    "counter": 255
+   },
+   "s": "1e00ff0002",
+   "out": "76c07ea0341aeb78c9bad5e70b73e6c91dbc508ee618a788844796c589dafc01"
+  },
+  {
+   "name": "A.18 S-KWT counter 255",
+   "fn": "s_kwt",
+   "in": {
+    "kenb": "59422de50bbb7949c06ad7f67ae0c8960b97acf06237eb3749ffcc6fc775615c",
+    "counter": 255
+   },
+   "s": "1f00ff0002",
+   "out": "404812243727e74dece44b2d7c0e966ddba5c7afcb0ba147e5cedfbde476c719"
+  },
+  {
+   "name": "A.15 S-KeNB SCG counter 65535",
+   "fn": "s_kenb",
+   "in": {
+    "kenb": "e0c231f90b9eddfbdc0b5ca1edc2925878198079643a3a0be6cfec4c6cb96505",
+    "counter": 65535
+   },
+   "s": "1cffff0002",
+   "out": "f32920c3635e152318bccbd8e745ecf9b7e7d6e98b8094b8ad478409fcd92ef2"
+  },
+  {
+   "name": "A.16 LWIP-PSK counter 65535",
+   "fn": "lwip_psk",
+   "in": {
+    "kenb": "e0c231f90b9eddfbdc0b5ca1edc2925878198079643a3a0be6cfec4c6cb96505",
+    "counter": 65535
+   },
+   "s": "1effff0002",
+   "out": "8a3dca07de319af1bc8142d5ddc6437cbfc08ebcb77cca3555e6b9908da4b306"
+  },
+  {
+   "name": "A.18 S-KWT counter 65535",
+   "fn": "s_kwt",
+   "in": {
+    "kenb": "e0c231f90b9eddfbdc0b5ca1edc2925878198079643a3a0be6cfec4c6cb96505",
+    "counter": 65535
+   },
+   "s": "1fffff0002",
+   "out": "fea57f1d1744c4c06506e86cf7a41e453f794f85921d2dd5145ae4edbba15af1"
+  },
+  {
+   "name": "A.17 K_n for n=1",
+   "fn": "iops_kn",
+   "in": {
+    "mk": "91074c78474373f2cb298ac366dfc6f8fcf10263c8689aa47cea35e28af85291",
+    "f_n": "000100",
+    "imsi": "303031303130303030303030303031"
+   },
+   "s": "1d0001000003303031303130303030303030303031000f",
+   "out": "f09d42161a14979fc221e66f2cb769355726a480770f85cf3ca0bf7fffc55103"
+  },
+  {
+   "name": "A.17 K_n for n=2",
+   "fn": "iops_kn",
+   "in": {
+    "mk": "961495b435a9085ec54b42b9bf044bf26a5af1558fa209c50e7d46b816774e1f",
+    "f_n": "000200",
+    "imsi": "303031303130303030303030303031"
+   },
+   "s": "1d0002000003303031303130303030303030303031000f",
+   "out": "4a0c91776d9ec34741233522324ddf33eced420c4865ae71c0f6e0cce3b601cb"
+  },
+  {
+   "name": "A.17 K_n for n=200",
+   "fn": "iops_kn",
+   "in": {
+    "mk": "2dc0912294b308486a0915948334c1ea40062dcd139e4078b7723146c6f081dc",
+    "f_n": "00c800",
+    "imsi": "303031303130303030303030303031"
+   },
+   "s": "1d00c8000003303031303130303030303030303031000f",
+   "out": "8bb0097810716dbf5a1f63c6c48ce4d733d147b86731e8eb0f108696d76c1128"
+  }
+ ]
+}

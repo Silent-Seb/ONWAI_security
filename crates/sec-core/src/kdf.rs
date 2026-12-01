@@ -128,6 +128,47 @@ pub fn kdf(key: &[u8], fc: Fc, params: &[&[u8]]) -> Result<Key256, Error> {
     Ok(Key256::new(hmac_sha256(key, &s)))
 }
 
+/// The inputs of one KDF call without the key: FC and the parameters `P0, P1, …`.
+///
+/// The derivation functions of `sec-eps` and `sec-5gs` build one of these per clause, so the tool can show the exact string S
+/// (`--explain`) and tests can compare it with an independently built one before any hashing happens.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KdfInput {
+    /// The function code.
+    pub fc: Fc,
+    /// The parameters in order; each is followed by its 2-octet length in S.
+    pub params: Vec<Vec<u8>>,
+}
+
+impl KdfInput {
+    /// An input with a single-octet FC (every FC of TS 33.401 and TS 33.501 is one).
+    pub fn new(fc: u8, params: Vec<Vec<u8>>) -> Self {
+        Self {
+            fc: Fc::Single(fc),
+            params,
+        }
+    }
+
+    /// The string `S = FC ‖ P0 ‖ L0 ‖ P1 ‖ L1 …`.
+    pub fn s(&self) -> Result<Zeroizing<Vec<u8>>, Error> {
+        let refs: Vec<&[u8]> = self.params.iter().map(Vec::as_slice).collect();
+        build_s(self.fc, &refs)
+    }
+
+    /// `HMAC-SHA-256(key, S)`: all 256 bits; truncation is the caller's job.
+    pub fn derive(&self, key: &[u8]) -> Result<Key256, Error> {
+        let refs: Vec<&[u8]> = self.params.iter().map(Vec::as_slice).collect();
+        kdf(key, self.fc, &refs)
+    }
+
+    /// Like [`derive`](Self::derive) for inputs whose parameters are fixed-size (all of them in TS 33.401 Annex A), where the
+    /// only failure, a parameter longer than 65535 octets, cannot happen.
+    pub fn derive_fixed(&self, key: &[u8]) -> Key256 {
+        self.derive(key)
+            .expect("fixed-size parameters are shorter than 65536 octets")
+    }
+}
+
 /// The `N` least significant octets (the last `N`) of a KDF output, as used for RES*, HRES*, algorithm keys and the
 /// 128-bit MACs of TS 33.501 ("the 128 least significant bits of the output").
 pub fn least_significant<const N: usize>(out: &Key256) -> [u8; N] {
