@@ -38,6 +38,10 @@ enum Command {
     /// Authentication vectors, AUTN checks, AUTS and re-synchronisation (TS 33.102 §6.3).
     #[command(subcommand)]
     Aka(cmd::aka::AkaCommand),
+    /// Ciphering: 128-EEA/NEA 0-3 (TS 33.401 B.1, TS 33.501 D.2).
+    Cipher(cmd::cipher::CipherArgs),
+    /// 32-bit integrity MAC: 128-EIA/NIA 0-3 (TS 33.401 B.2, TS 33.501 D.3).
+    Mac(cmd::cipher::MacArgs),
 }
 
 fn main() {
@@ -47,6 +51,8 @@ fn main() {
         Command::Milenage(a) => cmd::milenage::run(a, cli.explain),
         Command::Tuak(a) => cmd::tuak::run(a, cli.explain),
         Command::Aka(c) => cmd::aka::run(c),
+        Command::Cipher(a) => cmd::cipher::run_cipher(a, cli.explain),
+        Command::Mac(a) => cmd::cipher::run_mac(a, cli.explain),
     };
     match result {
         Ok(report) => println!("{}", report.render(cli.json).trim_end()),

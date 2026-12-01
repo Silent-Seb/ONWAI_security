@@ -22,5 +22,7 @@ These six documents contain only a cover, a scope and the sentence "The technica
 the SAGE Specification" (ETSI SAGE: "UEA2 & UIA2, Document 2: SNOW 3G specification" v1.1, and the ZUC / EEA3 & EIA3 specification).
 The algorithms and their test data are therefore **not** available in the 3GPP archive. The SAGE documents are published by ETSI / GSMA
 under licensing conditions; an automated download from the GSMA site was refused (HTTP 403), so they have to be supplied by hand.
-Until they are, SNOW 3G (128-EEA1/NEA1, 128-EIA1/NIA1) and ZUC (128-EEA3/NEA3, 128-EIA3/NIA3) are not implemented; see README step 4.
+Until they are, SNOW 3G (128-EEA1/NEA1, 128-EIA1/NIA1) and ZUC (128-EEA3/NEA3, 128-EIA3/NIA3) are not implemented: `sec-ciphers` returns
+`Error::CipherNotImplemented` / `IntegrityNotImplemented` for them and `onwai-sec` exits with code 1; see README step 4.
+TS 33.401 Annex C has no EEA1 data (it points to UEA2 in TS 35.217) and no data for EEA3/EIA3 (TS 35.223).
 TS 33.401 Annex C contains test data for 128-EEA2, 128-EIA2 and 128-EIA1 only.
