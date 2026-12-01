@@ -1,0 +1,12 @@
+[package]
+name = "sec-aka"
+description = "AKA for 4G and 5G: Milenage, TUAK, AUTN and USIM-side checks (TS 33.102, TS 35.20x, TS 35.23x)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

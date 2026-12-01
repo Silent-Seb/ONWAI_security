@@ -1,0 +1,12 @@
+[package]
+name = "sec-nas"
+description = "NAS security header handling and protection for EPS and 5GS (TS 24.301, TS 24.501)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

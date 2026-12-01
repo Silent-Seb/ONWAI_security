@@ -1,0 +1,12 @@
+[package]
+name = "sec-ciphers"
+description = "128-EEA/NEA and 128-EIA/NIA 0-3 (TS 33.401 Annex B, TS 33.501 Annex D)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

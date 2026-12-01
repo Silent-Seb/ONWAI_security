@@ -1,0 +1,12 @@
+[package]
+name = "sec-core"
+description = "Keys, the 3GPP KDF (TS 33.220 B.2.0), PLMN and SN id types shared by every other crate"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,26 @@
+# Specifications used, and what is (not) in the local folder
+
+Local folder: `/home/sebastian/workspace/specs/TS_spec/` (not vendored here; see `NOTICE.md`).
+
+| Spec | File | Status |
+|---|---|---|
+| TS 33.501 Rel-20 | `33501-k30.docx` | present |
+| TS 33.401 | `33401-j20.docx` | downloaded 2026-12-01 |
+| TS 33.402 | `33402-j00.docx` | downloaded 2026-12-01 |
+| TS 33.220 | `33220-j10.docx` | downloaded 2026-12-01 |
+| TS 33.102 | `33102-j10.docx` | downloaded 2026-12-01 (archive has a legacy `.doc`; converted with LibreOffice) |
+| TS 33.535 (AKMA, optional) | `33535-j00.docx` | downloaded 2026-12-01 |
+| TS 35.205/206/207/208 Milenage | `35205..35208-j00.docx` | downloaded (35.205 converted from `.doc`) |
+| TS 35.231/232/233 TUAK | `35231..35233-j00.docx` | downloaded (35.231 converted from `.doc`) |
+| TS 24.501 Rel-20 (5GS NAS) | `24501-k10/` (split docx) | present |
+| TS 35.215/216/217, 35.221/222/223 | `3521x/3522x-j00.docx` | downloaded, **but they are stubs** |
+| TS 24.301, 24.502, 24.302, 23.003, 36.413 | - | not present: rules from them are marked **verify** |
+
+## The TS 35.215-217 / 35.221-223 stubs
+
+These six documents contain only a cover, a scope and the sentence "The technical provisions of the current document are contained in
+the SAGE Specification" (ETSI SAGE: "UEA2 & UIA2, Document 2: SNOW 3G specification" v1.1, and the ZUC / EEA3 & EIA3 specification).
+The algorithms and their test data are therefore **not** available in the 3GPP archive. The SAGE documents are published by ETSI / GSMA
+under licensing conditions; an automated download from the GSMA site was refused (HTTP 403), so they have to be supplied by hand.
+Until they are, SNOW 3G (128-EEA1/NEA1, 128-EIA1/NIA1) and ZUC (128-EEA3/NEA3, 128-EIA3/NIA3) are not implemented; see README step 4.
+TS 33.401 Annex C contains test data for 128-EEA2, 128-EIA2 and 128-EIA1 only.

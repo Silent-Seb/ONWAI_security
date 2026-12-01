@@ -1,1 +1,216 @@
 # ONWAI_security
+
+A Rust library for the **authentication and key management of the 3GPP mobile network**: 4G **EPS** (TS 33.401, 33.402) and 5G **5GS** (TS 33.501),
+including **non-3GPP access** (N3IWF, TNGF/TWIF, W-AGF), with a **verification tool** (CLI and offline browser calculator) that reproduces every
+derivation and algorithm so you can check a network trace, a core implementation or a SIM by hand.
+
+> **Status: step 0 done (specs, scaffold, CI); nothing else is implemented yet.** The checklist at the end tracks progress. The API shown is the
+> planned shape and may change. Rules taken from specifications that are not in the local spec folder (TS 24.301, 24.502, 24.302, TS 23.003, RFCs)
+> are marked **verify**. See [`docs/specs.md`](docs/specs.md) for what is in the local folder; note that the SNOW 3G and ZUC algorithm texts are **not**
+> (TS 35.215-217 / 35.221-223 are stubs that point to ETSI SAGE documents), which affects step 4.
+
+**It is a library, not a network function.** Everything is a pure, synchronous function or small struct: no sockets, no HTTP, no state machines.
+You plug it into an AUSF/UDM/AMF/MME/HSS, a gNB/eNB, a UE simulator, or a test tool, and you keep ownership of storage and transport.
+
+---
+
+## What is included
+
+| Area | Content | Spec |
+|---|---|---|
+| **AKA core** | Milenage and TUAK (f1…f5*, OPc), AuC vector generation, AUTN build/parse, USIM-side verification, AUTS and resynchronisation, SQN policy trait | TS 33.102, TS 35.205-208, 35.231-233 |
+| **4G EPS** | EPS AKA (HSS, MME, UE roles), KASME, KeNB, NH, KeNB*, NAS/RRC/UP keys, mobility to 2G/3G and SRVCC, dual-connectivity keys, LWIP/LWA keys | TS 33.401 (Annex A), 33.102 |
+| **4G non-3GPP** | CK'/IK' derivation, EAP-AKA' key hierarchy (MK, MSK, EMSK), WLCP key, emergency MSK | TS 33.402 |
+| **5G primary authentication** | serving network name, 5G AKA (ARPF, AUSF, SEAF, UE), EAP-AKA' with packet codec and AT_MAC, EAP-TLS key extraction | TS 33.501 §6.1, Annex A, B, F |
+| **5G key hierarchy** | KAUSF → KSEAF → KAMF → NAS and AS keys, KgNB, NH chain, KNG-RAN*, KAMF', 5G↔EPS context mapping, KSN, KIAB, SoR/UPU MACs | TS 33.501 §6.2, §6.9, §8.6, Annex A |
+| **5G non-3GPP access** | KN3IWF, KTNGF, KTWIF, KWAGF (A.9); KTIPSec, KTNAP (802.11 PMK), KFT (A.22); EAP-5G packets; the IKEv2 AUTH value from KN3IWF or KTIPSec | TS 33.501 §7, 7A, 7B |
+| **Identity privacy** | SUCI concealment and de-concealment: null scheme, ECIES profile A (X25519) and B (P-256) | TS 33.501 §6.12, Annex C |
+| **Algorithms** | 128-EEA/NEA and 128-EIA/NIA 0-3 (null, SNOW 3G, AES, ZUC) | TS 33.401 Annex B, TS 33.501 Annex D, ETSI SAGE specs |
+| **NAS security** | EPS and 5GS NAS security header, COUNT reconstruction, MAC input, protect / unprotect | TS 24.501; TS 24.301 (**verify**) |
+| **Verification tool** | `onwai-sec` CLI, offline web calculator, `selftest` against all spec vectors, NAS decryption of pcap files | this repo |
+| *Optional* | AKMA key derivation | TS 33.535 |
+
+**Not included:** SBI/HTTP (see ONWAI_sbi), NAS/RRC/NGAP/S1AP message codecs (NGAP: ONWAI_ngap), SCTP (ONWAI_sctp), state machines, SQN or key
+storage, HSM integration, TLS/IKEv2/IPsec/802.11 stacks (we derive their keys and the IKEv2 AUTH value, we do not run them), N32/SEPP security.
+
+Where this README and a specification disagree, **the specification wins**. The specifications are not vendored (see `NOTICE.md`).
+The code is written from the specifications, not translated from another implementation.
+
+---
+
+## Key hierarchies at a glance
+
+```
+4G:  K ─► CK,IK ─► KASME ─► KNASint, KNASenc
+                      └────► KeNB ─► KRRCint, KRRCenc, KUPint, KUPenc      NH ─► KeNB*  (handover)
+
+5G:  K ─► CK,IK ─► KAUSF ─► KSEAF ─► KAMF ─► KNASint, KNASenc
+        (EAP-AKA': CK',IK' ─► EMSK ─► KAUSF)     ├─► KgNB ─► KRRCint, KRRCenc, KUPint, KUPenc    NH ─► KNG-RAN*
+                                                 ├─► KN3IWF  (untrusted non-3GPP, IKEv2 MSK)
+                                                 ├─► KTNGF ─► KTIPSec, KTNAP (PMK), KFT      (trusted non-3GPP)
+                                                 ├─► KTWIF ─► KTNAP, KFT                      (N5CW)
+                                                 └─► KWAGF                                    (wireline)
+```
+
+---
+
+## Repository structure
+
+```
+ONWAI_security/
+├── Cargo.toml  rust-toolchain.toml  rustfmt.toml  deny.toml
+├── README.md  CLAUDE.md  NOTICE.md  LICENSE
+├── .github/workflows/ci.yml
+├── crates/
+│   ├── sec-core/      keys, KDF, SHA-256, PLMN/SN id, Rng trait, errors
+│   ├── sec-aka/       Milenage, TUAK, AUTN, USIM-side checks, AUTS / resync
+│   ├── sec-ciphers/   EEA/NEA, EIA/NIA 0-3 (AES, SNOW 3G, ZUC)
+│   ├── sec-eps/       4G keys and procedures, 4G non-3GPP (33.402)
+│   ├── sec-5gs/       5G AKA, EAP-AKA', key hierarchy, mobility, SoR/UPU, n3gpp/
+│   ├── sec-suci/      SUCI, ECIES profiles A and B
+│   ├── sec-nas/       NAS security header and protection (EPS, 5GS)
+│   ├── sec-tool/      the `onwai-sec` command-line verification tool
+│   └── sec-web/       WebAssembly build + static page (offline calculator)
+├── vectors/           known-answer vectors (JSON), shared by tests, selftest and the web page
+├── tools/             independent oracle scripts that generate the vectors (Python; not needed to build)
+└── docs/              specs status, architecture, key hierarchies, n3gpp, verification tool, testing
+```
+
+```
+sec-core ◄─ sec-aka ◄──┐
+         ◄─ sec-ciphers ◄─ sec-eps ◄─ sec-5gs ◄─ sec-tool, sec-web
+         ◄─ sec-suci ───────────────────────┘      sec-nas ◄─ sec-tool
+```
+
+Only RustCrypto crates provide primitives (SHA-256, HMAC, AES, CMAC, X25519, P-256, zeroize, subtle). SNOW 3G, ZUC, Milenage, TUAK, the X9.63 KDF and all
+3GPP framing are written here. Every crate is `#![forbid(unsafe_code)]`; key types zeroize on drop, compare in constant time and never print their value.
+
+---
+
+## Using the library (planned API)
+
+```rust
+// 5G AKA, all four roles in one process (what the tests and `examples/full_5g_aka.rs` do)
+use sec_5gs::{aka5g::{Arpf, Ausf, Seaf, Ue}, snn::SnName, Abba, Supi};
+use sec_core::Plmn;
+
+let sn   = SnName::from_plmn(&Plmn::new("001", "01")?);
+let supi = Supi::imsi("001010000000001")?;
+
+let he   = Arpf::new(k, opc).generate_he_av(&supi, sqn, amf, rand, &sn)?;   // RAND, AUTN, XRES*, KAUSF
+let (se, kseaf) = Ausf::derive_se_av(&he);                                   // RAND, AUTN, HXRES*, KSEAF
+let ue   = Ue::new(k, opc).respond(&he.rand, &he.autn, &sn)?;               // RES*, KAUSF, KSEAF (after USIM checks)
+Seaf::verify_hres_star(&he.rand, &ue.res_star, &se.hxres_star)?;
+Ausf::verify_res_star(&he.xres_star, &ue.res_star)?;
+let kamf = Seaf::derive_kamf(&kseaf, &supi, &Abba::default());              // A.7
+let (nas_int, nas_enc) = kamf.nas_keys(IntAlg::Nia2, EncAlg::Nea2);          // A.8
+let kgnb = kamf.kgnb(ul_nas_count, Access::ThreeGpp);                        // A.9
+```
+
+```rust
+// 4G: quintet from Milenage to KASME and the NAS keys
+let q     = sec_aka::Milenage::new(k, opc).vector(rand, sqn, amf)?;          // RES, CK, IK, AK, AUTN
+let kasme = sec_eps::kasme(&q.ck, &q.ik, &SnId::from_plmn(&plmn), q.sqn_xor_ak);   // 33.401 A.2
+let (k_int, k_enc) = kasme.nas_keys(EiaAlg::Eia2, EeaAlg::Eea2);             // A.7
+```
+
+```rust
+// SUCI (UE) and de-concealment (SIDF)
+let suci = sec_suci::conceal(Scheme::ProfileA, &supi, &home_public_key, &mut rng)?;
+let back = sec_suci::deconceal(&suci, &home_keys)?;
+```
+
+```rust
+// NAS protection check (what the verification tool does for a pcap)
+let plain = sec_nas::unprotect(Generation::Nr5gs, &pdu, &keys, Direction::Uplink, bearer)?;   // MAC verified, payload deciphered
+```
+
+---
+
+## The verification tool
+
+`onwai-sec` runs any derivation with explicit inputs and shows the intermediate string, so you can find *which input* differs from another implementation.
+It is modelled on the LTE security calculator at <https://fabricioapps.blogspot.com/2012/05/lte-security.html> (one tab per Annex A function, the Annex B
+algorithms, KASME from CK/IK/AUTN/SN id, NAS decryption of a capture) and extends it to 5G and non-3GPP access.
+
+```
+$ onwai-sec kdf --key <hex> --fc 0x6d --p <supi-hex> --p 0000          # raw TS 33.220 KDF
+$ onwai-sec milenage --k <hex> --opc <hex> --rand <hex> --sqn <hex> --amf 8000
+$ onwai-sec eps kasme --ck <hex> --ik <hex> --plmn 00101 --sqn-xor-ak <hex> --explain
+$ onwai-sec eps nas-keys --kasme <hex> --enc eea1 --int eia1
+$ onwai-sec 5g kausf|res-star|hres-star|kseaf|kamf|nas-keys|kgnb|nh|kng-ran-star|kamf-prime ...
+$ onwai-sec n3gpp kn3iwf|ktngf|ktwif|kwagf|ktipsec|ktnap|kft ...
+$ onwai-sec eap-aka-prime --ck <hex> --ik <hex> --snn 5G:mnc001.mcc001.3gppnetwork.org --identity <supi>
+$ onwai-sec suci conceal|deconceal ...
+$ onwai-sec cipher --alg nea2 --key <hex> --count 1 --bearer 1 --dir ul --data <hex>
+$ onwai-sec mac    --alg nia2 --key <hex> --count 1 --bearer 1 --dir ul --data <hex>
+$ onwai-sec nas decrypt --gen 4g|5g --keys <file> --pdu <hex>           # deciphers and checks the MAC
+$ onwai-sec chain --gen 4g|5g --k <hex> --opc <hex> --rand <hex> --sqn <hex> --amf 8000 --plmn 00101
+$ onwai-sec pcap nas --in trace.pcapng --keys keys.toml --out trace.decrypted.pcap   # 5G (NGAP); 4G planned
+$ onwai-sec selftest                                                       # all committed spec vectors; non-zero exit on failure
+```
+
+All commands accept `--json`. The **web calculator** (`crates/sec-web`) offers the same functions as tabs (one per Annex A derivation, algorithms,
+Milenage, chain, SUCI, NAS); it is a static page that runs entirely in your browser from WebAssembly, so keys never leave your machine.
+`pcap nas` never modifies the input file; it writes a patched copy (SCTP checksums recomputed) that Wireshark can decode.
+
+---
+
+## Where the rules come from
+
+| Source | What this repo takes from it |
+|---|---|
+| TS 33.501 (Rel-20, k30) | 5G primary authentication, key hierarchy, Annex A KDFs, Annex C SUCI, Annex D algorithms, §7/7A/7B non-3GPP access, Annex F EAP-AKA' profile |
+| TS 33.401, 33.402 | 4G key hierarchy and KDFs, EEA/EIA, CK'/IK' (shared with 5G), non-3GPP EPS keys |
+| TS 33.220 | the KDF (HMAC-SHA-256 over `FC‖P0‖L0‖…`), NAI encoding |
+| TS 33.102, TS 35.205-208, 35.231-233 | AKA, AUTN/SQN/AUTS, Milenage, TUAK |
+| ETSI SAGE: SNOW 3G (UEA2/UIA2), ZUC (EEA3/EIA3) *(not in the local folder; TS 35.215-217 / 35.221-223 only point to them)* | SNOW 3G and ZUC algorithms and test data |
+| TS 24.501 | 5GS NAS security header, SN name, ngKSI, ABBA |
+| TS 24.301, 24.502, 24.302, 23.003 *(not in the local folder)* | EPS NAS header, EAP-5G, access network identity, SUCI text format: all **verify** |
+| RFC 5448/9048/4187/3748, 7296, 7748; SECG SEC 1/2 | EAP-AKA', IKEv2 AUTH, X25519, ECIES |
+
+---
+
+## Building and testing
+
+```
+cargo test --workspace --all-features
+cargo run -p sec-tool -- selftest
+cargo fmt --all --check && cargo clippy --workspace --all-targets --all-features -- -D warnings
+RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
+```
+The toolchain is pinned to Rust 1.100.0 (`rust-toolchain.toml`). The vectors in `vectors/` come from the specifications and from independent oracle scripts in
+`tools/`; they are committed, so tests need no Python.
+
+---
+
+## Security notes
+
+No key material in logs or `Debug` output; keys zeroize on drop; secret comparisons are constant time. NEA0/NIA0 (EEA0/EIA0) provide no protection and are for the cases the
+specifications allow (unauthenticated emergency sessions). SNOW 3G and ZUC use table lookups and are not constant time; this is documented and acceptable for keystream generation.
+**This is verification and integration tooling; it has not been audited. Do not use the CLI with production long-term keys on shared machines.**
+
+---
+
+## Implementation checklist
+
+- [x] 0 specs downloaded, scaffold, CI (TS 35.215-217 / 35.221-223 turned out to be stubs, see `docs/specs.md`)
+- [ ] 1 sec-core: KDF and types
+- [ ] 2 Milenage
+- [ ] 3 AUTN, USIM side, AUTS, TUAK
+- [ ] 4 EEA/NEA, EIA/NIA 0-3 (AES part first; SNOW 3G and ZUC need the SAGE documents)
+- [ ] 5 4G: sec-eps
+- [ ] 6 5G: Annex A and hierarchy
+- [ ] 7 5G AKA
+- [ ] 8 EAP-AKA' (4G and 5G)
+- [ ] 9 SUCI
+- [ ] 10 mobility, interworking, SoR/UPU
+- [ ] 11 non-3GPP access
+- [ ] 12 sec-nas
+- [ ] 13 onwai-sec CLI complete, selftest
+- [ ] 14 web calculator
+- [ ] 15 pcap NAS decryption (NGAP; S1AP stretch)
+- [ ] 16 hardening, fuzzing, docs
+- [ ] 17 AKMA (optional)
+
+License: Apache-2.0.
