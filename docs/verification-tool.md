@@ -31,7 +31,7 @@ explicit inputs and shows the intermediate values, so a mismatch with a core imp
 | `chain --gen 4g\|5g` | K, OPc, RAND, SQN, AMF, PLMN to every key, network and UE side compared | TS 33.102, 33.401, 33.501 |
 | `selftest` | every committed known-answer vector, as a conformance table | this repository |
 
-`onwai-sec <command> --help` lists the options. Not in the tool yet: `pcap nas` (step 15), the browser calculator (step 14).
+`onwai-sec <command> --help` lists the options. Not in the tool yet: `pcap nas` (step 15).
 
 ## `selftest`
 
@@ -83,3 +83,21 @@ onwai-sec suci deconceal --suci … --hn-private <hex>
 # Do handover keys agree between source AMF, RAN and UE?
 onwai-sec mobility n2 --kamf <hex> --ul-count 10 --dl-count 20 --chain-ul-count 3 --mode horizontal --pci 7 --arfcn 632628
 ```
+
+## The browser calculator (`crates/sec-web`)
+
+The same tool, compiled to WebAssembly, as a static page: one tab per command, one form per subcommand, the output of `--explain`, a
+"Fill example" button (specification data such as TS 33.501 C.4 and RFC 5448), the equivalent command line, and the self-test.
+
+```
+crates/sec-web/build.sh                              # builds crates/sec-web/www/pkg (needs the wasm32 target and wasm-bindgen-cli, see the script)
+python3 -m http.server -d crates/sec-web/www 8000    # then open http://localhost:8000/
+python3 -I tools/web_smoke.py                        # drives it in headless Chrome: self-test, SUCI C.4.3.1, random keys, NAS, error path
+```
+
+* **No duplicate logic.** The module exports three functions on JSON strings: `run(args)` is `sec_tool::cli::run`, `describe()` lists every command
+  and option (the forms are generated from it, so they cannot drift from the CLI), `version()`. An example that stops working fails
+  `cargo test -p sec-web` (every entry of `www/examples.json` is run).
+* **Offline and private.** The page has a Content-Security-Policy with no network access beyond its own files; random numbers for SUCI
+  concealment come from `crypto.getRandomValues`. Serve it from a local copy; do not paste production keys into a page you did not build.
+* The module is about 2.5 MB (release build, no `wasm-opt`). `URL?example&run#/suci/conceal` fills the example and runs it.

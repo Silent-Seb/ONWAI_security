@@ -1,0 +1,21 @@
+{
+ "kdf": "--key 0707070707070707070707070707070707070707070707070707070707070707 --fc 6d --p 303031303130303030303030303031 --p 0000",
+ "milenage": "--k 465b5ce8b199b49faa5f0a2ee238a6bc --op cdc202d5123e20f62b6d676ac72cb318 --rand 23553cbe9637a89d218ae64dae47bf35 --sqn ff9bb4d0b607 --amf b9b9",
+ "aka/vector": "--k 465b5ce8b199b49faa5f0a2ee238a6bc --op cdc202d5123e20f62b6d676ac72cb318 --rand 23553cbe9637a89d218ae64dae47bf35 --sqn ff9bb4d0b607 --amf 8000",
+ "eps/kasme": "--ck 00112233445566778899aabbccddeeff --ik ffeeddccbbaa99887766554433221100 --plmn 00101 --sqn-xor-ak 010203040506",
+ "5g/kamf": "--kseaf 0707070707070707070707070707070707070707070707070707070707070707 --supi 001010000000001",
+ "eap/keys": "--ck 5349fbe098649f948f5d2e973a81c00f --ik 9744871ad32bf9bbd1dd5ce54e3e2e5a --autn bb52e91c747ac3ab2a5c23d15ee351d5 --network-name WLAN --identity 0555444333222111",
+ "suci/conceal": "--scheme a --plmn 274012 --msin 001002086 --hn-key-id 1 --hn-public 5a8d38864820197c3394b92613b20b91633cbd897119273bf8e4a6f4eec0a650 --ephemeral-private c80949f13ebe61af4ebdbd293ea4f942696b9e815d7e8f0096bbf6ed7de62256",
+ "suci/deconceal": "--suci suci-0-274-012-0-1-1-b2e92f836055a255837debf850b528997ce0201cb82adfe4be1f587d07d8457dcb02352410cddd9e730ef3fa87 --hn-private c53c22208b61860b06c62e5406a7b330c2b577aa5558981510d128247d38bd1d",
+ "suci/decode": "--suci suci-0-001-01-678-0-0-0123456789",
+ "suci/keygen": "--profile b",
+ "cipher": "--alg 2 --key d3c5d592327fb11c4035c6680af8c6d1 --count 0x398a59b4 --bearer 21 --dir downlink --bits 253 --data 981ba6824c1bfb1ab485472029b71d808ce33e2cc3c0b5fc1f3de8a6dc66b1f0",
+ "mac": "--alg 2 --key 2bd6459f82c5b300952c49104881ff48 --count 0x38a6f056 --bearer 24 --dir uplink --bits 58 --data 3332346263393840 --expect 118c6eb8",
+ "nas/decode": "--gen 5g --pdu 7e02926c6d0500490e15e2191ef244f6ee7802cb7f01d0244ece24",
+ "nas/decrypt": "--gen 5g --knas-int 90771c8497f47db8f23abeb92044d160 --knas-enc 1e2dd1a013e708d5a8c11300cff389d3 --int-alg 2 --enc-alg 2 --dir downlink --pdu 7e02926c6d0500490e15e2191ef244f6ee7802cb7f01d0244ece24 --search-overflow 10",
+ "nas/protect": "--gen 5g --knas-int 90771c8497f47db8f23abeb92044d160 --knas-enc 1e2dd1a013e708d5a8c11300cff389d3 --dir downlink --plain 7e005eb695369d4beb9b9560d6fec2066679d218 --count 0 --header-type 2",
+ "mobility/n2": "--kamf 0707070707070707070707070707070707070707070707070707070707070707 --ul-count 10 --dl-count 20 --chain-ul-count 3 --mode horizontal --pci 7 --arfcn 632628",
+ "n3gpp/keys": "--kamf 0707070707070707070707070707070707070707070707070707070707070707 --access trusted --ul-count 1",
+ "chain": "--gen 5g --k 465b5ce8b199b49faa5f0a2ee238a6bc --op cdc202d5123e20f62b6d676ac72cb318 --rand 23553cbe9637a89d218ae64dae47bf35 --sqn ff9bb4d0b607 --plmn 00101 --supi 001010000000001",
+ "selftest": ""
+}

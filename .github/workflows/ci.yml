@@ -29,4 +29,19 @@ jobs:
         run: cargo run --release -p sec-tool -- selftest
       - name: API documentation builds without warnings (broken links fail)
         run: RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features
-      # the wasm32 build of sec-web is added with step 14.
+
+  # The browser calculator: wasm32 build, JS glue, and a smoke test in headless Chrome (preinstalled on the runner).
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master; the toolchain input below selects the version
+        with:
+          toolchain: "1.100.0"
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - name: wasm-bindgen CLI (the version must match the wasm-bindgen crate in Cargo.lock)
+        run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
+      - run: crates/sec-web/build.sh
+      - name: the page runs the self-test and examples in a real browser
+        run: python3 -I tools/web_smoke.py

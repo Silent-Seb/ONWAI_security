@@ -7,3 +7,4 @@
 *.pcapng
 # spec text extracted for reading, never committed
 /specs-text/
+/crates/sec-web/www/pkg/

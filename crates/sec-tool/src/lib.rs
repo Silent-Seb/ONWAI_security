@@ -5,4 +5,7 @@
 //! function.
 #![forbid(unsafe_code)]
 
+pub mod cli;
+mod cmd;
+mod out;
 pub mod selftest;

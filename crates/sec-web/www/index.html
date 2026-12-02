@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>onwai-sec: 3GPP 4G/5G security calculator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>onwai-sec <small id="version"></small></h1>
+  <p class="lead">Key derivations, algorithms and procedures of 3GPP 4G (TS 33.401, 33.402) and 5G (TS 33.501) security, in your browser.
+  The same code as the command line, compiled to WebAssembly. <strong>Nothing is sent anywhere</strong>: this page has no network access beyond loading its own files.
+  Still, do not paste production keys into a page you did not build yourself.</p>
+</header>
+<nav id="tabs" role="tablist" aria-label="Commands"></nav>
+<main>
+  <section id="panel" aria-live="polite">
+    <p id="loading">Loading the WebAssembly module…</p>
+  </section>
+</main>
+<footer>
+  <p>Results are only as good as the inputs: <code>--explain</code> shows the KDF string <code>S = FC ‖ P0 ‖ L0 ‖ …</code> and the other intermediate values so a mismatch can be traced to one input.
+  This is verification tooling and has not been audited. Rules taken from specifications that are not in the repository's spec folder are marked <em>verify</em> in the documentation.</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 //! `onwai-sec selftest`: the conformance table of every committed known-answer vector.
 
+use crate::selftest::{self, Outcome, SUITES, Suite};
 use clap::Args;
-use sec_tool::selftest::{self, Outcome, SUITES, Suite};
 use serde_json::json;
 
 use crate::out::Report;
