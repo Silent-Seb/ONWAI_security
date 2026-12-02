@@ -11,6 +11,7 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 sec-ciphers = { path = "../crates/sec-ciphers" }
 sec-core = { path = "../crates/sec-core" }
+sec-5gs = { path = "../crates/sec-5gs" }
 sec-eps = { path = "../crates/sec-eps" }
 sec-nas = { path = "../crates/sec-nas" }
 sec-suci = { path = "../crates/sec-suci" }
@@ -43,6 +44,13 @@ bench = false
 [[bin]]
 name = "pcap_nas"
 path = "fuzz_targets/pcap_nas.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "container_parse"
+path = "fuzz_targets/container_parse.rs"
 test = false
 doc = false
 bench = false

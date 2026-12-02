@@ -18,9 +18,11 @@ fuzz_target!(|data: &[u8]| {
         enc_alg: CipherAlg::Aes,
     };
     let null = Keys { int_alg: IntegrityAlg::Null, enc_alg: CipherAlg::Null, ..keys.clone() };
+    let snow = Keys { int_alg: IntegrityAlg::Snow3g, enc_alg: CipherAlg::Snow3g, ..keys.clone() };
+    let zuc = Keys { int_alg: IntegrityAlg::Zuc, enc_alg: CipherAlg::Zuc, ..keys.clone() };
     for g in [Generation::Nr, Generation::Eps] {
         let _ = header::parse(g, data);
-        for k in [&keys, &null] {
+        for k in [&keys, &null, &snow, &zuc] {
             for d in [Direction::Uplink, Direction::Downlink] {
                 if let Ok(u) = unprotect(g, k, Connection::ThreeGpp, d, None, data) {
                     // accepted (null integrity accepts anything well-formed): the count is consistent with the message
