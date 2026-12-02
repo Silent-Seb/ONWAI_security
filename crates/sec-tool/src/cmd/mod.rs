@@ -7,5 +7,6 @@ pub mod eps;
 pub mod g5;
 pub mod kdf;
 pub mod milenage;
+pub mod mobility;
 pub mod suci;
 pub mod tuak;

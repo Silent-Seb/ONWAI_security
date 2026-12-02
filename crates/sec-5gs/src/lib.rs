@@ -7,6 +7,11 @@
 //! * [`aka5g`]: 5G AKA with the ARPF, AUSF, SEAF and UE roles and its failure branches.
 //! * [`eap_aka_prime`]: EAP-AKA' with the 5G profile (serving network name, SUPI identity, KAUSF from EMSK) and the AUSF and UE roles.
 //! * [`hierarchy`]: the AMF / UE view of the KgNB, NH and NCC chain for handover.
+//! * [`nas_container`]: the Intra N1 mode, S1 mode to N1 mode and N1 mode to S1 mode NAS transparent containers with their NAS MAC.
+//! * [`handover`]: N2 handover (source AMF, target AMF, UE), mobility registration update and key refresh with horizontal KAMF derivation.
+//! * [`interworking`]: mapping of security contexts between 5GS and EPS (clause 8.6) and the key handling of the N26 handovers and idle mode mobility.
+//! * [`sor_upu`]: the AUSF and UE roles of Steering of Roaming and UE Parameters Update protection with their counters.
+//! * [`iab`]: KIAB for the F1 interface of an IAB-node.
 //!
 //! ```
 //! use sec_5gs::{SnName, annex_a::kseaf};
@@ -29,9 +34,14 @@ pub mod aka5g;
 pub mod annex_a;
 pub mod eap_aka_prime;
 mod error;
+pub mod handover;
 pub mod hierarchy;
+pub mod iab;
+pub mod interworking;
 pub mod keys;
+pub mod nas_container;
 pub mod snn;
+pub mod sor_upu;
 pub mod supi;
 
 pub use error::Error;

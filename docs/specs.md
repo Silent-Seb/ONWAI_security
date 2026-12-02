@@ -36,3 +36,11 @@ SECG SEC 1 v2 (ECIES §5.1, X9.63 KDF §3.6.1, ECC-CDH §3.3.2), SEC 2 (secp256r
 what Annex C restates; the six sets of C.4 pin the key derivation, the counter mode and the MAC byte for byte. The text forms (`suci-0-…`, and
 `type0.rid…​.schid…​.hnkey…​.ecckey…​.cip…​.mac…​@realm`) come from TS 23.003 (clause 28.7.3) and TS 29.503, which are not local: marked **verify**.
 Their scheme-output strings are pinned by C.4.2.2, C.4.3.2 and C.4.4.2.
+
+## Mobility and interworking (step 10)
+
+All of it is TS 33.501 (local) plus the TS 24.501 container layouts (local): 6.9.2.3 (handover), 6.9.3 (mobility registration update),
+6.9.4 (key change on the fly), 6.14 and 6.15 (SoR and UPU counters), 8.2-8.6 (interworking), Annex A.9-A.20 and A.23, Annex M.3.3.2 (KIAB), and
+TS 24.501 9.11.2.6, 9.11.2.7, 9.11.2.9, 9.11.3.32, 9.11.3.34 and 4.4.3.3 (which octets the container MAC covers). The EPS side uses TS 33.401 A.3 and A.4.
+TS 38.413 (NGAP, for the NCC range and the keySetChangeIndicator and NSCI semantics) and TS 38.331 (the RRC containers that carry the NAS containers)
+are not local: marked **verify**.

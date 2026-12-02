@@ -44,6 +44,13 @@ impl AsKeyChain {
     /// Sets up the chain for a fresh KgNB derived with `ul_nas_count`.
     pub fn new(kamf: Kamf, ul_nas_count: u32) -> Self {
         let kgnb = kgnb(&kamf, ul_nas_count);
+        Self::from_kgnb(kamf, kgnb)
+    }
+
+    /// Sets up the chain around a KgNB that was derived elsewhere: NCC 0 for the KgNB and NH = A.10(KAMF, KgNB) with NCC 1. This
+    /// is what the AMF and the UE do for a "temporary" KgNB, for example after horizontal KAMF derivation or from a mapped KAMF'
+    /// (6.9.2.3.3, 8.4: the KgNB is used as the `{NH, NCC = 0}` pair).
+    pub fn from_kgnb(kamf: Kamf, kgnb: Kgnb) -> Self {
         let nh = nh_initial(&kamf, &kgnb);
         Self {
             kamf,
