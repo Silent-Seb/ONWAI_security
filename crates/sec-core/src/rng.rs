@@ -1,7 +1,7 @@
 //! Randomness abstraction. Anything that needs random octets (RAND generation, ephemeral SUCI keys, nonces) takes a
 //! [`Rng`], so tests and the verification tool can inject fixed values.
 //!
-//! An operating-system backed implementation is added with the first step that needs it (RAND generation / SUCI).
+//! [`OsRng`] draws from the operating system; [`DeterministicRng`] is for tests and reproducible tool runs.
 
 use sha2::{Digest, Sha256};
 
@@ -15,6 +15,19 @@ pub trait Rng {
         let mut b = [0u8; N];
         self.fill(&mut b);
         b
+    }
+}
+
+/// The operating system's cryptographically secure generator (`getrandom`).
+///
+/// [`Rng::fill`] cannot report an error, so a failing system generator (which only happens when the platform has no entropy
+/// source at all) panics instead of returning predictable octets.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct OsRng;
+
+impl Rng for OsRng {
+    fn fill(&mut self, buf: &mut [u8]) {
+        getrandom::fill(buf).expect("the operating system random generator failed");
     }
 }
 
@@ -60,6 +73,14 @@ impl Rng for DeterministicRng {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn os_rng_fills_and_differs() {
+        let a: [u8; 32] = OsRng.bytes();
+        let b: [u8; 32] = OsRng.bytes();
+        assert_ne!(a, b);
+        assert_ne!(a, [0; 32]);
+    }
 
     #[test]
     fn deterministic_and_seed_dependent() {

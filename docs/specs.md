@@ -14,7 +14,7 @@ Local folder: `/home/sebastian/workspace/specs/TS_spec/` (not vendored here; see
 | TS 35.231/232/233 TUAK | `35231..35233-j00.docx` | downloaded (35.231 converted from `.doc`) |
 | TS 24.501 Rel-20 (5GS NAS) | `24501-k10/` (split docx) | present |
 | TS 35.215/216/217, 35.221/222/223 | `3521x/3522x-j00.docx` | downloaded, **but they are stubs** |
-| TS 24.301, 24.502, 24.302, 23.003, 36.413 | - | not present: rules from them are marked **verify** |
+| TS 24.301, 24.502, 24.302, 23.003, 29.503, 36.413 | - | not present: rules from them are marked **verify** |
 | RFC 5448 (EAP-AKA'), RFC 9048 (its update), RFC 4187 (EAP-AKA) | - | read from rfc-editor.org on 2026-12-02, not vendored; used for the EAP packet layout, PRF', AT_MAC and the test vectors (Appendix C of RFC 5448 = Appendix D of RFC 9048) |
 | RFC 3748, 5295, 5216, 9190 | - | not read in full: 3748 only for the EAP header, 5216/9190 are referenced for the EAP-TLS EMSK (the TLS exporter itself is out of scope) |
 
@@ -28,3 +28,11 @@ Until they are, SNOW 3G (128-EEA1/NEA1, 128-EIA1/NIA1) and ZUC (128-EEA3/NEA3, 1
 `Error::CipherNotImplemented` / `IntegrityNotImplemented` for them and `onwai-sec` exits with code 1; see README step 4.
 TS 33.401 Annex C has no EEA1 data (it points to UEA2 in TS 35.217) and no data for EEA3/EIA3 (TS 35.223).
 TS 33.401 Annex C contains test data for 128-EEA2, 128-EIA2 and 128-EIA1 only.
+
+## SUCI (step 9)
+
+Annex C of TS 33.501 (local) fixes the schemes, the ECIES parameters and the test data C.4; the binary SUCI is TS 24.501 §9.11.3.4 (local).
+SECG SEC 1 v2 (ECIES §5.1, X9.63 KDF §3.6.1, ECC-CDH §3.3.2), SEC 2 (secp256r1) and RFC 7748 (X25519) are not local and were not needed beyond
+what Annex C restates; the six sets of C.4 pin the key derivation, the counter mode and the MAC byte for byte. The text forms (`suci-0-…`, and
+`type0.rid…​.schid…​.hnkey…​.ecckey…​.cip…​.mac…​@realm`) come from TS 23.003 (clause 28.7.3) and TS 29.503, which are not local: marked **verify**.
+Their scheme-output strings are pinned by C.4.2.2, C.4.3.2 and C.4.4.2.

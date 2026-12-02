@@ -4,7 +4,7 @@ A Rust library for the **authentication and key management of the 3GPP mobile ne
 including **non-3GPP access** (N3IWF, TNGF/TWIF, W-AGF), with a **verification tool** (CLI and offline browser calculator) that reproduces every
 derivation and algorithm so you can check a network trace, a core implementation or a SIM by hand.
 
-> **Status: steps 0-3 done (specs, scaffold, CI, `sec-core` with the 3GPP KDF, `sec-aka` with Milenage, TUAK, AUTN/AUTS, USIM and AuC sides, SQN handling; `onwai-sec kdf|milenage|tuak|aka`), step 4 partly done (`sec-ciphers`: algorithms 0 and 2 = AES, `onwai-sec cipher|mac`; SNOW 3G and ZUC wait for the SAGE documents), step 5 done (`sec-eps`: all TS 33.401 Annex A derivations, EPS AKA roles, NH/NCC chain; `onwai-sec eps …`, `onwai-sec chain --gen 4g`), step 6 done (`sec-5gs`: every TS 33.501 Annex A derivation, serving network name, KgNB/NH/NCC chain; `onwai-sec 5g …`), step 7 done (5G AKA with ARPF/AUSF/SEAF/UE roles and the failure branches; `onwai-sec chain --gen 5g`), step 8 done (EAP-AKA' for 4G and 5G: PRF', key hierarchy, EAP packet codec with AT_MAC, server and peer roles, the Annex F identity rule, KAUSF from EMSK, WLCP key, emergency MSK; `onwai-sec eap …`); the rest is not implemented yet.** The checklist at the end tracks progress. The API shown is the
+> **Status: steps 0-3 done (specs, scaffold, CI, `sec-core` with the 3GPP KDF, `sec-aka` with Milenage, TUAK, AUTN/AUTS, USIM and AuC sides, SQN handling; `onwai-sec kdf|milenage|tuak|aka`), step 4 partly done (`sec-ciphers`: algorithms 0 and 2 = AES, `onwai-sec cipher|mac`; SNOW 3G and ZUC wait for the SAGE documents), step 5 done (`sec-eps`: all TS 33.401 Annex A derivations, EPS AKA roles, NH/NCC chain; `onwai-sec eps …`, `onwai-sec chain --gen 4g`), step 6 done (`sec-5gs`: every TS 33.501 Annex A derivation, serving network name, KgNB/NH/NCC chain; `onwai-sec 5g …`), step 7 done (5G AKA with ARPF/AUSF/SEAF/UE roles and the failure branches; `onwai-sec chain --gen 5g`), step 8 done (EAP-AKA' for 4G and 5G: PRF', key hierarchy, EAP packet codec with AT_MAC, server and peer roles, the Annex F identity rule, KAUSF from EMSK, WLCP key, emergency MSK; `onwai-sec eap …`), step 9 done (`sec-suci`: null scheme, ECIES profiles A and B, X9.63 KDF, SUCI in binary, `suci-0-…` and NAI form; all of TS 33.501 C.4; `onwai-sec suci …`); the rest is not implemented yet.** The checklist at the end tracks progress. The API shown is the
 > planned shape and may change. Rules taken from specifications that are not in the local spec folder (TS 24.301, 24.502, 24.302, TS 23.003, RFCs)
 > are marked **verify**. See [`docs/specs.md`](docs/specs.md) for what is in the local folder; note that the SNOW 3G and ZUC algorithm texts are **not**
 > (TS 35.215-217 / 35.221-223 are stubs that point to ETSI SAGE documents), which affects step 4.
@@ -116,8 +116,13 @@ let kenb_star = chain.handover(pci, earfcn_dl, ncc)?;                       // U
 
 ```rust
 // SUCI (UE) and de-concealment (SIDF)
-let suci = sec_suci::conceal(Scheme::ProfileA, &supi, &home_public_key, &mut rng)?;
-let back = sec_suci::deconceal(&suci, &home_keys)?;
+use sec_suci::{HomeNetworkKey, RoutingIndicator, Scheme, Subscriber, conceal, deconceal};
+let sub  = Subscriber::imsi(Plmn::new("274", "012")?, "001002086")?;
+let key  = HomeNetworkKey { id: 1, public: home_public_key.to_vec() };            // 32 octets (A), SEC 1 point (B)
+let suci = conceal(&sub, Scheme::ProfileA, &RoutingIndicator::default(), Some(&key), &mut OsRng)?;
+let wire = suci.to_lv_e();                                                         // 5GS mobile identity, TS 24.501 9.11.3.4
+let text = suci.to_string();                                                       // suci-0-274-012-0-1-1-<hex>
+let back = deconceal(&suci, Some(&home_private_key))?;                              // MAC checked first; == sub
 ```
 
 ```rust
@@ -147,7 +152,9 @@ $ onwai-sec eap keys --ck <hex> --ik <hex> --autn <hex> --plmn 00101 --supi <ims
 $ onwai-sec eap run --k <hex> --opc <hex> --rand <hex> --sqn <hex> --plmn 00101 --supi <imsi>   # whole exchange, packets and both sides' keys
 $ onwai-sec eap decode --packet <hex> --k-aut <hex>                                              # parse an EAP-AKA' packet and check AT_MAC
 $ onwai-sec eap kausf|wlcp-key|emergency-msk ...                                                # KAUSF from any EMSK (EAP-TLS too), TS 33.402 A.3 / A.4
-$ onwai-sec suci conceal|deconceal ...
+$ onwai-sec suci conceal --scheme a --plmn 274012 --msin 001002086 --hn-key-id 1 --hn-public <hex>   # --explain shows Z, EK, ICB, MK, ciphertext, tag
+$ onwai-sec suci deconceal --suci suci-0-274-012-0-1-1-<hex> --hn-private <hex>                       # also --mobile-identity <hex>, --lv-e <hex>, NAI form (+ --mnc-len)
+$ onwai-sec suci decode|keygen|x963 ...                                                              # fields of a SUCI, home key pairs, the X9.63 KDF alone
 $ onwai-sec cipher --alg nea2 --key <hex> --count 1 --bearer 1 --dir ul --data <hex>
 $ onwai-sec mac    --alg nia2 --key <hex> --count 1 --bearer 1 --dir ul --data <hex>
 $ onwai-sec nas decrypt --gen 4g|5g --keys <file> --pdu <hex>           # deciphers and checks the MAC
@@ -209,7 +216,7 @@ specifications allow (unauthenticated emergency sessions). SNOW 3G and ZUC use t
 - [x] 6 5G: Annex A and hierarchy (all of TS 33.501 A.2-A.23 incl. the N3GPP keys, SNN of TS 24.501 9.12.1, AMF/UE key chain with NH/NCC; independent Python oracle with 271 vectors in `vectors/5gs.json`; `onwai-sec 5g *`). 5G AKA procedures are step 7, EAP-AKA' step 8
 - [x] 7 5G AKA (`sec_5gs::aka5g`: Arpf, Ausf + PendingConfirmation, Seaf, Ue, `decide`; sync-failure recovery; RES*/HXRES*/KAUSF/KSEAF/KAMF of a Milenage chain equal the independent oracle; `onwai-sec chain --gen 5g`, `examples/full_5g_aka.rs`)
 - [x] 8 EAP-AKA' (4G and 5G): `sec_eps::eap` (EAP/AT_* codec, AT_MAC over the raw packet, AT_CHECKCODE), `sec_eps::eap_aka_prime` (PRF', MK split, AV', `Server` and `Peer` with AT_KDF negotiation, AUTN reject, sync failure, client error), `sec_eps::non3gpp` (WLCP key A.3, emergency MSK A.4), `sec_5gs::eap_aka_prime` (SNN, SUPI identity, KAUSF = EMSK[0..256], `EapAusf`, `EapUe`); RFC 5448 Appendix C (4 cases) and an independent oracle (8 cases, exact packets) pass; `onwai-sec eap *`. Not implemented: fast re-authentication, pseudonyms, AKA-Identity round, protected result indications
-- [ ] 9 SUCI
+- [x] 9 SUCI: `sec-suci` (null scheme; ECIES profiles A (X25519) and B (secp256r1, compressed ephemeral key) with the X9.63 KDF, `EK ‖ ICB ‖ MK` split, AES-128-CTR with a 32-bit counter, 8-octet HMAC tag; SUCI as binary 5GS mobile identity (TS 24.501 9.11.3.4), `suci-0-…` text and NAI form; MAC checked before deciphering; low-order X25519 and off-curve points rejected). All six sets of TS 33.501 C.4 (`vectors/suci_spec.json`, copied by `tools/extract_suci_vectors.py`) reproduce every listed intermediate value; an independent Python oracle (`tools/gen_suci_vectors.py`, 42 cases) agrees on all encodings; `onwai-sec suci conceal|deconceal|decode|keygen|x963`. **verify**: the text forms (TS 23.003 / 29.503 are not local); the NAI form of an IMSI-based SUCI pads the MNC to three digits, so decoding it needs `--mnc-len` for a 2-digit MNC. Proprietary schemes (0xC-0xF) are carried opaquely, not processed; the 3000-octet limit for them is not enforced
 - [ ] 10 mobility, interworking, SoR/UPU
 - [ ] 11 non-3GPP access
 - [ ] 12 sec-nas

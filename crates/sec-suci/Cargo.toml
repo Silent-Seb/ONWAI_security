@@ -10,3 +10,18 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+aes = { version = "0.9.4", features = ["zeroize"] }
+ctr = "0.10.1"
+hmac = "0.13.0"
+p256 = { version = "0.14.0", default-features = false, features = ["arithmetic", "ecdh"] }
+sec-core = { workspace = true }
+sha2 = "0.11.3"
+subtle = "2.6.1"
+thiserror = "2.0.21"
+x25519-dalek = { version = "3.0.0", default-features = false, features = ["zeroize", "static_secrets"] }
+zeroize = "1.9.2"
+
+[dev-dependencies]
+serde_json = "1.0.154"

@@ -47,6 +47,9 @@ enum Command {
     /// EAP-AKA' (RFC 5448): keys, packet decoding with AT_MAC check, a whole exchange, KAUSF from EMSK, WLCP key, emergency MSK.
     #[command(name = "eap", subcommand)]
     Eap(cmd::eap::EapCommand),
+    /// SUCI concealment and de-concealment: null scheme and ECIES profiles A and B (TS 33.501 clause 6.12, Annex C).
+    #[command(subcommand)]
+    Suci(cmd::suci::SuciCommand),
     /// The whole key chain from K to the radio keys with the network and UE sides compared.
     Chain(cmd::eps::ChainArgs),
     /// Ciphering: 128-EEA/NEA 0-3 (TS 33.401 B.1, TS 33.501 D.2).
@@ -65,6 +68,7 @@ fn main() {
         Command::Eps(c) => cmd::eps::run(c, cli.explain),
         Command::G5(c) => cmd::g5::run(c, cli.explain),
         Command::Eap(c) => cmd::eap::run(c, cli.explain),
+        Command::Suci(c) => cmd::suci::run(c, cli.explain),
         Command::Chain(a) => cmd::eps::run_chain(a, cli.explain),
         Command::Cipher(a) => cmd::cipher::run_cipher(a, cli.explain),
         Command::Mac(a) => cmd::cipher::run_mac(a, cli.explain),
