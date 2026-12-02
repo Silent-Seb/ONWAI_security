@@ -157,7 +157,7 @@ fn cipher_params(v: &Value) -> Result<Params, String> {
 pub(super) fn ciphers() -> Suite {
     let mut s = Suite::new(
         "ciphers",
-        "128-EEA2/NEA2 and 128-EIA2/NIA2 (AES); 128-EIA1 needs SNOW 3G",
+        "128-EEA2/NEA2 and 128-EIA2/NIA2 (AES), 128-EIA1/NIA1 (SNOW 3G)",
         "spec TS 33.401 Annex C (= TS 33.501 D.4)",
     );
     let d = doc(vectors!("ciphers.json"));
@@ -198,10 +198,156 @@ pub(super) fn ciphers() -> Suite {
         });
     }
     for v in cases(&d, "eia1") {
-        s.skip(
-            format!("EIA1 {}", text(v, "id").unwrap_or("?")),
-            "needs SNOW 3G (ETSI SAGE document not supplied)",
-        );
+        s.check(format!("EIA1 {}", text(v, "id").unwrap_or("?")), || {
+            let (k, p) = (Key128::new(arr(v, "key")?), cipher_params(v)?);
+            let bits = num(v, "bits")? as usize;
+            let msg = bytes(v, "message")?;
+            let want: [u8; 4] = arr(v, "mac")?;
+            same_hex(
+                "MAC",
+                &mac(IntegrityAlg::Snow3g, &k, &p, &msg, bits).map_err(err)?,
+                text(v, "mac")?,
+            )?;
+            same(
+                "verify_mac accepts it",
+                verify_mac(IntegrityAlg::Snow3g, &k, &p, &msg, bits, &want).map_err(err)?,
+                true,
+            )
+        });
+    }
+    s
+}
+
+fn word(v: &Value) -> Result<u32, String> {
+    Ok(u32::from_be_bytes(
+        sec_core::hex::decode_array::<4>(v.as_str().ok_or("word is not text")?, "word")
+            .map_err(err)?,
+    ))
+}
+
+/// 128-EEA1/EIA1 (SNOW 3G) and 128-EEA3/EIA3 (ZUC) against the independent oracle on random inputs of 1 to 2049 bits.
+pub(super) fn snow_zuc() -> Suite {
+    let mut s = Suite::new(
+        "snow-zuc",
+        "128-EEA1/NEA1, 128-EIA1/NIA1 (SNOW 3G), 128-EEA3/NEA3, 128-EIA3/NIA3 (ZUC) on random inputs and lengths",
+        "oracle tools/gen_snow_zuc_vectors.py",
+    );
+    let d = doc(vectors!("snow_zuc.json"));
+    for v in cases(&d, "cipher") {
+        s.check(format!("cipher {}", text(v, "id").unwrap_or("?")), || {
+            let alg = CipherAlg::from_number(num(v, "alg")? as u8).map_err(err)?;
+            let (k, p) = (Key128::new(arr(v, "key")?), cipher_params(v)?);
+            let bits = num(v, "bits")? as usize;
+            let mut buf = bytes(v, "plaintext")?;
+            cipher(alg, &k, &p, &mut buf, bits).map_err(err)?;
+            same_hex("ciphertext", &buf, text(v, "ciphertext")?)
+        });
+    }
+    for v in cases(&d, "mac") {
+        s.check(format!("mac {}", text(v, "id").unwrap_or("?")), || {
+            let alg = IntegrityAlg::from_number(num(v, "alg")? as u8).map_err(err)?;
+            let (k, p) = (Key128::new(arr(v, "key")?), cipher_params(v)?);
+            let m =
+                mac(alg, &k, &p, &bytes(v, "message")?, num(v, "bits")? as usize).map_err(err)?;
+            same_hex("MAC", &m, text(v, "mac")?)
+        });
+    }
+    s
+}
+
+/// SNOW 3G, UEA2/UIA2 (128-EEA1/EIA1) and ZUC, 128-EEA3/EIA3 against the ETSI SAGE implementors' test data.
+pub(super) fn sage() -> Suite {
+    let mut s = Suite::new(
+        "sage",
+        "SNOW 3G keystream, UEA2, UIA2 (free FRESH), ZUC keystream, 128-EEA3, 128-EIA3",
+        "spec ETSI SAGE Document 3 test data (UEA2/UIA2 v1.1, 128-EEA3/EIA3 v1.1)",
+    );
+    let d = doc(vectors!("sage.json"));
+    for v in cases(&d, "snow3g") {
+        s.check(format!("SNOW 3G {}", text(v, "id").unwrap_or("?")), || {
+            let words = |name: &str| -> Result<[u32; 4], String> {
+                let a = v[name].as_array().ok_or(name.to_string())?;
+                Ok([word(&a[0])?, word(&a[1])?, word(&a[2])?, word(&a[3])?])
+            };
+            let z = v["z"].as_object().ok_or("z")?;
+            let n = z
+                .keys()
+                .filter_map(|k| k.parse::<usize>().ok())
+                .max()
+                .ok_or("z is empty")?;
+            let ks = sec_ciphers::sage::snow3g_keystream(words("k")?, words("iv")?, n);
+            for (i, want) in z {
+                let i: usize = i.parse().map_err(err)?;
+                same(&format!("z{i}"), ks[i - 1], word(want)?)?;
+            }
+            Ok(())
+        });
+    }
+    for v in cases(&d, "uea2") {
+        s.check(format!("UEA2 {}", text(v, "id").unwrap_or("?")), || {
+            let (k, p) = (Key128::new(arr(v, "key")?), cipher_params(v)?);
+            let bits = num(v, "bits")? as usize;
+            let mut buf = bytes(v, "plaintext")?;
+            cipher(CipherAlg::Snow3g, &k, &p, &mut buf, bits).map_err(err)?;
+            same_hex("ciphertext", &buf, text(v, "ciphertext")?)?;
+            cipher(CipherAlg::Snow3g, &k, &p, &mut buf, bits).map_err(err)?;
+            same_hex("deciphered", &buf, text(v, "plaintext")?)
+        });
+    }
+    for v in cases(&d, "uia2") {
+        s.check(format!("UIA2 {}", text(v, "id").unwrap_or("?")), || {
+            let got = sec_ciphers::sage::uia2(
+                &Key128::new(arr(v, "key")?),
+                u32::from_be_bytes(arr(v, "count_i")?),
+                u32::from_be_bytes(arr(v, "fresh")?),
+                Direction::from_bit(num(v, "direction")? as u8),
+                &bytes(v, "message")?,
+                num(v, "bits")? as usize,
+            );
+            same_hex("MAC-I", &got, text(v, "mac")?)
+        });
+    }
+    for v in cases(&d, "zuc") {
+        s.check(format!("ZUC {}", text(v, "id").unwrap_or("?")), || {
+            let z = v["z"].as_object().ok_or("z")?;
+            let n = z
+                .keys()
+                .filter_map(|k| k.parse::<usize>().ok())
+                .max()
+                .ok_or("z is empty")?;
+            let ks =
+                sec_ciphers::sage::zuc_keystream(&Key128::new(arr(v, "key")?), &arr(v, "iv")?, n);
+            for (i, want) in z {
+                let i: usize = i.parse().map_err(err)?;
+                same(&format!("z{i}"), ks[i - 1], word(want)?)?;
+            }
+            Ok(())
+        });
+    }
+    for v in cases(&d, "eea3") {
+        s.check(format!("EEA3 {}", text(v, "id").unwrap_or("?")), || {
+            let (k, p) = (Key128::new(arr(v, "key")?), cipher_params(v)?);
+            let bits = num(v, "bits")? as usize;
+            let mut buf = bytes(v, "plaintext")?;
+            cipher(CipherAlg::Zuc, &k, &p, &mut buf, bits).map_err(err)?;
+            same_hex("ciphertext", &buf, text(v, "ciphertext")?)?;
+            cipher(CipherAlg::Zuc, &k, &p, &mut buf, bits).map_err(err)?;
+            same_hex("deciphered", &buf, text(v, "plaintext")?)
+        });
+    }
+    for v in cases(&d, "eia3") {
+        s.check(format!("EIA3 {}", text(v, "id").unwrap_or("?")), || {
+            let (k, p) = (Key128::new(arr(v, "key")?), cipher_params(v)?);
+            let m = mac(
+                IntegrityAlg::Zuc,
+                &k,
+                &p,
+                &bytes(v, "message")?,
+                num(v, "bits")? as usize,
+            )
+            .map_err(err)?;
+            same_hex("MAC", &m, text(v, "mac")?)
+        });
     }
     s
 }

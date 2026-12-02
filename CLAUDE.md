@@ -11,10 +11,12 @@ Rust library for the 3GPP 4G/5G authentication and key management (TS 33.501, 33
   written from the specifications. Do not copy or translate other 5G/4G core implementations and do not name other 5G core projects in code, docs or commits
   (say "other public traces" if needed).
 - The specs live in `/home/sebastian/workspace/specs/TS_spec/` and are **not vendored**. Convert with a small `python3 -I` script (docx → text) into the git-ignored
-  `/specs-text/` or the session scratchpad; never commit extracted spec text. Rules from documents that are not local (TS 24.301, 24.502, 24.302, 23.003, RFCs,
-  ETSI SAGE) are marked **verify** in code docs and in the README.
-- **TS 35.215-217 and 35.221-223 are stubs** (they only point to ETSI SAGE documents). SNOW 3G and ZUC cannot be implemented or tested until the SAGE documents are supplied;
-  do not write them from memory. TS 33.401 Annex C has test data for EEA2, EIA2 and EIA1 only.
+  `/specs-text/` or the session scratchpad; never commit extracted spec text. Rules from documents that are not local (TS 24.301, 24.502, 24.302, 23.003, RFCs)
+  are marked **verify** in code docs and in the README.
+- **TS 35.215-217 and 35.221-223 are stubs** (they only point to ETSI SAGE documents). SNOW 3G and ZUC in `sec-ciphers` are written from the SAGE documents in the spec
+  folder (`SAGE-*.pdf`, listed in `docs/specs.md`), never from memory, and are tested with their Document 3 data (`vectors/sage.json`, `tools/extract_sage_vectors.py`) and by
+  an independent oracle (`tools/gen_snow_zuc_vectors.py`). The S-box tables are generated from the document text (`tools/extract_sage_tables.py`); do not edit `tables.rs` by hand.
+  TS 33.401 Annex C has test data for EEA2, EIA2 and EIA1 only.
 - Known-answer vectors: committed JSON in `vectors/`, one source for unit tests, `onwai-sec selftest` and the web page. Vectors from the specs are copied by hand/script
   with the clause reference; vectors from an independent oracle (`tools/*.py`, Python stdlib or `cryptography`, sharing no code with the Rust) say so in the file. Tests need no Python.
 - Each new derivation gets: the function with a doc comment quoting the clause and FC value, a typed input/output, a unit test with an independent expectation,

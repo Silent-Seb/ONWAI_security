@@ -2,8 +2,8 @@
 """Copies the algorithm test data of TS 33.401 Annex C into vectors/ciphers.json.
 
 Not an oracle: these are the specification's own numbers (C.1 128-EEA2, C.2 128-EIA2, C.4 128-EIA1). TS 33.501 D.4 reuses the same data for
-NEA2, NIA2 and NIA1. C.3 (128-EEA1) has no data of its own: it points to UEA2 in TS 35.217, which is not available locally.
-The EIA1 sets are extracted now so the SNOW 3G step can use them; they are marked "needs": "snow3g".
+NEA2, NIA2 and NIA1. C.3 (128-EEA1) has no data of its own: it points to the UEA2 test data of the ETSI SAGE documents
+(tools/extract_sage_vectors.py).
 
 Hex in the specification is left aligned in 32-bit words; the script cuts each value to ceil(bits/8) octets and asserts that the cut-off
 octets and the unused low bits of the last octet are zero, so nothing is silently dropped.
@@ -123,7 +123,7 @@ def main():
         "note": "copied from the specification by tools/extract_cipher_vectors.py; bits = bit length, data left aligned",
         "eea2": e2,
         "eia2": i2,
-        "eia1": [dict(v, needs="snow3g") for v in i1],
+        "eia1": i1,
     }
     path = os.path.join(HERE, "..", "vectors", "ciphers.json")
     with open(path, "w") as fh:

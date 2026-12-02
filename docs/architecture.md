@@ -14,7 +14,7 @@ sec-core ◄─ sec-aka ◄──┐                                       sec-t
 |---|---|---|
 | `sec-core` | secret byte types, the 3GPP KDF (TS 33.220 B.2.0), PLMN / SN id, hex, the `Rng` trait (`OsRng`, `DeterministicRng`) | RustCrypto `hmac sha2 subtle zeroize`, `getrandom` |
 | `sec-aka` | Milenage, TUAK (Keccak-f[1600]), AuC vectors, AUTN, USIM-side checks, AUTS and re-synchronisation, SQN policies | `aes` |
-| `sec-ciphers` | 128-EEA/NEA and 128-EIA/NIA 0-3 as one engine (0 and 2 done; SNOW 3G and ZUC wait for the SAGE documents) | `aes` |
+| `sec-ciphers` | 128-EEA/NEA and 128-EIA/NIA 0-3 as one engine (0 null, 1 SNOW 3G, 2 AES, 3 ZUC; SNOW 3G and ZUC are written here from the ETSI SAGE documents) | `aes` |
 | `sec-eps` | 4G: Annex A of TS 33.401, EPS AKA roles, the KeNB / NH chain, mobility and dual-connectivity keys, **EAP codec and EAP-AKA' (shared with 5G)**, TS 33.402 keys | `sec-aka sec-ciphers` |
 | `sec-5gs` | 5G: Annex A of TS 33.501, 5G AKA roles, EAP-AKA' profile, handover and registration-update key handling, 5G↔EPS mapping, NAS containers, SoR / UPU protection, non-3GPP keys, IKEv2 AUTH, KIAB, AKMA | `sec-eps` |
 | `sec-suci` | SUCI: null scheme, ECIES profiles A and B, X9.63 KDF, the three SUCI encodings | `x25519-dalek p256 aes ctr` |
@@ -25,7 +25,7 @@ sec-core ◄─ sec-aka ◄──┐                                       sec-t
 ## Design rules
 
 * **Everything cryptographic is in TS 33.xxx.** The 3GPP logic (key derivations, procedures, framing) is written here from the specifications; only the
-  primitives (SHA-256, HMAC, AES, CMAC-free AES-CTR/CMAC building blocks, X25519, P-256) come from RustCrypto. SNOW 3G and ZUC are *not* written from memory.
+  primitives (SHA-256, HMAC, AES, CMAC-free AES-CTR/CMAC building blocks, X25519, P-256) come from RustCrypto. SNOW 3G and ZUC are written here from the ETSI SAGE documents, never from memory.
 * **Typed keys.** Each key of the hierarchy is its own type (`Kamf`, `Kausf`, `KnasInt`, …) made by `secret_newtype!`: zeroized on drop, constant-time `==`,
   redacted `Debug`, and an explicit `expose()` at every place the octets leave the type. One key cannot be passed where another is expected.
 * **Every derivation has two functions**: `foo_input(…) -> KdfInput` (the exact string `S = FC ‖ P0 ‖ L0 ‖ …`, used by `--explain` and the tests) and

@@ -268,23 +268,68 @@ fn count_wrap_around_needs_a_new_key_unless_integrity_is_null() {
 }
 
 #[test]
-fn unimplemented_algorithms_return_errors_not_wrong_output() {
-    let keys = Keys {
-        int_key: Key128::new([1; 16]),
-        enc_key: Key128::new([2; 16]),
-        int_alg: IntegrityAlg::Snow3g,
-        enc_alg: CipherAlg::Aes,
-    };
-    let r = protect(
-        Generation::Nr,
-        &keys,
-        Connection::ThreeGpp,
-        Direction::Uplink,
-        NasCount::default(),
-        HeaderType::IntegrityProtected,
-        &[0x7E, 0, 0x41],
-    );
-    assert!(matches!(r, Err(Error::Cipher(_))));
+fn every_algorithm_number_protects_and_unprotects_in_both_generations() {
+    // SNOW 3G and ZUC (algorithms 1 and 3) work like AES: ciphering and MAC round trip, a flipped bit fails the MAC
+    for generation in [Generation::Nr, Generation::Eps] {
+        for (int_alg, enc_alg) in IntegrityAlg::ALL.into_iter().zip(CipherAlg::ALL) {
+            let keys = Keys {
+                int_key: Key128::new([1; 16]),
+                enc_key: Key128::new([2; 16]),
+                int_alg,
+                enc_alg,
+            };
+            let plain = match generation {
+                Generation::Nr => [0x7E, 0, 0x41, 9, 8, 7],
+                _ => [0x07, 0x41, 0x71, 9, 8, 7],
+            };
+            let count = NasCount::from_value(0x0102).unwrap();
+            let wire = protect(
+                generation,
+                &keys,
+                Connection::ThreeGpp,
+                Direction::Uplink,
+                count,
+                HeaderType::IntegrityProtectedAndCiphered,
+                &plain,
+            )
+            .unwrap();
+            let back = sec_nas::protect::unprotect_with_count(
+                generation,
+                &keys,
+                Connection::ThreeGpp,
+                Direction::Uplink,
+                count,
+                &wire,
+            )
+            .unwrap();
+            assert_eq!(
+                back.plain,
+                plain,
+                "{generation:?} EIA{} EEA{}",
+                int_alg.number(),
+                enc_alg.number()
+            );
+            if int_alg != IntegrityAlg::Null {
+                let mut bad = wire.clone();
+                *bad.last_mut().unwrap() ^= 1;
+                assert!(
+                    matches!(
+                        sec_nas::protect::unprotect_with_count(
+                            generation,
+                            &keys,
+                            Connection::ThreeGpp,
+                            Direction::Uplink,
+                            count,
+                            &bad
+                        ),
+                        Err(Error::MacMismatch)
+                    ),
+                    "{generation:?} EIA{}",
+                    int_alg.number()
+                );
+            }
+        }
+    }
 }
 
 #[test]

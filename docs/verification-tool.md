@@ -27,7 +27,7 @@ explicit inputs and shows the intermediate values, so a mismatch with a core imp
 | `suci conceal\|deconceal\|decode\|keygen\|x963` | SUCI: null, profiles A and B; binary, `suci-0-…` and NAI forms | TS 33.501 C |
 | `mobility n2\|register\|to-eps\|to-5g\|container` | handover and interworking key handling, NAS transparent containers with MAC check | TS 33.501 6.9, 8.x |
 | `n3gpp keys\|ike-auth\|aun3-pmk\|eap5g` | non-3GPP access keys, the IKEv2 AUTH value | TS 33.501 7, 7A, 7B |
-| `cipher`, `mac` | 128-EEA/NEA and 128-EIA/NIA 0-3 on any data (AES done, SNOW 3G and ZUC open) | TS 33.401 B, 33.501 D |
+| `cipher`, `mac` | 128-EEA/NEA and 128-EIA/NIA 0-3 on any data (null, SNOW 3G, AES, ZUC; `--explain` shows the SNOW 3G / ZUC key words and IVs) | TS 33.401 B, 33.501 D |
 | `nas decode\|decrypt\|protect` | security header, MAC check and deciphering of a NAS PDU, or building one | TS 24.501, 24.301, 33.501 6.4 |
 | `chain --gen 4g\|5g` | K, OPc, RAND, SQN, AMF, PLMN to every key, network and UE side compared | TS 33.102, 33.401, 33.501 |
 | `selftest` | every committed known-answer vector, as a conformance table | this repository |
@@ -41,15 +41,17 @@ $ onwai-sec selftest
 onwai-sec self-test: known-answer vectors through the public API
   kdf        45 pass                      TS 33.220 B.2.0 KDF …                       [oracle tools/gen_kdf_vectors.py]
   milenage   20 pass                      MILENAGE f1, f1*, f2-f5, f5*, OPc            [spec TS 35.207 / 35.208 test sets]
-  ciphers    14 pass, 7 skipped           128-EEA2/NEA2 and 128-EIA2/NIA2 (AES) …      [spec TS 33.401 Annex C (= TS 33.501 D.4)]
+  ciphers    21 pass                      128-EEA2/NEA2, 128-EIA2/NIA2 (AES), 128-EIA1/NIA1 …  [spec TS 33.401 Annex C (= TS 33.501 D.4)]
+  sage       29 pass                      SNOW 3G, UEA2, UIA2, ZUC, 128-EEA3, 128-EIA3 …       [spec ETSI SAGE Document 3 test data]
+  snow-zuc   80 pass                      128-EEA1/EIA1, 128-EEA3/EIA3 on random inputs        [oracle tools/gen_snow_zuc_vectors.py]
   …
-  total      713 pass, 0 fail, 7 skipped
+  total      871 pass, 0 fail, 0 skipped
 ```
 
 * The vector files in `vectors/` are **embedded in the binary**, so the tool proves itself without the repository. CI runs it after the tests.
 * Each suite is a vector file: **spec** (copied from a 3GPP test-data clause or an RFC appendix: TS 33.501 C.4, TS 33.401 Annex C, TS 35.207/208/233, RFC 5448 Appendix C) or **oracle**
   (produced by an independent implementation in `tools/*.py` that shares no code with the Rust; the file names the script).
-* **Skipped** is not passed: the seven SNOW 3G sets of TS 33.401 Annex C (128-EIA1) are listed as skipped until the SAGE document is supplied.
+* **Skipped** is not passed: a check that cannot run is listed as skipped. Nothing is skipped at present (the seven 128-EIA1 sets of TS 33.401 Annex C were until SNOW 3G existed).
 * A failure is printed as `FAIL <suite>  <case>: <quantity>: got …, expected …`, the exit code is 1, and `--json` carries the counts per suite.
   A panic inside a check (a malformed vector) is a failed check, not a crash.
 * `--suite NAME` (repeatable) runs some suites, `--list` shows them, `--explain` lists every case.
@@ -80,7 +82,7 @@ knas_enc = "…"
 * **COUNT**: estimated per UE and direction from the sequence number and the largest COUNT accepted; a message that does not verify is retried with the
   overflow of the largest accepted COUNT (a NAS retransmission). A SECURITY MODE COMMAND starts a new context: both COUNTs restart. At most one SQN wrap
   between two captured messages is assumed.
-* **Left unchanged and reported**: messages that fail their MAC, UEs without keys, contexts that use SNOW 3G or ZUC (not implemented), plain messages,
+* **Left unchanged and reported**: messages that fail their MAC, UEs without keys, plain messages,
   NAS messages nested inside other IEs (the NAS message container of an initial NAS message), fragmented SCTP messages (verified and reported, but not
   rewritten: re-fragmenting would change the TSNs), retransmitted DATA chunks, IP-fragmented and truncated packets.
 * **Checked against another implementation**: `crates/sec-tool/tests/data/5g_attach.pcap` was captured between a UE simulator and a 5G core. With the

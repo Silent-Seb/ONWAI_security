@@ -149,8 +149,6 @@ pub enum Outcome {
     NoKeys,
     /// No SECURITY MODE COMMAND was seen yet, so the algorithms (and with `kamf` the keys) are unknown.
     NoContextYet,
-    /// The context uses SNOW 3G or ZUC, which are not implemented.
-    Unsupported(String),
     /// The NAS message or the SECURITY MODE COMMAND is malformed.
     Malformed(String),
 }
@@ -481,7 +479,6 @@ impl Engine {
                     );
                 }
                 Err(NasError::MacMismatch) => continue,
-                Err(NasError::Cipher(e)) => return (Outcome::Unsupported(e.to_string()), None),
                 Err(e) => return (Outcome::Malformed(e.to_string()), None),
             }
         }

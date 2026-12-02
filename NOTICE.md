@@ -14,7 +14,7 @@ named so that readers can check the code against them.
 - 3GPP TS 24.501 (5GS NAS); TS 24.301, TS 24.502, TS 24.302, TS 23.003 are **not in the local spec folder**, so rules taken
   from them are marked "verify" in code and docs
 - ETSI SAGE specifications of SNOW 3G (UEA2/UIA2) and ZUC (EEA3/EIA3): TS 35.215-217 and TS 35.221-223 only point to them
-  (see `docs/specs.md`)
+  (see `docs/specs.md`); the algorithms in `sec-ciphers` are written from them and are tested with their implementors' test data
 - IETF RFC 5448, 9048, 4187, 3748, 7296, 7748, 5216, 9190; SECG SEC 1 and SEC 2; FIPS 197, NIST SP 800-38A/38B
 
 > © 2026, 3GPP Organizational Partners (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC). All rights reserved. IETF documents are

@@ -235,22 +235,26 @@ fn input_errors() {
 }
 
 #[test]
-fn snow3g_and_zuc_are_reported_not_faked() {
-    let k = Key128::new([0; 16]);
-    let p = Params::new(0, 0, Direction::Uplink).unwrap();
-    let mut d = [0u8; 4];
-    for alg in [CipherAlg::Snow3g, CipherAlg::Zuc] {
+fn eia1_all_sets() {
+    // TS 33.401 C.4: 128-EIA1 (FRESH = BEARER || 0^27, B.2.2); TS 33.501 D.4.3 reuses the data for NIA1
+    let doc = load();
+    let sets = doc["eia1"].as_array().unwrap();
+    assert_eq!(sets.len(), 7);
+    for v in sets {
+        let (k, p) = (key(v), params(v));
+        let bits = v["bits"].as_u64().unwrap() as usize;
+        let msg = bytes(v, "message");
+        let expected: [u8; 4] = bytes(v, "mac").try_into().unwrap();
         assert_eq!(
-            cipher(alg, &k, &p, &mut d, 32),
-            Err(Error::CipherNotImplemented(alg))
+            mac(IntegrityAlg::Snow3g, &k, &p, &msg, bits).unwrap(),
+            expected,
+            "{}",
+            v["id"]
         );
-        assert_eq!(d, [0; 4], "data must be left untouched");
-    }
-    for alg in [IntegrityAlg::Snow3g, IntegrityAlg::Zuc] {
-        assert_eq!(
-            mac(alg, &k, &p, &d, 32),
-            Err(Error::IntegrityNotImplemented(alg))
-        );
+        assert!(verify_mac(IntegrityAlg::Snow3g, &k, &p, &msg, bits, &expected).unwrap());
+        let mut wrong = expected;
+        wrong[3] ^= 1;
+        assert!(!verify_mac(IntegrityAlg::Snow3g, &k, &p, &msg, bits, &wrong).unwrap());
     }
 }
 

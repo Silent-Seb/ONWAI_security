@@ -158,34 +158,95 @@ fn explain_shows_the_spec_layouts() {
 }
 
 #[test]
-fn null_algorithms_and_unimplemented_ones() {
-    let args = |alg: &'static str| -> Vec<&'static str> {
-        vec![
-            "cipher",
+fn null_algorithm_does_nothing() {
+    let o = run(&[
+        "cipher",
+        "--alg",
+        "nea0",
+        "--key",
+        "00000000000000000000000000000000",
+        "--count",
+        "1",
+        "--bearer",
+        "1",
+        "--dir",
+        "ul",
+        "--data",
+        "aabbcc",
+    ]);
+    assert!(o.status.success());
+    assert!(String::from_utf8_lossy(&o.stdout).contains("aabbcc"));
+}
+
+fn sage(name: &str) -> Vec<Value> {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../vectors/sage.json");
+    let doc: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    doc[name].as_array().unwrap().clone()
+}
+
+#[test]
+fn cipher_and_mac_with_snow3g_and_zuc_follow_the_sage_test_data() {
+    for (set, alg) in [("uea2", "eea1"), ("eea3", "nea3")] {
+        for v in sage(set) {
+            let o = run(&[
+                "--json",
+                "cipher",
+                "--alg",
+                alg,
+                "--key",
+                &s(&v, "key"),
+                "--count",
+                &format!("0x{}", s(&v, "count")),
+                "--bearer",
+                &v["bearer"].to_string(),
+                "--dir",
+                dir(&v),
+                "--bits",
+                &v["bits"].to_string(),
+                "--data",
+                &s(&v, "plaintext"),
+            ]);
+            assert!(
+                o.status.success(),
+                "{}: {}",
+                v["id"],
+                String::from_utf8_lossy(&o.stderr)
+            );
+            let j: Value = serde_json::from_slice(&o.stdout).unwrap();
+            assert_eq!(j["output"], v["ciphertext"], "{} {alg}", v["id"]);
+        }
+    }
+    // MAC: 128-EIA3 from the SAGE data and 128-EIA1 from TS 33.401 C.4 (FRESH = BEARER || 0^27)
+    let mut cases: Vec<(&str, Value)> = sage("eia3").into_iter().map(|v| ("nia3", v)).collect();
+    cases.extend(sets("eia1").into_iter().map(|v| ("eia1", v)));
+    assert_eq!(cases.len(), 12);
+    for (alg, v) in cases {
+        let o = run(&[
+            "--json",
+            "mac",
             "--alg",
             alg,
             "--key",
-            "00000000000000000000000000000000",
+            &s(&v, "key"),
             "--count",
-            "1",
+            &format!("0x{}", s(&v, "count")),
             "--bearer",
-            "1",
+            &v["bearer"].to_string(),
             "--dir",
-            "ul",
+            dir(&v),
+            "--bits",
+            &v["bits"].to_string(),
             "--data",
-            "aabbcc",
-        ]
-    };
-    let o = run(&args("nea0"));
-    assert!(o.status.success());
-    assert!(String::from_utf8_lossy(&o.stdout).contains("aabbcc"));
-    for alg in ["nea1", "eea3"] {
-        let o = run(&args(alg));
-        assert_eq!(o.status.code(), Some(1));
+            &s(&v, "message"),
+        ]);
         assert!(
-            String::from_utf8_lossy(&o.stderr).contains("not implemented"),
-            "{alg}"
+            o.status.success(),
+            "{}: {}",
+            v["id"],
+            String::from_utf8_lossy(&o.stderr)
         );
+        let j: Value = serde_json::from_slice(&o.stdout).unwrap();
+        assert_eq!(j["MAC"], v["mac"], "{} {alg}", v["id"]);
     }
 }
 
@@ -233,4 +294,77 @@ fn input_errors_exit_1() {
             String::from_utf8_lossy(&o.stderr)
         );
     }
+}
+
+#[test]
+fn explain_shows_the_snow3g_and_zuc_initialisation() {
+    // UEA2 test set 3 (SAGE Document 3 4.5): IV0 = IV2 = 1c000000 (BEARER 3, DIRECTION 1), IV1 = IV3 = COUNT
+    let v = &sage("uea2")[2];
+    let o = run(&[
+        "--explain",
+        "cipher",
+        "--alg",
+        "eea1",
+        "--key",
+        &s(v, "key"),
+        "--count",
+        &format!("0x{}", s(v, "count")),
+        "--bearer",
+        &v["bearer"].to_string(),
+        "--dir",
+        dir(v),
+        "--bits",
+        &v["bits"].to_string(),
+        "--data",
+        &s(v, "plaintext"),
+    ]);
+    let t = String::from_utf8_lossy(&o.stdout);
+    assert!(t.contains("1c000000 fa556b26 1c000000 fa556b26"), "{t}");
+    assert!(t.contains("1010d852 4ea5f145 4c0d5120 5acb1d64"), "{t}");
+    assert!(t.contains(&s(v, "keystream")), "{t}");
+    // UIA2 as 128-EIA1: FRESH = BEARER || 0^27, so BEARER 31 gives f8000000 (TS 33.401 C.4.1)
+    let v = &sets("eia1")[0];
+    let o = run(&[
+        "--explain",
+        "mac",
+        "--alg",
+        "nia1",
+        "--key",
+        &s(v, "key"),
+        "--count",
+        &format!("0x{}", s(v, "count")),
+        "--bearer",
+        &v["bearer"].to_string(),
+        "--dir",
+        dir(v),
+        "--bits",
+        &v["bits"].to_string(),
+        "--data",
+        &s(v, "message"),
+    ]);
+    let t = String::from_utf8_lossy(&o.stdout);
+    assert!(t.contains("f8000000 38a6f056 f8000000 38a6f056"), "{t}");
+    assert!(t.contains("z5 (OTP)"), "{t}");
+    // 128-EIA3 (direction 1, SAGE 5.4): the direction bit is XORed into IV[8] and IV[14]
+    let v = &sage("eia3")[2];
+    let o = run(&[
+        "--explain",
+        "mac",
+        "--alg",
+        "eia3",
+        "--key",
+        &s(v, "key"),
+        "--count",
+        &format!("0x{}", s(v, "count")),
+        "--bearer",
+        &v["bearer"].to_string(),
+        "--dir",
+        dir(v),
+        "--bits",
+        &v["bits"].to_string(),
+        "--data",
+        &s(v, "message"),
+    ]);
+    let t = String::from_utf8_lossy(&o.stdout);
+    assert!(t.contains("a94059da50000000294059da50008000"), "{t}");
 }

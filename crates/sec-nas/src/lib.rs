@@ -19,8 +19,7 @@
 //! | NIA0 / NEA0 | MAC is all zero and not checked, "ciphering" is the identity, replay protection is off, wrap-around is allowed (TS 33.501 D.1, TS 24.501 4.4.3.5) | same |
 //!
 //! Not implemented: the protection of the initial NAS message with the NAS message container (TS 24.501 4.4.6; the container's value
-//! part is ciphered with [`protect::cipher_container`]); the choice of which messages may arrive unprotected (4.4.4.2, 4.4.4.3); SNOW 3G and ZUC
-//! (the algorithms of `sec-ciphers` are missing, so those algorithm numbers return an error).
+//! part is ciphered with [`protect::cipher_container`]); the choice of which messages may arrive unprotected (4.4.4.2, 4.4.4.3).
 //!
 //! **verify**: TS 24.301 and TS 24.007 are not in the local specification folder. The EPS layout, the PD value `0x7`, the EPD values
 //! `0x7E` (5GMM) and `0x2E` (5GSM) and the EPS SERVICE REQUEST format are from memory of those documents and checked only by the

@@ -610,38 +610,42 @@ fn non_ngap_and_odd_packets_are_ignored() {
 }
 
 #[test]
-fn snow3g_contexts_are_reported_as_unsupported_not_failed() {
-    let keys = Keys {
-        int_alg: IntegrityAlg::Null,
-        enc_alg: CipherAlg::Snow3g,
-        ..keys()
-    };
-    // integrity NIA0 (MAC not checked) with ciphering NEA1 (SNOW 3G): the cipher is the part that is missing
-    let nas = protect(
-        Generation::Nr,
-        &Keys {
-            enc_alg: CipherAlg::Null,
-            ..keys.clone()
-        },
-        Connection::ThreeGpp,
-        Direction::Uplink,
-        NasCount::default(),
-        HeaderType::IntegrityProtectedAndCiphered,
-        &[0x7E, 0, 0x43],
-    )
-    .unwrap();
-    let f = frame(&[data_chunk(1, FLAG_BEGIN | FLAG_END, &uplink_with(nas))]);
-    let toml = format!(
-        "[[context]]\nknas_int = \"{}\"\nknas_enc = \"{}\"\nint_alg = 0\nenc_alg = 1\n",
-        hex::encode(&[1; 16]),
-        hex::encode(&[2; 16])
-    );
-    let mut cap = Capture::parse(&classic_file(&[f])).unwrap();
-    let (n, findings) = analyse(&mut cap, &KeyConfig::parse(&toml).unwrap(), true);
-    assert_eq!((n.verified, n.mac_failed, n.patched_packets), (0, 0, 0));
-    assert!(
-        matches!(findings[0].outcome, Outcome::Unsupported(_)),
-        "{:?}",
-        findings[0].outcome
-    );
+fn snow3g_and_zuc_contexts_verify_and_decipher_like_aes() {
+    for (alg, number) in [
+        (CipherAlg::Snow3g, 1u8),
+        (CipherAlg::Aes, 2),
+        (CipherAlg::Zuc, 3),
+    ] {
+        let int_alg = IntegrityAlg::from_number(number).unwrap();
+        let keys = Keys {
+            int_alg,
+            enc_alg: alg,
+            ..keys()
+        };
+        let plain = [0x7E, 0, 0x43, 0x55];
+        let nas = protect(
+            Generation::Nr,
+            &keys,
+            Connection::ThreeGpp,
+            Direction::Uplink,
+            NasCount::default(),
+            HeaderType::IntegrityProtectedAndCiphered,
+            &plain,
+        )
+        .unwrap();
+        let f = frame(&[data_chunk(1, FLAG_BEGIN | FLAG_END, &uplink_with(nas))]);
+        let toml = format!(
+            "[[context]]\nknas_int = \"{}\"\nknas_enc = \"{}\"\nint_alg = {number}\nenc_alg = {number}\n",
+            hex::encode(&[0x11; 16]),
+            hex::encode(&[0x22; 16])
+        );
+        let mut cap = Capture::parse(&classic_file(&[f])).unwrap();
+        let (n, findings) = analyse(&mut cap, &KeyConfig::parse(&toml).unwrap(), true);
+        assert_eq!((n.verified, n.mac_failed), (1, 0), "algorithm {number}");
+        assert_eq!(
+            findings[0].plain.as_deref(),
+            Some(&plain[..]),
+            "algorithm {number}"
+        );
+    }
 }

@@ -22,7 +22,7 @@ pub enum Error {
     /// A parameter outside its range.
     #[error("invalid parameter: {0}")]
     InvalidParameter(&'static str),
-    /// An error of the cipher layer (for example SNOW 3G or ZUC, which are not implemented).
+    /// An error of the cipher layer (a BEARER above 31 or a data length that does not match its bit length).
     #[error(transparent)]
     Cipher(#[from] sec_ciphers::Error),
 }

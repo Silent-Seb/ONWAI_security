@@ -24,8 +24,8 @@ fn the_table_has_one_row_per_suite_and_exits_zero() {
     }
     assert!(t.contains("0 fail"), "{t}");
     assert!(
-        t.contains("7 skipped"),
-        "the SNOW 3G sets are reported as skipped, not as passed:\n{t}"
+        t.contains("0 skipped"),
+        "every vector runs, nothing is skipped:\n{t}"
     );
     assert!(!t.contains("FAIL"));
 }
@@ -37,10 +37,14 @@ fn json_has_counts_and_per_suite_objects() {
     let v: Value = serde_json::from_slice(&o.stdout).unwrap();
     assert_eq!(v["counts"]["fail"], 0);
     assert!(v["counts"]["pass"].as_u64().unwrap() >= 700);
-    assert_eq!(v["counts"]["skipped"], 7);
+    assert_eq!(v["counts"]["skipped"], 0);
     let suites = v["suites"].as_object().unwrap();
     assert_eq!(suites.len(), sec_tool::selftest::SUITES.len());
-    assert_eq!(suites["ciphers"]["skipped"], 7);
+    assert_eq!(suites["ciphers"]["skipped"], 0);
+    assert_eq!(suites["sage"]["fail"], 0);
+    // 4 SNOW 3G + 5 UEA2 + 6 UIA2 + 4 ZUC + 5 EEA3 + 5 EIA3 sets of the SAGE data
+    assert_eq!(suites["sage"]["pass"], 29);
+    assert_eq!(suites["snow-zuc"]["pass"], 80);
     assert_eq!(suites["nas"]["fail"], 0);
     assert!(suites["5gs"]["source"].as_str().unwrap().contains("oracle"));
 }
@@ -66,7 +70,7 @@ fn explain_lists_every_check() {
         "--suite",
         "suci-spec",
         "--suite",
-        "ciphers",
+        "sage",
     ]);
     let t = String::from_utf8(o.stdout).unwrap();
     assert!(
@@ -74,7 +78,7 @@ fn explain_lists_every_check() {
         "{t}"
     );
     assert!(
-        t.contains("skipped ciphers") && t.contains("SNOW 3G"),
+        t.contains("ok sage") && t.contains("UIA2") && t.contains("EIA3"),
         "{t}"
     );
 }

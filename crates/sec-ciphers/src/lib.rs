@@ -6,9 +6,9 @@
 //! | n | cipher | integrity | based on | status |
 //! |---|---|---|---|---|
 //! | 0 | EEA0 / NEA0 | EIA0 / NIA0 | null | done (no protection, see below) |
-//! | 1 | 128-EEA1 / NEA1 | 128-EIA1 / NIA1 | SNOW 3G | **not implemented** (needs TS 35.215-217, ETSI SAGE) |
+//! | 1 | 128-EEA1 / NEA1 | 128-EIA1 / NIA1 | SNOW 3G | done (from the ETSI SAGE UEA2/UIA2 documents) |
 //! | 2 | 128-EEA2 / NEA2 | 128-EIA2 / NIA2 | AES-128 CTR / CMAC | done |
-//! | 3 | 128-EEA3 / NEA3 | 128-EIA3 / NIA3 | ZUC | **not implemented** (needs TS 35.221-223, ETSI SAGE) |
+//! | 3 | 128-EEA3 / NEA3 | 128-EIA3 / NIA3 | ZUC | done (from the ETSI SAGE 128-EEA3/EIA3 documents) |
 //!
 //! All inputs are the ones of B.1.1 / B.2.1: a 128-bit KEY, a 32-bit COUNT, a 5-bit BEARER, the DIRECTION bit (0 uplink, 1
 //! downlink) and the data. **Lengths are in bits**: the algorithms accept messages that are not a multiple of 8 bits, and the
@@ -32,11 +32,27 @@
 //!
 //! **Security notes.** Algorithm 0 provides no protection and exists for the cases the specifications allow (unauthenticated
 //! emergency sessions). The AES code is built on the RustCrypto `aes` crate; the 3GPP framing (counter block, CMAC input) is
-//! written here from the specification and checked against TS 33.401 Annex C.
+//! written here from the specification and checked against TS 33.401 Annex C. SNOW 3G and ZUC are written here from the ETSI SAGE
+//! specifications (TS 35.215-217 and 35.221-223 only point to them) and checked against the SAGE implementors' test data and
+//! TS 33.401 Annex C. They use table-lookup S-boxes and are **not constant time** with respect to the key; this is acceptable for
+//! bulk keystream generation by the specifications' own reference programs, but do not expose them to a local attacker who can
+//! time or observe cache behaviour on the key. The inputs of 128-EIA1 are mapped as TS 33.401 B.2.2 says (`FRESH = BEARER ‖ 0²⁷`).
 #![forbid(unsafe_code)]
 
 mod aes;
 mod error;
+mod snow3g;
+mod tables;
+mod zuc;
+
+/// The SNOW 3G and ZUC building blocks with the inputs their ETSI SAGE specifications name (for test data and 3G uses).
+/// The 4G/5G algorithms are reached through [`cipher`], [`keystream`] and [`mac`].
+pub mod sage {
+    pub use crate::snow3g::{
+        key_words as snow3g_key_words, keystream as snow3g_keystream, uea2_iv, uia2, uia2_iv,
+    };
+    pub use crate::zuc::{eea3_iv, eia3_iv, keystream as zuc_keystream};
+}
 
 use std::fmt;
 
@@ -218,7 +234,8 @@ pub fn keystream(
     match alg {
         CipherAlg::Null => Ok(Zeroizing::new(vec![0; bits.div_ceil(8)])),
         CipherAlg::Aes => Ok(aes::eea2_keystream(key, params, bits)),
-        CipherAlg::Snow3g | CipherAlg::Zuc => Err(Error::CipherNotImplemented(alg)),
+        CipherAlg::Snow3g => Ok(snow3g::eea1_keystream(key, params, bits)),
+        CipherAlg::Zuc => Ok(zuc::eea3_keystream(key, params, bits)),
     }
 }
 
@@ -256,7 +273,8 @@ pub fn mac(
     match alg {
         IntegrityAlg::Null => Ok([0; 4]),
         IntegrityAlg::Aes => Ok(aes::eia2_mac(key, params, message, bits)),
-        IntegrityAlg::Snow3g | IntegrityAlg::Zuc => Err(Error::IntegrityNotImplemented(alg)),
+        IntegrityAlg::Snow3g => Ok(snow3g::eia1_mac(key, params, message, bits)),
+        IntegrityAlg::Zuc => Ok(zuc::eia3_mac(key, params, message, bits)),
     }
 }
 

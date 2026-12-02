@@ -1,7 +1,5 @@
 //! Errors of `sec-ciphers`.
 
-use crate::{CipherAlg, IntegrityAlg};
-
 /// Errors of the cipher and integrity functions.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 #[non_exhaustive]
@@ -22,10 +20,4 @@ pub enum Error {
     /// The algorithm number is not 0..=3.
     #[error("unknown algorithm number {0} (0..=3)")]
     UnknownAlgorithm(u8),
-    /// The ciphering algorithm is defined but not implemented yet (SNOW 3G, ZUC).
-    #[error("{0} is not implemented yet (needs the ETSI SAGE specification, see docs/specs.md)")]
-    CipherNotImplemented(CipherAlg),
-    /// The integrity algorithm is defined but not implemented yet (SNOW 3G, ZUC).
-    #[error("{0} is not implemented yet (needs the ETSI SAGE specification, see docs/specs.md)")]
-    IntegrityNotImplemented(IntegrityAlg),
 }

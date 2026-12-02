@@ -5,8 +5,8 @@
 //! * **spec**: copied from a 3GPP test-data clause or an RFC appendix (TS 33.501 C.4, TS 33.401 Annex C, TS 35.207/208/233, RFC 5448 Appendix C),
 //! * **oracle**: produced by an independent implementation in `tools/*.py` that shares no code with the Rust (the file says which).
 //!
-//! A check can pass, fail, or be **skipped** when it needs something that is not implemented (the SNOW 3G test sets of TS 33.401 Annex C).
-//! A skipped check is never counted as a pass.
+//! A check can pass, fail, or be **skipped** when it needs something that is not implemented. A skipped check is never counted as a
+//! pass. Nothing is skipped at present (the SNOW 3G and ZUC sets ran as skipped until those algorithms were written).
 
 use std::fmt::Debug;
 
@@ -78,6 +78,8 @@ impl Suite {
         });
     }
 
+    /// Records a check that cannot run yet. Nothing uses it at present; the tests keep the reporting path alive.
+    #[cfg(test)]
     fn skip(&mut self, id: impl Into<String>, reason: &'static str) {
         self.checks.push(Check {
             id: id.into(),
@@ -111,6 +113,8 @@ pub const SUITES: &[&str] = &[
     "milenage",
     "tuak",
     "ciphers",
+    "sage",
+    "snow-zuc",
     "eps",
     "5gs",
     "eap-rfc",
@@ -140,6 +144,8 @@ fn run_suite_inner(name: &str) -> Option<Suite> {
         "milenage" => core_suites::milenage(),
         "tuak" => core_suites::tuak(),
         "ciphers" => core_suites::ciphers(),
+        "sage" => core_suites::sage(),
+        "snow-zuc" => core_suites::snow_zuc(),
         "eps" => annex::eps(),
         "5gs" => annex::five_gs(),
         "eap-rfc" => core_suites::eap_rfc(),
@@ -241,6 +247,15 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_skipped_check_is_counted_apart_from_passes_and_failures() {
+        let mut s = Suite::new("demo", "demo", "demo");
+        s.check("ok", || Ok(()));
+        s.check("bad", || Err("no".into()));
+        s.skip("later", "not implemented");
+        assert_eq!((s.passed(), s.failed(), s.skipped()), (1, 1, 1));
+    }
+
+    #[test]
     fn every_suite_passes() {
         for s in run_all() {
             assert_eq!(
@@ -258,18 +273,13 @@ mod tests {
     }
 
     #[test]
-    fn only_the_snow3g_sets_are_skipped() {
+    fn nothing_is_skipped() {
         let skipped: Vec<_> = run_all()
             .into_iter()
-            .flat_map(|s| s.checks.into_iter().map(move |c| (s.name, c)))
-            .filter(|(_, c)| matches!(c.outcome, Outcome::Skip(_)))
+            .flat_map(|s| s.checks.into_iter().map(move |c| (s.name, c.id, c.outcome)))
+            .filter(|(_, _, o)| matches!(o, Outcome::Skip(_)))
             .collect();
-        assert_eq!(skipped.len(), 7);
-        assert!(
-            skipped
-                .iter()
-                .all(|(n, c)| *n == "ciphers" && c.id.starts_with("EIA1"))
-        );
+        assert!(skipped.is_empty(), "{skipped:?}");
     }
 
     #[test]

@@ -20,5 +20,5 @@ non-3GPP (TS 33.402): CK', IK' (A.2, FC 0x20; P0 = access network identity) ─ 
   a mapped context uses the uplink COUNT 2³²−1 for its KeNB.
 * **Truncation**: algorithm keys are the 128 *least* significant bits of the KDF output; CK', IK' are the most / least significant 128 bits.
 * **Roles**: `sec_eps::aka::{Hss, Ue}` and `check_res` for the MME; `AsKeyChain` is the eNB / MME / UE view of KeNB, NH and NCC.
-* **Algorithms**: EEA/EIA 0 (null) and 2 (AES) are implemented; 1 (SNOW 3G) and 3 (ZUC) need the ETSI SAGE documents.
+* **Algorithms**: EEA/EIA 0 (null), 1 (SNOW 3G), 2 (AES) and 3 (ZUC) are implemented (`sec-ciphers`).
 * **CLI**: `onwai-sec eps …`, `onwai-sec chain --gen 4g`, `onwai-sec eap …`; example `cargo run -p sec-eps --example full_4g_eps`.

@@ -14,3 +14,6 @@
 /fuzz/corpus/
 /fuzz/artifacts/
 /fuzz/Cargo.lock
+
+# Python bytecode of the tools
+__pycache__/

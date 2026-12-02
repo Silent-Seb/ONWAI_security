@@ -67,7 +67,6 @@ fn describe_outcome(o: &Outcome) -> String {
         Outcome::NoContextYet => {
             "protected, no SECURITY MODE COMMAND seen yet (algorithms unknown)".to_owned()
         }
-        Outcome::Unsupported(e) => format!("not supported: {e}"),
         Outcome::Malformed(e) => format!("malformed: {e}"),
     }
 }

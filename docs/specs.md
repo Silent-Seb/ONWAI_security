@@ -22,12 +22,10 @@ Local folder: `/home/sebastian/workspace/specs/TS_spec/` (not vendored here; see
 
 These six documents contain only a cover, a scope and the sentence "The technical provisions of the current document are contained in
 the SAGE Specification" (ETSI SAGE: "UEA2 & UIA2, Document 2: SNOW 3G specification" v1.1, and the ZUC / EEA3 & EIA3 specification).
-The algorithms and their test data are therefore **not** available in the 3GPP archive. The SAGE documents are published by ETSI / GSMA
-under licensing conditions; an automated download from the GSMA site was refused (HTTP 403), so they have to be supplied by hand.
-Until they are, SNOW 3G (128-EEA1/NEA1, 128-EIA1/NIA1) and ZUC (128-EEA3/NEA3, 128-EIA3/NIA3) are not implemented: `sec-ciphers` returns
-`Error::CipherNotImplemented` / `IntegrityNotImplemented` for them and `onwai-sec` exits with code 1; see README step 4.
-TS 33.401 Annex C has no EEA1 data (it points to UEA2 in TS 35.217) and no data for EEA3/EIA3 (TS 35.223).
-TS 33.401 Annex C contains test data for 128-EEA2, 128-EIA2 and 128-EIA1 only.
+The algorithms and their test data are therefore **not** in the 3GPP archive; they are in the ETSI SAGE documents listed in the last section of this
+file, which the repository's SNOW 3G and ZUC code is written from.
+TS 33.401 Annex C has no EEA1 data (it points to UEA2) and no data for EEA3/EIA3; it contains test data for 128-EEA2, 128-EIA2 and 128-EIA1 only.
+The EEA1 / EEA3 / EIA3 test data is the SAGE Document 3 data in `vectors/sage.json`.
 
 ## SUCI (step 9)
 
@@ -62,3 +60,35 @@ the SERVICE REQUEST format, which octets its short MAC covers) and TS 24.007 (th
 TS 33.535 (`33535-j00.docx`, local): clause 5.1 and 6.1 (hierarchy, A-KID), Annex A.2-A.4 (FC 0x80-0x82), Annex D.3.5 (the CBOR A-KID); TS 33.220 Annex H
 (Ua security protocol identifiers) for the `AF_ID`. The textual NAI form of the A-KID (TS 29.535, TS 23.003) is not local and not implemented; the
 home network identifier is a caller-supplied string.
+
+## ETSI SAGE documents (downloaded 2026-12-02)
+
+The documents the TS 35.215-217 and 35.221-223 stubs point to are now in the spec folder (from the GSMA-hosted ETSI/SAGE publications; the site refuses
+requests without a browser `User-Agent`, which is why the first attempt returned HTTP 403):
+
+| file | document |
+|---|---|
+| `SAGE-SNOW3G-Doc2-spec-v1.1.pdf` | UEA2 & UIA2, Document 2: SNOW 3G specification, v1.1 (6 Sep 2006) |
+| `SAGE-UEA2-UIA2-Doc1-spec-v2.1.pdf` | UEA2 & UIA2, Document 1: UEA2 and UIA2 specification, v2.1 (16 Mar 2009) |
+| `SAGE-UEA2-UIA2-Doc3-test-data-v1.1.pdf` | UEA2 & UIA2, Document 3: implementors' test data, v1.1 (25 Oct 2012) |
+| `SAGE-ZUC-Doc2-spec-v1.6.pdf` | 128-EEA3 & 128-EIA3, Document 2: ZUC specification, v1.6 (28 Jun 2011) |
+| `SAGE-EEA3-EIA3-Doc1-spec-v1.8.pdf` | 128-EEA3 & 128-EIA3, Document 1: algorithm specification, v1.8 (24 Jan 2019) |
+| `SAGE-EEA3-EIA3-Doc3-test-data-v1.1.pdf` | 128-EEA3 & 128-EIA3, Document 3: implementor's test data, v1.1 (4 Jan 2011) |
+
+SNOW 3G (128-EEA1/NEA1, 128-EIA1/NIA1) and ZUC (128-EEA3/NEA3, 128-EIA3/NIA3) in `sec-ciphers` are written from these texts (not from memory, not from the
+C listings they contain) and pass all of their implementors' test data (`vectors/sage.json`, copied by `tools/extract_sage_vectors.py`) and the seven EIA1 sets of
+TS 33.401 Annex C. The S-box tables of `crates/sec-ciphers/src/tables.rs` are generated from the text by `tools/extract_sage_tables.py`. Where the documents are
+used for what:
+
+| rule | document and clause |
+|---|---|
+| SNOW 3G LFSR, FSM, S1/S2, MULα/DIVα, initialisation and keystream | SNOW 3G Doc 2, clauses 3 and 4; tables 1 and 2 (clause 5) |
+| 128-EEA1 / NEA1 (= UEA2): key octet order, IV from COUNT, BEARER, DIRECTION | UEA2/UIA2 Doc 1, clause 3; TS 33.401 B.1.2 |
+| 128-EIA1 / NIA1 (= UIA2): IV, MUL/EVAL over GF(2⁶⁴), MAC-I; FRESH = BEARER ‖ 0²⁷ | UEA2/UIA2 Doc 1, clause 4; TS 33.401 B.2.2 |
+| ZUC LFSR (GF(2³¹−1)), bit reorganisation, F, S0/S1, key loading, initialisation | ZUC Doc 2, clause 3 |
+| 128-EEA3 / NEA3 and 128-EIA3 / NIA3: IVs, keystream length, MAC | EEA3/EIA3 Doc 1, clauses 3 and 4 |
+
+Findings while reading: the SNOW 3G document's example `MULx(0x69, 0x1B) = 0xC2` contradicts its own rule (the top bit of 0x69 is 0, so the result is 0xD2; the
+second example and all test data agree with the rule); in UEA2 test set 5 the printed plaintext is one hex digit short, so the vector uses the keystream and the
+printed enc/dec column. In the SNOW 3G test sets the key words are listed as K0..K3 in the order of the printed octets, while UEA2/UIA2 put the first four octets
+of CK/IK into K3 (the library does the UEA2/UIA2 mapping; `sec_ciphers::sage::snow3g_keystream` takes the SNOW 3G form).

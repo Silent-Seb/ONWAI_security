@@ -27,8 +27,8 @@ keys on shared machines or untrusted pages.
   types wipe *their own* storage; the language gives no stronger guarantee, and the code does not pretend to. Do not rely on this library to protect keys against an attacker who can read
   the process memory.
 * **Timing.** AES, HMAC, SHA-256, X25519 and P-256 are the RustCrypto implementations. The Keccak-f[1600] permutation of TUAK is written here with rotations and XORs only (no table
-  lookups, no data-dependent branches). SNOW 3G and ZUC are not implemented; when they are, their table lookups are not constant time (documented in the plan; acceptable for key streams,
-  not for key handling). X9.63 and the key schedules work on public lengths.
+  lookups, no data-dependent branches). SNOW 3G and ZUC (written here from the ETSI SAGE documents) use table-lookup S-boxes (SR, SQ, ZUC S0/S1) and are **not constant time** with respect to the key;
+  acceptable for bulk key streams, as in their reference programs, but not against a local attacker who can observe cache timing. The UIA2 polynomial multiplication uses masks, not branches on key stream bits. X9.63 and the key schedules work on public lengths.
 * **Low-order points.** ECIES profile A rejects an all-zero X25519 shared secret (low-order public key) on both sides; profile B rejects off-curve and uncompressed ephemeral keys.
 * **Unauthenticated fields.** The clear fields of a SUCI (routing indicator, key identifier, home network identifier) are not covered by the ECIES MAC (SharedInfo2 is empty, as Annex C
   fixes), so they can be changed in transit without failing de-concealment; a test documents this.
