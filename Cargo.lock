@@ -602,6 +602,13 @@ dependencies = [
 [[package]]
 name = "sec-nas"
 version = "0.0.1"
+dependencies = [
+ "sec-ciphers",
+ "sec-core",
+ "serde_json",
+ "thiserror",
+ "zeroize",
+]
 
 [[package]]
 name = "sec-suci"
@@ -630,6 +637,7 @@ dependencies = [
  "sec-ciphers",
  "sec-core",
  "sec-eps",
+ "sec-nas",
  "sec-suci",
  "serde_json",
  "subtle",

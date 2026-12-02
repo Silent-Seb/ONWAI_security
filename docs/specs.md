@@ -50,3 +50,9 @@ are not local: marked **verify**.
 TS 33.501 clauses 7, 7A, 7B and Annex A.9, A.22 are local. RFC 7296 (IKEv2, AUTH computation 2.15 and 2.16) and RFC 3748 (expanded EAP type) are
 not vendored. TS 24.502 (EAP-5G packet format, Message-Id values, AN-Parameters and NAS-PDU extensions) is not local, so EAP-5G is implemented as an
 envelope only; **if you supply TS 24.502 the message names and extensions can be added**. See `docs/n3gpp.md`.
+
+## NAS security (step 12)
+
+Local: TS 24.501 4.4.3 (COUNT, replay, integrity, ciphering), 4.4.4 (integrity of signalling), 4.4.6, 9.1.1 (formats), 9.3 (security header types), 9.7 (message types),
+TS 33.501 6.4.3-6.4.5, D.2/D.3, TS 33.401 8.1, 8.2 (BEARER 0 for EPS NAS, the 16-bit short MAC of the SERVICE REQUEST). Not local, **verify**: TS 24.301 (the EPS layout,
+the SERVICE REQUEST format, which octets its short MAC covers) and TS 24.007 (the protocol discriminator and EPD values). If you supply TS 24.301 these can be checked.

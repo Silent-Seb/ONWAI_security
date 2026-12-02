@@ -53,6 +53,9 @@ enum Command {
     /// Non-3GPP access (TS 33.501 clauses 7, 7A, 7B): KN3IWF, KTNGF, KTWIF, KWAGF, KTIPSec, KTNAP, KFT, the IKEv2 AUTH value, EAP-5G envelope.
     #[command(subcommand)]
     N3gpp(cmd::n3gpp::N3gppCommand),
+    /// Security protected NAS messages: decode the header, verify the MAC and decipher, or build one (4G and 5G).
+    #[command(subcommand)]
+    Nas(cmd::nas::NasCommand),
     /// SUCI concealment and de-concealment: null scheme and ECIES profiles A and B (TS 33.501 clause 6.12, Annex C).
     #[command(subcommand)]
     Suci(cmd::suci::SuciCommand),
@@ -76,6 +79,7 @@ fn main() {
         Command::Eap(c) => cmd::eap::run(c, cli.explain),
         Command::Mobility(c) => cmd::mobility::run(c, cli.explain),
         Command::N3gpp(c) => cmd::n3gpp::run(c, cli.explain),
+        Command::Nas(c) => cmd::nas::run(c, cli.explain),
         Command::Suci(c) => cmd::suci::run(c, cli.explain),
         Command::Chain(a) => cmd::eps::run_chain(a, cli.explain),
         Command::Cipher(a) => cmd::cipher::run_cipher(a, cli.explain),
