@@ -16,7 +16,7 @@ const el = (tag, attrs = {}, ...children) => {
 
 const TITLES = {
   kdf: 'KDF', milenage: 'Milenage', tuak: 'TUAK', aka: 'AKA', eps: '4G keys', '5g': '5G keys', eap: "EAP-AKA'", mobility: 'Mobility',
-  n3gpp: 'Non-3GPP', nas: 'NAS', suci: 'SUCI', selftest: 'Self-test', chain: 'Key chain', cipher: 'Cipher', mac: 'MAC',
+  n3gpp: 'Non-3GPP', akma: 'AKMA', nas: 'NAS', suci: 'SUCI', selftest: 'Self-test', chain: 'Key chain', cipher: 'Cipher', mac: 'MAC',
 };
 
 let spec, examples;

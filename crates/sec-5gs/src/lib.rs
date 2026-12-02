@@ -4,6 +4,7 @@
 //! * [`annex_a`]: every key derivation of TS 33.501 Annex A (FC 0x69-0x79, 0x7B-0x7D, 0x83, 0x84) as a typed function with an
 //!   `*_input` companion returning the exact KDF input.
 //! * [`keys`]: one type per key of the hierarchy (KAUSF, KSEAF, KAMF, KgNB, NH, KN3IWF, …).
+//! * [`akma`]: AKMA (TS 33.535): KAKMA, A-TID and the A-KID from KAUSF, KAF per application function, the AAnF.
 //! * [`aka5g`]: 5G AKA with the ARPF, AUSF, SEAF and UE roles and its failure branches.
 //! * [`eap_aka_prime`]: EAP-AKA' with the 5G profile (serving network name, SUPI identity, KAUSF from EMSK) and the AUSF and UE roles.
 //! * [`hierarchy`]: the AMF / UE view of the KgNB, NH and NCC chain for handover.
@@ -31,6 +32,7 @@
 #![forbid(unsafe_code)]
 
 pub mod aka5g;
+pub mod akma;
 pub mod annex_a;
 pub mod eap_aka_prime;
 mod error;

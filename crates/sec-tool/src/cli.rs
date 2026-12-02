@@ -42,6 +42,9 @@ pub enum Command {
     /// Authentication vectors, AUTN checks, AUTS and re-synchronisation (TS 33.102 §6.3).
     #[command(subcommand)]
     Aka(cmd::aka::AkaCommand),
+    /// AKMA (TS 33.535): KAKMA, A-TID and the A-KID from KAUSF, KAF per application function.
+    #[command(subcommand)]
+    Akma(cmd::akma::AkmaCommand),
     /// 4G key derivations of TS 33.401 Annex A (KASME, KeNB, NH, KeNB*, algorithm keys, mobility keys).
     #[command(subcommand)]
     Eps(cmd::eps::EpsCommand),
@@ -118,6 +121,7 @@ where
         Command::Milenage(a) => cmd::milenage::run(a, cli.explain),
         Command::Tuak(a) => cmd::tuak::run(a, cli.explain),
         Command::Aka(c) => cmd::aka::run(c),
+        Command::Akma(c) => cmd::akma::run(c, cli.explain),
         Command::Eps(c) => cmd::eps::run(c, cli.explain),
         Command::G5(c) => cmd::g5::run(c, cli.explain),
         Command::Eap(c) => cmd::eap::run(c, cli.explain),

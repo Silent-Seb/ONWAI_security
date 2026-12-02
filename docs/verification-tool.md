@@ -23,6 +23,7 @@ explicit inputs and shows the intermediate values, so a mismatch with a core imp
 | `eps …` | every Annex A derivation of 4G: `kasme`, `kenb`, `nh`, `kenb-star`, `alg-key`, `nas-keys`, `as-keys`, `ck-ik-*`, `nas-token`, `s-kenb`, … | TS 33.401 A |
 | `5g …` | every Annex A derivation of 5G: `kausf`, `res-star`, `kseaf`, `kamf`, `nas-keys`, `kgnb`, `nh`, `kng-ran-star`, `kamf-prime`, `sor-mac`, `upu-mac`, `kiab`, … | TS 33.501 A |
 | `eap keys\|decode\|run\|kausf\|wlcp-key\|emergency-msk` | EAP-AKA': keys, packet decode with AT_MAC check, a whole exchange | RFC 5448, TS 33.402 A.2-A.4, 33.501 F |
+| `akma anchor\|kaf\|akid` | AKMA: KAKMA, A-TID, A-KID (CBOR) from KAUSF and the SUPI, KAF per application function | TS 33.535 |
 | `suci conceal\|deconceal\|decode\|keygen\|x963` | SUCI: null, profiles A and B; binary, `suci-0-…` and NAI forms | TS 33.501 C |
 | `mobility n2\|register\|to-eps\|to-5g\|container` | handover and interworking key handling, NAS transparent containers with MAC check | TS 33.501 6.9, 8.x |
 | `n3gpp keys\|ike-auth\|aun3-pmk\|eap5g` | non-3GPP access keys, the IKEv2 AUTH value | TS 33.501 7, 7A, 7B |

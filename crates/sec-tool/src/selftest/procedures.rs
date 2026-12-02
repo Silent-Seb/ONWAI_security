@@ -704,3 +704,83 @@ pub(super) fn nas() -> Suite {
     }
     s
 }
+
+// ---------------------------------------------------------------- AKMA
+
+pub(super) fn akma() -> Suite {
+    use sec_5gs::{
+        Supi,
+        akma::{AKid, ATid, UaProtocol, a_tid, af_id, derive_anchor, kaf, kakma},
+    };
+    let mut s = Suite::new(
+        "akma",
+        "AKMA: KAKMA, A-TID, A-KID (CBOR), KAF with the KDF strings",
+        "oracle tools/gen_akma_vectors.py",
+    );
+    let d = doc(vectors!("akma.json"));
+    for (i, c) in cases(&d, "cases").into_iter().enumerate() {
+        s.check(
+            format!(
+                "AKMA {i} ({} {})",
+                text(c, "supi").unwrap_or("?"),
+                text(c, "ua").unwrap_or("?")
+            ),
+            || {
+                let kausf = Kausf::new(h32(c, "kausf")?);
+                let supi = Supi::parse(text(c, "supi")?).map_err(err)?;
+                same_hex(
+                    "S of KAKMA",
+                    &sec_5gs::akma::kakma_input(&supi).s().map_err(err)?,
+                    text(c, "s_kakma")?,
+                )?;
+                same(
+                    "KAKMA",
+                    kakma(&kausf, &supi).to_hex().as_str(),
+                    text(c, "kakma")?,
+                )?;
+                same(
+                    "A-TID",
+                    a_tid(&kausf, &supi).to_hex().as_str(),
+                    text(c, "a_tid")?,
+                )?;
+                let ua = UaProtocol::parse(text(c, "ua")?).map_err(err)?;
+                let afid = af_id(text(c, "fqdn")?, ua);
+                same_hex("AF_ID", &afid, text(c, "af_id")?)?;
+                let m = derive_anchor(&kausf, &supi, text(c, "rid")?, text(c, "hplmn")?);
+                same(
+                    "KAF",
+                    kaf(&m.kakma, &afid).to_hex().as_str(),
+                    text(c, "kaf")?,
+                )?;
+                same_hex("A-KID", &m.a_kid.to_cbor(), text(c, "a_kid_cbor")?)?;
+                same(
+                    "A-KID parsed",
+                    AKid::from_cbor(&bytes(c, "a_kid_cbor")?).map_err(err)?,
+                    m.a_kid,
+                )
+            },
+        );
+    }
+    for (i, c) in cases(&d, "cbor").into_iter().enumerate() {
+        s.check(
+            format!(
+                "A-KID CBOR {i} (RID of {} octets)",
+                text(c, "rid").map_or(0, str::len)
+            ),
+            || {
+                let k = AKid {
+                    rid: text(c, "rid")?.to_owned(),
+                    a_tid: ATid(arr(c, "a_tid")?),
+                    hplmn_id: text(c, "hplmn")?.to_owned(),
+                };
+                same_hex("CBOR", &k.to_cbor(), text(c, "cbor")?)?;
+                same(
+                    "parsed",
+                    AKid::from_cbor(&bytes(c, "cbor")?).map_err(err)?,
+                    k,
+                )
+            },
+        );
+    }
+    s
+}

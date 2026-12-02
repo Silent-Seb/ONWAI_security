@@ -56,3 +56,9 @@ envelope only; **if you supply TS 24.502 the message names and extensions can be
 Local: TS 24.501 4.4.3 (COUNT, replay, integrity, ciphering), 4.4.4 (integrity of signalling), 4.4.6, 9.1.1 (formats), 9.3 (security header types), 9.7 (message types),
 TS 33.501 6.4.3-6.4.5, D.2/D.3, TS 33.401 8.1, 8.2 (BEARER 0 for EPS NAS, the 16-bit short MAC of the SERVICE REQUEST). Not local, **verify**: TS 24.301 (the EPS layout,
 the SERVICE REQUEST format, which octets its short MAC covers) and TS 24.007 (the protocol discriminator and EPD values). If you supply TS 24.301 these can be checked.
+
+## AKMA (step 17)
+
+TS 33.535 (`33535-j00.docx`, local): clause 5.1 and 6.1 (hierarchy, A-KID), Annex A.2-A.4 (FC 0x80-0x82), Annex D.3.5 (the CBOR A-KID); TS 33.220 Annex H
+(Ua security protocol identifiers) for the `AF_ID`. The textual NAI form of the A-KID (TS 29.535, TS 23.003) is not local and not implemented; the
+home network identifier is a caller-supplied string.

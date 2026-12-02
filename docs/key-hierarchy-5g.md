@@ -11,7 +11,8 @@ K ──► CK, IK ──A.2 (FC 0x6A, SNN, SQN⊕AK)──► KAUSF ──A.6 (
                                                                                                                    ├─A.13 (0x72) ──► KAMF' (horizontal derivation, AMF change)
                                                                                                                    ├─A.14 (0x73/0x74) ──► K'ASME (mapping to EPS);  A.15 (0x75/0x76): KASME ──► KAMF'
                                                                                                                    └─A.21 (0x7D) ──► KASME for SRVCC
-KAUSF ─┬─A.17/A.18 (0x77/0x78)──► SoR-MAC-IAUSF, SoR-MAC-IUE      ─┬─ counters CounterSoR / CounterUPU (sor_upu)
+KAUSF ─┬─AKMA (TS 33.535): A.2 (0x80) KAKMA ─A.4 (0x82, AF_ID)─► KAF;  A.3 (0x81) A-TID ─► A-KID
+       ├─A.17/A.18 (0x77/0x78)──► SoR-MAC-IAUSF, SoR-MAC-IUE      ─┬─ counters CounterSoR / CounterUPU (sor_upu)
        └─A.19/A.20 (0x7B/0x7C)──► UPU-MAC-IAUSF, UPU-MAC-IUE      ─┘
 ```
 

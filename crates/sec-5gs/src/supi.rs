@@ -45,6 +45,13 @@ impl Supi {
         }
     }
 
+    /// The identifier text.
+    pub fn p0_text(&self) -> &str {
+        match self {
+            Self::Imsi(s) | Self::Nai(s) => s,
+        }
+    }
+
     /// The KDF parameter P0: the UTF-8 octets of the identifier text.
     pub fn p0(&self) -> &[u8] {
         match self {

@@ -120,6 +120,7 @@ pub const SUITES: &[&str] = &[
     "mobility",
     "n3gpp",
     "nas",
+    "akma",
     #[cfg(feature = "pcap-ngap")]
     "foreign-capture",
 ];
@@ -148,6 +149,7 @@ fn run_suite_inner(name: &str) -> Option<Suite> {
         "mobility" => procedures::mobility(),
         "n3gpp" => procedures::n3gpp(),
         "nas" => procedures::nas(),
+        "akma" => procedures::akma(),
         #[cfg(feature = "pcap-ngap")]
         "foreign-capture" => capture::foreign_capture(),
         _ => return None,

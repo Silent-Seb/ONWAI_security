@@ -16,7 +16,7 @@ sec-core ◄─ sec-aka ◄──┐                                       sec-t
 | `sec-aka` | Milenage, TUAK (Keccak-f[1600]), AuC vectors, AUTN, USIM-side checks, AUTS and re-synchronisation, SQN policies | `aes` |
 | `sec-ciphers` | 128-EEA/NEA and 128-EIA/NIA 0-3 as one engine (0 and 2 done; SNOW 3G and ZUC wait for the SAGE documents) | `aes` |
 | `sec-eps` | 4G: Annex A of TS 33.401, EPS AKA roles, the KeNB / NH chain, mobility and dual-connectivity keys, **EAP codec and EAP-AKA' (shared with 5G)**, TS 33.402 keys | `sec-aka sec-ciphers` |
-| `sec-5gs` | 5G: Annex A of TS 33.501, 5G AKA roles, EAP-AKA' profile, handover and registration-update key handling, 5G↔EPS mapping, NAS containers, SoR / UPU protection, non-3GPP keys, IKEv2 AUTH, KIAB | `sec-eps` |
+| `sec-5gs` | 5G: Annex A of TS 33.501, 5G AKA roles, EAP-AKA' profile, handover and registration-update key handling, 5G↔EPS mapping, NAS containers, SoR / UPU protection, non-3GPP keys, IKEv2 AUTH, KIAB, AKMA | `sec-eps` |
 | `sec-suci` | SUCI: null scheme, ECIES profiles A and B, X9.63 KDF, the three SUCI encodings | `x25519-dalek p256 aes ctr` |
 | `sec-nas` | NAS security header, NAS COUNT, protect / unprotect for EPS and 5GS | `sec-ciphers` |
 | `sec-tool` | the CLI as a library function (`cli::run`, `cli::describe`), the self-test, and (feature `pcap-ngap`) the pcap pipeline | all of the above, `clap` |
