@@ -14,5 +14,6 @@ pub mod nas;
 #[cfg(feature = "pcap-ngap")]
 pub mod pcap;
 pub mod selftest;
+pub mod sor_upu;
 pub mod suci;
 pub mod tuak;

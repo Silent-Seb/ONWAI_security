@@ -283,13 +283,42 @@ def self_check(sage, sr, sq, s0, s1):
         assert f"{m:08x}" == v["mac"], ("EIA3", v["id"])
 
 
-def main(snow_txt, zuc_txt, sage_json, out_path):
+def load_tables(snow_txt, zuc_txt):
+    """(SR, SQ, S0, S1) from the text of the SNOW 3G and ZUC specifications."""
     snow = open(snow_txt, encoding="utf8").read()
     zuc = open(zuc_txt, encoding="utf8").read()
     sr = tables.table(snow, "5.1.   The Rijndael S-box SR", "Table 1: Rijndael S-Box")
     sq = tables.table(snow, "5.2.   The S-box SQ", "Table 2: S-Box SQ")
     s0 = tables.table(zuc, "Table 3.1. The S-box S0", "Table 3.2. The S-box S1")
     s1 = tables.table(zuc, "Table 3.2. The S-box S1", "Note: The entries in the above S-boxes")
+    return sr, sq, s0, s1
+
+
+class Algorithms:
+    """Byte-oriented 128-EEA1/EIA1 and 128-EEA3/EIA3 over whole octets, for the other oracles (NAS)."""
+
+    def __init__(self, snow_txt, zuc_txt):
+        self.sr, self.sq, self.s0, self.s1 = load_tables(snow_txt, zuc_txt)
+
+    def eea(self, alg, key, count, bearer, direction, data):
+        bits = 8 * len(data)
+        if alg == 1:
+            words = eea1_keystream(self.sr, self.sq, key, count, bearer, direction, bits)
+        else:
+            words = zuc_words(self.s0, self.s1, key, eea3_iv(count, bearer, direction), (bits + 31) // 32)
+        return xor(data, ks_bytes(words, bits))
+
+    def eia(self, alg, key, count, bearer, direction, msg):
+        bits = 8 * len(msg)
+        if alg == 1:
+            m = uia2(self.sr, self.sq, key, count, bearer << 27, direction, msg, bits)
+        else:
+            m = eia3(self.s0, self.s1, key, count, bearer, direction, msg, bits)
+        return m.to_bytes(4, "big")
+
+
+def main(snow_txt, zuc_txt, sage_json, out_path):
+    sr, sq, s0, s1 = load_tables(snow_txt, zuc_txt)
     self_check(json.load(open(sage_json, encoding="utf8")), sr, sq, s0, s1)
 
     rnd = random.Random(0x5A6E_2026)

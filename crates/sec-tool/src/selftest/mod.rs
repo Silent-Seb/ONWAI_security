@@ -247,15 +247,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_skipped_check_is_counted_apart_from_passes_and_failures() {
-        let mut s = Suite::new("demo", "demo", "demo");
-        s.check("ok", || Ok(()));
-        s.check("bad", || Err("no".into()));
-        s.skip("later", "not implemented");
-        assert_eq!((s.passed(), s.failed(), s.skipped()), (1, 1, 1));
-    }
-
-    #[test]
     fn every_suite_passes() {
         for s in run_all() {
             assert_eq!(

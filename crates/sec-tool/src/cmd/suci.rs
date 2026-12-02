@@ -145,7 +145,7 @@ pub struct X963Args {
     /// SharedInfo, hex (for the profiles: the ephemeral public key octets).
     #[arg(long, default_value = "")]
     info: String,
-    /// Output length in octets.
+    /// Output length in octets (at most 65536: the ECIES profiles need 32 to 64).
     #[arg(long)]
     len: usize,
 }
@@ -340,6 +340,9 @@ pub fn run(c: &SuciCommand, explain: bool) -> Result<Report, String> {
         SuciCommand::X963(a) => {
             let z = hex::decode(&a.z).map_err(|e| format!("--z: {e}"))?;
             let info = hex::decode(&a.info).map_err(|e| format!("--info: {e}"))?;
+            if a.len > 65536 {
+                return Err("--len: at most 65536 octets".into());
+            }
             let k = x963::kdf(&z, &info, a.len).map_err(|e| e.to_string())?;
             let mut r = Report::new("ANSI-X9.63-KDF with SHA-256");
             r.field("key_data", hex::encode(&k));

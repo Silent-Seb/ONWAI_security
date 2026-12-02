@@ -87,7 +87,8 @@ fn uia2_sets_with_a_free_fresh_value() {
             Direction::from_bit(v["direction"].as_u64().unwrap() as u8),
             &bytes(v, "message"),
             bits(v),
-        );
+        )
+        .unwrap();
         assert_eq!(got.to_vec(), bytes(v, "mac"), "{}", v["id"]);
     }
 }
@@ -103,7 +104,7 @@ fn eia1_equals_uia2_with_fresh_from_the_bearer() {
     ] {
         let p = Params::new(count, bearer, dir).unwrap();
         let a = mac(IntegrityAlg::Snow3g, &k, &p, msg, msg.len() * 8).unwrap();
-        let b = sage::uia2(&k, count, u32::from(bearer) << 27, dir, msg, msg.len() * 8);
+        let b = sage::uia2(&k, count, u32::from(bearer) << 27, dir, msg, msg.len() * 8).unwrap();
         assert_eq!(a, b);
     }
 }
@@ -179,4 +180,13 @@ fn the_independent_oracle_agrees_on_random_inputs() {
         let got = mac(alg, &key(v), &params(v), &bytes(v, "message"), bits(v)).unwrap();
         assert_eq!(got.to_vec(), bytes(v, "mac"), "{}", v["id"]);
     }
+}
+
+#[test]
+fn uia2_rejects_a_message_shorter_than_its_bit_length_instead_of_panicking() {
+    let k = Key128::new([7; 16]);
+    assert!(matches!(
+        sage::uia2(&k, 1, 2, Direction::Uplink, &[0; 3], 32),
+        Err(sec_ciphers::Error::Length { .. })
+    ));
 }

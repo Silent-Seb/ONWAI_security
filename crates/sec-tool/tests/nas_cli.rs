@@ -83,7 +83,7 @@ fn protect_and_decrypt_match_the_oracle() {
         let mut args = vec!["nas", "decrypt"];
         args.extend(common);
         args.extend(["--pdu", &prot, "--search-overflow", "65535"]);
-        if c["int_alg"] == 2 {
+        if c["int_alg"] != 0 {
             let v = json(&args);
             assert_eq!(v["plain NAS message"], c["plain"]);
             assert!(

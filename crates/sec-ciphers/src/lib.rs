@@ -30,6 +30,25 @@
 //! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 //!
+//! SNOW 3G and ZUC work the same way; the ETSI SAGE implementors' test data are the reference (UEA2 test set 3, 128-EEA3 test set 1):
+//!
+//! ```
+//! use sec_ciphers::{cipher, mac, CipherAlg, Direction, IntegrityAlg, Params};
+//! use sec_core::{hex, Key128};
+//!
+//! // 128-EEA1 = UEA2: COUNT-C fa556b26, BEARER 3, DIRECTION 1, 120 bits
+//! let key = Key128::from_hex("5acb1d644c0d51204ea5f1451010d852", "CK")?;
+//! let p = Params::new(0xfa55_6b26, 3, Direction::Downlink)?;
+//! let mut data = hex::decode("ad9c441f890b38c457a49d421407e8")?;
+//! cipher(CipherAlg::Snow3g, &key, &p, &mut data, 120)?;
+//! assert_eq!(hex::encode(&data), "ba0f31300334c56b52a7497cbac046");
+//!
+//! // 128-EIA3: all-zero key and inputs, a 1-bit message (the first set of the 128-EIA3 test data)
+//! let m = mac(IntegrityAlg::Zuc, &Key128::new([0; 16]), &Params::new(0, 0, Direction::Uplink)?, &[0], 1)?;
+//! assert_eq!(hex::encode(&m), "c8a9595e");
+//! # Ok::<(), Box<dyn std::error::Error>>(())
+//! ```
+//!
 //! **Security notes.** Algorithm 0 provides no protection and exists for the cases the specifications allow (unauthenticated
 //! emergency sessions). The AES code is built on the RustCrypto `aes` crate; the 3GPP framing (counter block, CMAC input) is
 //! written here from the specification and checked against TS 33.401 Annex C. SNOW 3G and ZUC are written here from the ETSI SAGE
@@ -273,7 +292,7 @@ pub fn mac(
     match alg {
         IntegrityAlg::Null => Ok([0; 4]),
         IntegrityAlg::Aes => Ok(aes::eia2_mac(key, params, message, bits)),
-        IntegrityAlg::Snow3g => Ok(snow3g::eia1_mac(key, params, message, bits)),
+        IntegrityAlg::Snow3g => snow3g::eia1_mac(key, params, message, bits),
         IntegrityAlg::Zuc => Ok(zuc::eia3_mac(key, params, message, bits)),
     }
 }

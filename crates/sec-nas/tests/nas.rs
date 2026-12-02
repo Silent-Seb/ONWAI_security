@@ -55,7 +55,8 @@ fn dir(c: &Value) -> Direction {
 #[test]
 fn protect_and_unprotect_match_the_oracle() {
     let cases = doc()["cases"].as_array().unwrap().clone();
-    assert_eq!(cases.len(), 96); // 5G: 2 connections, EPS: 1; 2 directions; 4 header types; 4 algorithm pairs
+    // 5G: 2 connections, EPS: 1; 2 directions; 4 header types; 4 algorithm pairs of {0, 2} and 4 of {1, 3}
+    assert_eq!(cases.len(), 192);
     for c in cases {
         let k = keys(&c);
         let count = NasCount::from_value(n(&c, "count")).unwrap();

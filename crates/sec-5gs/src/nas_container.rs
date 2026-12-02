@@ -361,7 +361,7 @@ mod tests {
             let mut t = b;
             t[i] ^= 0x01;
             if let Ok(p) = IntraN1Container::parse(&t) {
-                // flipping the algorithm octet may select SNOW 3G or ZUC, which are not implemented: still an error
+                // flipping the algorithm octet selects another algorithm: the MAC no longer matches
                 assert!(p.verify(&int_key()).is_err(), "octet {i}");
             }
         }

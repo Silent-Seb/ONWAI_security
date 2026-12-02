@@ -67,6 +67,9 @@ pub enum Command {
     #[cfg(feature = "pcap-ngap")]
     #[command(subcommand)]
     Pcap(cmd::pcap::PcapCommand),
+    /// SOR and UE parameters update transparent containers (TS 24.501 9.11.3.51, 9.11.3.53A) with their MACs (TS 33.501 A.17-A.20): build or decode.
+    #[command(name = "sor-upu", subcommand)]
+    SorUpu(cmd::sor_upu::SorUpuCommand),
     /// SUCI concealment and de-concealment: null scheme and ECIES profiles A and B (TS 33.501 clause 6.12, Annex C).
     #[command(subcommand)]
     Suci(cmd::suci::SuciCommand),
@@ -128,6 +131,7 @@ where
         Command::Mobility(c) => cmd::mobility::run(c, cli.explain),
         Command::N3gpp(c) => cmd::n3gpp::run(c, cli.explain),
         Command::Nas(c) => cmd::nas::run(c, cli.explain),
+        Command::SorUpu(c) => cmd::sor_upu::run(c, cli.explain),
         #[cfg(feature = "pcap-ngap")]
         Command::Pcap(c) => cmd::pcap::run(c, cli.explain),
         Command::Suci(c) => cmd::suci::run(c, cli.explain),

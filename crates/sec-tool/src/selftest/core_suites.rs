@@ -303,7 +303,8 @@ pub(super) fn sage() -> Suite {
                 Direction::from_bit(num(v, "direction")? as u8),
                 &bytes(v, "message")?,
                 num(v, "bits")? as usize,
-            );
+            )
+            .map_err(err)?;
             same_hex("MAC-I", &got, text(v, "mac")?)
         });
     }

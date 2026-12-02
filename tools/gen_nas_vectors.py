@@ -6,20 +6,30 @@ and the EPS SERVICE REQUEST short form are from TS 24.301, which is not local: m
 CMAC come from the `cryptography` package; the counter block of 128-EEA2, the CMAC input of 128-EIA2, the header layouts, the
 MAC-over-ciphertext order and the COUNT / BEARER / DIRECTION inputs are written here; it shares no code with the Rust implementation.
 
-Each case: generation, connection (5G), direction, header type, algorithm numbers (0 or 2), keys, NAS COUNT, plain message and the
-protected message. `service_request` cases are the EPS short form.
+Each case: generation, connection (5G), direction, header type, algorithm numbers (0, 1, 2 or 3), keys, NAS COUNT, plain message and
+the protected message. `service_request` cases are the EPS short form. Algorithms 1 (SNOW 3G) and 3 (ZUC) come from the independent
+oracle tools/gen_snow_zuc_vectors.py, which needs the text of the SNOW 3G and ZUC specifications for its S-box tables.
 
-Run:  python3 -I tools/gen_nas_vectors.py     (rewrites vectors/nas.json; the file is committed)
+Run:  python3 -I tools/gen_nas_vectors.py SNOW3G-Doc2.txt ZUC-Doc2.txt     (rewrites vectors/nas.json; the file is committed)
 """
+import importlib.util
 import json
 import os
 import random
+import sys
 
 from cryptography.hazmat.primitives.cmac import CMAC
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 rng = random.Random(0x24501)
+
+if len(sys.argv) != 3:
+    sys.exit("usage: python3 -I tools/gen_nas_vectors.py SNOW3G-Doc2.txt ZUC-Doc2.txt")
+_spec = importlib.util.spec_from_file_location("gen_snow_zuc_vectors", os.path.join(HERE, "gen_snow_zuc_vectors.py"))
+_sz = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_sz)
+SZ = _sz.Algorithms(sys.argv[1], sys.argv[2])
 
 
 def rb(n):
@@ -49,11 +59,15 @@ def nia2(key, count, bearer, direction, msg):
 
 
 def cipher(alg, key, count, bearer, direction, data):
-    return data if alg == 0 else nea2(key, count, bearer, direction, data)
+    if alg == 0:
+        return data
+    return nea2(key, count, bearer, direction, data) if alg == 2 else SZ.eea(alg, key, count, bearer, direction, data)
 
 
 def mac(alg, key, count, bearer, direction, msg):
-    return bytes(4) if alg == 0 else nia2(key, count, bearer, direction, msg)
+    if alg == 0:
+        return bytes(4)
+    return nia2(key, count, bearer, direction, msg) if alg == 2 else SZ.eia(alg, key, count, bearer, direction, msg)
 
 
 def protect(gen, conn, direction, htype, ealg, ialg, kenc, kint, count, plain):
@@ -92,6 +106,23 @@ for i in range(8):
     first = bytes([0xC7, ksi << 5 | (count & 0x1F)])
     m = nia2(kint, count, 0, 0, first)
     doc["service_request"].append({"kint": kint.hex(), "count": count, "ksi": ksi, "message": (first + m[2:]).hex()})
+
+# SNOW 3G and ZUC (algorithms 1 and 3), appended with their own generator so the cases above do not change
+rng2 = random.Random(0x24501 + 13)
+for gen in ("5g", "eps"):
+    for conn in ((1, 2) if gen == "5g" else (1,)):
+        for direction in (0, 1):
+            for htype in (1, 2, 3, 4):
+                for ealg, ialg in ((1, 1), (3, 3), (1, 3), (3, 1)):
+                    count = rng2.choice(COUNTS)
+                    kenc, kint = bytes(rng2.randrange(256) for _ in range(16)), bytes(rng2.randrange(256) for _ in range(16))
+                    plain = (b"\x7e\x00\x5e" if gen == "5g" else b"\x07\x5e") + bytes(
+                        rng2.randrange(256) for _ in range(rng2.choice([0, 1, 14, 15, 16, 17, 40, 100])))
+                    doc["cases"].append({
+                        "gen": gen, "conn": conn, "dir": direction, "htype": htype, "enc_alg": ealg, "int_alg": ialg,
+                        "kenc": kenc.hex(), "kint": kint.hex(), "count": count, "plain": plain.hex(),
+                        "protected": protect(gen, conn, direction, htype, ealg, ialg, kenc, kint, count, plain).hex(),
+                    })
 
 with open(os.path.join(HERE, "..", "vectors", "nas.json"), "w") as f:
     json.dump(doc, f, indent=1)

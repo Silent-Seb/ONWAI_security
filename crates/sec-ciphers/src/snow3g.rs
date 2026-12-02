@@ -14,7 +14,7 @@ use sec_core::Key128;
 use zeroize::{Zeroize, Zeroizing};
 
 use crate::{
-    Direction, Params,
+    Direction, Error, Params,
     tables::{SQ, SR},
 };
 
@@ -233,7 +233,12 @@ pub fn key_words(key: &Key128) -> [u32; 4] {
 }
 
 /// 128-EIA1: UIA2 with `COUNT-I = COUNT` and `FRESH = BEARER ‖ 0²⁷` (TS 33.401 B.2.2).
-pub(crate) fn eia1_mac(key: &Key128, p: &Params, message: &[u8], bits: usize) -> [u8; 4] {
+pub(crate) fn eia1_mac(
+    key: &Key128,
+    p: &Params,
+    message: &[u8],
+    bits: usize,
+) -> Result<[u8; 4], Error> {
     uia2(
         key,
         p.count,
@@ -256,11 +261,8 @@ pub fn uia2(
     direction: Direction,
     message: &[u8],
     bits: usize,
-) -> [u8; 4] {
-    assert!(
-        message.len() >= bits.div_ceil(8),
-        "message shorter than `bits`"
-    );
+) -> Result<[u8; 4], Error> {
+    crate::check_len(bits, message.len())?;
     let z = words(key, uia2_iv(count_i, fresh, direction), 5);
     let pp = u64::from(z[0]) << 32 | u64::from(z[1]);
     let q = u64::from(z[2]) << 32 | u64::from(z[3]);
@@ -284,7 +286,7 @@ pub fn uia2(
     }
     eval ^= bits as u64;
     eval = mul64(eval, q, C);
-    (((eval >> 32) as u32) ^ otp).to_be_bytes()
+    Ok((((eval >> 32) as u32) ^ otp).to_be_bytes())
 }
 
 #[cfg(test)]

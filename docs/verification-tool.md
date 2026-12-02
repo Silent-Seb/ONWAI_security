@@ -20,13 +20,14 @@ explicit inputs and shows the intermediate values, so a mismatch with a core imp
 | `kdf` | the raw KDF: any key, FC and parameters | TS 33.220 B.2.0 |
 | `milenage`, `tuak` | f1, f1*, f2-f5, f5*, OPc / TOPc, with `--explain` internals | TS 35.206, 35.231 |
 | `aka vector\|autn\|auts\|resync` | AuC vector, USIM check of an AUTN, AUTS, re-synchronisation | TS 33.102 6.3 |
-| `eps …` | every Annex A derivation of 4G: `kasme`, `kenb`, `nh`, `kenb-star`, `alg-key`, `nas-keys`, `as-keys`, `ck-ik-*`, `nas-token`, `s-kenb`, … | TS 33.401 A |
-| `5g …` | every Annex A derivation of 5G: `kausf`, `res-star`, `kseaf`, `kamf`, `nas-keys`, `kgnb`, `nh`, `kng-ran-star`, `kamf-prime`, `sor-mac`, `upu-mac`, `kiab`, … | TS 33.501 A |
+| `eps …` | every Annex A derivation of 4G: `kasme`, `kenb`, `nh`, `kenb-star`, `alg-key`, `nas-keys`, `as-keys`, `ck-ik`, `nas-token`, `kasme-mapped`, `secondary-key`, `iops-kn` | TS 33.401 A |
+| `5g …` | every Annex A derivation of 5G: `kausf`, `ck-ik-prime`, `res-star`, `hres-star`, `kseaf`, `kamf`, `alg-key`, `nas-keys`, `as-keys`, `access-key` (KgNB, KN3IWF, KTNGF, KTWIF, KWAGF), `nh`, `kng-ran-star`, `kamf-prime`, `kamf-from-kasme`, `ksn`, `kasme-srvcc`, `sor-mac-iausf`, `sor-mac-iue`, `upu-mac-iausf`, `upu-mac-iue`, `tnap-key`, `kiab` | TS 33.501 A |
 | `eap keys\|decode\|run\|kausf\|wlcp-key\|emergency-msk` | EAP-AKA': keys, packet decode with AT_MAC check, a whole exchange | RFC 5448, TS 33.402 A.2-A.4, 33.501 F |
 | `akma anchor\|kaf\|akid` | AKMA: KAKMA, A-TID, A-KID (CBOR) from KAUSF and the SUPI, KAF per application function | TS 33.535 |
 | `suci conceal\|deconceal\|decode\|keygen\|x963` | SUCI: null, profiles A and B; binary, `suci-0-…` and NAI forms | TS 33.501 C |
 | `mobility n2\|register\|to-eps\|to-5g\|container` | handover and interworking key handling, NAS transparent containers with MAC check | TS 33.501 6.9, 8.x |
 | `n3gpp keys\|ike-auth\|aun3-pmk\|eap5g` | non-3GPP access keys, the IKEv2 AUTH value | TS 33.501 7, 7A, 7B |
+| `sor-upu sor-build\|sor-decode\|upu-build\|upu-decode` | the SOR and UE parameters update transparent containers (both directions) with SoR-MAC / UPU-MAC and the expected acknowledgement MAC | TS 24.501 9.11.3.51, 9.11.3.53A, TS 33.501 A.17-A.20 |
 | `cipher`, `mac` | 128-EEA/NEA and 128-EIA/NIA 0-3 on any data (null, SNOW 3G, AES, ZUC; `--explain` shows the SNOW 3G / ZUC key words and IVs) | TS 33.401 B, 33.501 D |
 | `nas decode\|decrypt\|protect` | security header, MAC check and deciphering of a NAS PDU, or building one | TS 24.501, 24.301, 33.501 6.4 |
 | `chain --gen 4g\|5g` | K, OPc, RAND, SQN, AMF, PLMN to every key, network and UE side compared | TS 33.102, 33.401, 33.501 |
@@ -45,7 +46,7 @@ onwai-sec self-test: known-answer vectors through the public API
   sage       29 pass                      SNOW 3G, UEA2, UIA2, ZUC, 128-EEA3, 128-EIA3 …       [spec ETSI SAGE Document 3 test data]
   snow-zuc   80 pass                      128-EEA1/EIA1, 128-EEA3/EIA3 on random inputs        [oracle tools/gen_snow_zuc_vectors.py]
   …
-  total      871 pass, 0 fail, 0 skipped
+  total      967 pass, 0 fail, 0 skipped
 ```
 
 * The vector files in `vectors/` are **embedded in the binary**, so the tool proves itself without the repository. CI runs it after the tests.

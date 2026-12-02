@@ -12,7 +12,7 @@
 //!
 //! The SoR header and the transparent-container layout (TS 24.501 9.11.3.51, 9.11.3.53A) are not parsed here: the caller passes the
 //! header octet(s) and, for SoR, the container octets beyond octet 22 as `data`; for the UPU, the UE parameters update data
-//! (from octet 23 of the container).
+//! (from octet 23 of the container). [`crate::ue_containers`] does the parsing and building of the containers on top of these roles.
 
 use subtle::ConstantTimeEq;
 

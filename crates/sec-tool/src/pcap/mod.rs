@@ -12,7 +12,7 @@
 //!   COMMAND (security header type 3) starts a new context: both COUNTs restart.
 //! * With `kamf` in the key file the NAS keys are derived with the algorithms the SECURITY MODE COMMAND selected (it is integrity protected
 //!   but not ciphered, so those can be read first).
-//! * A message that fails its MAC, has no keys, or uses SNOW 3G / ZUC (not implemented) is left exactly as it was and reported.
+//! * A message that fails its MAC, or has no keys is left exactly as it was and reported.
 //! * Only SCTP messages that fit one DATA chunk are rewritten: a fragmented NGAP message is verified and reported but not patched
 //!   (re-fragmenting would change the TSNs). Retransmitted DATA chunks (a TSN seen before) and truncated or IP-fragmented packets are copied
 //!   unchanged.
