@@ -380,6 +380,7 @@ dependencies = [
  "sec-ciphers",
  "sec-core",
  "serde_json",
+ "subtle",
  "thiserror",
  "zeroize",
 ]

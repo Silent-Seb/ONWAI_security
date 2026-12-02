@@ -1,11 +1,47 @@
-//! Key derivations of TS 33.402 that 4G non-3GPP access and 5G EAP-AKA' share.
-//!
-//! Step 8 of the README checklist adds the rest of this module (WLCP key, emergency MSK, EAP-AKA' key hierarchy). Only the
-//! function that `sec-5gs` needs for its Annex A.3 is here for now.
+//! Key derivations of TS 33.402 Annex A: CK'/IK' (shared with 5G EAP-AKA'), the WLCP key and the MSK of unauthenticated
+//! emergency sessions. The EAP-AKA' protocol and key hierarchy itself is in [`crate::eap_aka_prime`].
 
-use sec_core::{KdfInput, Key256, kdf::most_significant};
+use sec_core::{KdfInput, Key256, kdf::most_significant, secret_newtype};
 
-use crate::keys::{Ck, Ik};
+use crate::{
+    eap_aka_prime::Emsk,
+    keys::{Ck, Ik},
+};
+
+secret_newtype!(
+    WlcpKey,
+    32,
+    "The WLCP key: the DTLS pre-shared key that protects WLCP between the UE and the TWAG (TS 33.402 A.3, 7.2.3.2.3)."
+);
+secret_newtype!(
+    EmergencyMsk,
+    32,
+    "The MSK of an unauthenticated emergency session over WLAN (TS 33.402 A.4): 256 bits, the full KDF output (**verify**: the clause names no truncation)."
+);
+
+/// TS 33.402 A.3 input: `FC = 0x21, P0 = "wlcp-key" (8 octets)`.
+pub fn wlcp_key_input() -> KdfInput {
+    KdfInput::new(0x21, vec![b"wlcp-key".to_vec()])
+}
+
+/// TS 33.402 A.3: the WLCP key, `KDF(EMSK, FC = 0x21, P0 = "wlcp-key")`. The input key is the whole 512-bit EMSK and no
+/// truncation is stated, so the 256-bit output is the key (**verify** against the TWAN profile if a shorter PSK is needed).
+pub fn wlcp_key(emsk: &Emsk) -> WlcpKey {
+    WlcpKey::new(*wlcp_key_input().derive_fixed(emsk.expose()).expose())
+}
+
+/// TS 33.402 A.4 input: `FC = 0x22, P0 = "unauth-emer" (11 octets)`.
+pub fn emergency_msk_input() -> KdfInput {
+    KdfInput::new(0x22, vec![b"unauth-emer".to_vec()])
+}
+
+/// TS 33.402 A.4: the MSK for unauthenticated emergency sessions over WLAN, `KDF(IMEI, FC = 0x22, P0 = "unauth-emer")`.
+///
+/// "The input key shall be the IMEI of the UE": the clause does not give the encoding of the IMEI as a key, so the caller passes
+/// the octets (for example the 15 ASCII digits, or the TBCD form of TS 23.003) and the choice must match the peer (**verify**).
+pub fn emergency_msk(imei: &[u8]) -> EmergencyMsk {
+    EmergencyMsk::new(*emergency_msk_input().derive_fixed(imei).expose())
+}
 
 /// TS 33.402 A.2 input: `FC = 0x20, P0 = access network identity (variable), P1 = SQN ⊕ AK (6 octets)`.
 ///

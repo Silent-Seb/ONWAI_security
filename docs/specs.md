@@ -15,6 +15,8 @@ Local folder: `/home/sebastian/workspace/specs/TS_spec/` (not vendored here; see
 | TS 24.501 Rel-20 (5GS NAS) | `24501-k10/` (split docx) | present |
 | TS 35.215/216/217, 35.221/222/223 | `3521x/3522x-j00.docx` | downloaded, **but they are stubs** |
 | TS 24.301, 24.502, 24.302, 23.003, 36.413 | - | not present: rules from them are marked **verify** |
+| RFC 5448 (EAP-AKA'), RFC 9048 (its update), RFC 4187 (EAP-AKA) | - | read from rfc-editor.org on 2026-12-02, not vendored; used for the EAP packet layout, PRF', AT_MAC and the test vectors (Appendix C of RFC 5448 = Appendix D of RFC 9048) |
+| RFC 3748, 5295, 5216, 9190 | - | not read in full: 3748 only for the EAP header, 5216/9190 are referenced for the EAP-TLS EMSK (the TLS exporter itself is out of scope) |
 
 ## The TS 35.215-217 / 35.221-223 stubs
 

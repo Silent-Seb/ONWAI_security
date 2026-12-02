@@ -44,6 +44,9 @@ enum Command {
     /// 5G key derivations of TS 33.501 Annex A (KAUSF, RES*, KSEAF, KAMF, NAS and AS keys, KgNB, NH, mobility, SoR/UPU, N3GPP keys).
     #[command(name = "5g", subcommand)]
     G5(cmd::g5::G5Command),
+    /// EAP-AKA' (RFC 5448): keys, packet decoding with AT_MAC check, a whole exchange, KAUSF from EMSK, WLCP key, emergency MSK.
+    #[command(name = "eap", subcommand)]
+    Eap(cmd::eap::EapCommand),
     /// The whole key chain from K to the radio keys with the network and UE sides compared.
     Chain(cmd::eps::ChainArgs),
     /// Ciphering: 128-EEA/NEA 0-3 (TS 33.401 B.1, TS 33.501 D.2).
@@ -61,6 +64,7 @@ fn main() {
         Command::Aka(c) => cmd::aka::run(c),
         Command::Eps(c) => cmd::eps::run(c, cli.explain),
         Command::G5(c) => cmd::g5::run(c, cli.explain),
+        Command::Eap(c) => cmd::eap::run(c, cli.explain),
         Command::Chain(a) => cmd::eps::run_chain(a, cli.explain),
         Command::Cipher(a) => cmd::cipher::run_cipher(a, cli.explain),
         Command::Mac(a) => cmd::cipher::run_mac(a, cli.explain),

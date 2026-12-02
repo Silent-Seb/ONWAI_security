@@ -2,6 +2,7 @@
 
 pub mod aka;
 pub mod cipher;
+pub mod eap;
 pub mod eps;
 pub mod g5;
 pub mod kdf;

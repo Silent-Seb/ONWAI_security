@@ -27,12 +27,16 @@
 //! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 //!
-//! Not covered here: 4G non-3GPP access (CK'/IK', EAP-AKA') is added in step 8 of the README checklist; NAS message protection is
-//! in `sec-nas`.
+//! * [`non3gpp`], [`eap`], [`eap_aka_prime`]: 4G non-3GPP access (TS 33.402): CK'/IK', the WLCP key, the emergency MSK, and the
+//!   EAP-AKA' packet codec, key hierarchy and server/peer roles that 5G (`sec-5gs`) reuses.
+//!
+//! Not covered here: NAS message protection is in `sec-nas`.
 #![forbid(unsafe_code)]
 
 pub mod aka;
 pub mod annex_a;
+pub mod eap;
+pub mod eap_aka_prime;
 mod error;
 pub mod hierarchy;
 pub mod keys;
