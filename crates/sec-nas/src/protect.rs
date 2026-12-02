@@ -349,6 +349,49 @@ impl Endpoint {
         Ok(out)
     }
 
+    /// UE side, 5GS: sends an initial NAS message (REGISTRATION REQUEST, DEREGISTRATION REQUEST or SERVICE REQUEST) of a valid context,
+    /// integrity protected (header type 1) and with the non-cleartext IEs in a ciphered NAS message container (TS 24.501 4.4.6, see
+    /// [`crate::initial`]). `full` is the complete plain message.
+    ///
+    /// # Errors
+    /// [`Error::InvalidParameter`] for an EPS or network-side endpoint, the errors of [`crate::initial::wrap`] and of [`Self::send`].
+    pub fn send_initial(&mut self, full: &[u8]) -> Result<Vec<u8>, Error> {
+        if self.generation != Generation::Nr || self.role != Role::Ue {
+            return Err(Error::InvalidParameter(
+                "initial messages are sent by a 5GS UE",
+            ));
+        }
+        let plain = crate::initial::wrap(&self.keys, self.connection, self.tx, full)?;
+        self.send(HeaderType::IntegrityProtected, &plain)
+    }
+
+    /// Network side, 5GS: like [`Self::receive`], and if the message is an initial one with a NAS message container the contents are
+    /// deciphered with the COUNT of the outer message and returned as `plain` (the message that triggered the procedure, 4.4.6). A
+    /// failure leaves the state unchanged.
+    ///
+    /// # Errors
+    /// As [`Self::receive`] and [`crate::initial::open`]; a message that is not an initial one is returned as received.
+    pub fn receive_initial(&mut self, bytes: &[u8]) -> Result<Unprotected, Error> {
+        let mut u = unprotect(
+            self.generation,
+            &self.keys,
+            self.connection,
+            self.recv_dir(),
+            self.rx,
+            bytes,
+        )?;
+        if self.generation == Generation::Nr
+            && self.role == Role::Network
+            && crate::initial::Kind::of(&u.plain).is_some()
+            && let crate::initial::Opened::Message(inner) =
+                crate::initial::open(&self.keys, self.connection, u.count, &u.plain)?
+        {
+            u.plain = inner;
+        }
+        self.rx = Some(u.count);
+        Ok(u)
+    }
+
     /// Verifies, deciphers and accepts one message; a failure leaves the state unchanged.
     pub fn receive(&mut self, bytes: &[u8]) -> Result<Unprotected, Error> {
         let u = unprotect(

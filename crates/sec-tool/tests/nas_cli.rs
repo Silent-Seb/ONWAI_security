@@ -211,3 +211,109 @@ fn decode_shows_the_header_without_keys() {
     let v = json(&["nas", "decode", "--gen", "4g", "--pdu", &st(sr, "message")]);
     assert!(v["security"].as_str().unwrap().contains("SERVICE REQUEST"));
 }
+
+#[test]
+fn the_nas_message_container_round_trips_through_protect_and_decrypt() {
+    // REGISTRATION REQUEST: requested NSSAI (non-cleartext) and UE security capability (cleartext), TS 24.501 4.4.6
+    let full = "7e004179000 4f2010203 2e02f0f0 2f03020101".replace(' ', "");
+    let int = "11".repeat(16);
+    let enc = "22".repeat(16);
+    let keys = [
+        "--gen",
+        "5g",
+        "--knas-int",
+        &int,
+        "--knas-enc",
+        &enc,
+        "--int-alg",
+        "2",
+        "--enc-alg",
+        "2",
+        "--dir",
+        "ul",
+    ];
+    let mut a = vec!["nas", "protect"];
+    a.extend_from_slice(&keys);
+    a.extend_from_slice(&["--plain", &full, "--count", "3", "--container"]);
+    let p = json(&a);
+    let pdu = p["protected NAS PDU"].as_str().unwrap().to_owned();
+    // the NSSAI IE (2F 03 02 01 01) is not visible in the clear
+    assert!(!pdu.contains("2f03020101"));
+    assert!(
+        p["plain message with NAS message container"]
+            .as_str()
+            .unwrap()
+            .contains("71")
+    );
+
+    let mut d = vec!["nas", "decrypt"];
+    d.extend_from_slice(&keys);
+    d.extend_from_slice(&["--pdu", &pdu]);
+    let v = json(&d);
+    assert_eq!(v["NAS message container, deciphered"], full.as_str());
+    assert!(
+        v["initial message"]
+            .as_str()
+            .unwrap()
+            .contains("Registration request")
+    );
+
+    // without the ciphering key the container is reported, not read
+    let d = vec![
+        "nas",
+        "decrypt",
+        "--gen",
+        "5g",
+        "--knas-int",
+        &int,
+        "--int-alg",
+        "2",
+        "--dir",
+        "ul",
+        "--pdu",
+        &pdu,
+    ];
+    let v = json(&d);
+    assert!(
+        v["NAS message container"]
+            .as_str()
+            .unwrap()
+            .contains("--knas-enc")
+    );
+
+    // refused where the rule does not apply
+    for extra in [
+        vec!["--gen", "4g"],
+        vec!["--dir", "dl"],
+        vec!["--header-type", "2"],
+    ] {
+        let mut b = vec![
+            "nas",
+            "protect",
+            "--knas-int",
+            &int,
+            "--knas-enc",
+            &enc,
+            "--plain",
+            &full,
+            "--count",
+            "3",
+            "--container",
+        ];
+        let mut have_gen = false;
+        let mut have_dir = false;
+        for w in extra.chunks(2) {
+            have_gen |= w[0] == "--gen";
+            have_dir |= w[0] == "--dir";
+        }
+        if !have_gen {
+            b.extend_from_slice(&["--gen", "5g"]);
+        }
+        if !have_dir {
+            b.extend_from_slice(&["--dir", "ul"]);
+        }
+        b.extend_from_slice(&extra);
+        let o = run(&b);
+        assert!(!o.status.success(), "{b:?}");
+    }
+}

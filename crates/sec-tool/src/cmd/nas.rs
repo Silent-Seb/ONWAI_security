@@ -6,6 +6,7 @@ use sec_core::{Key128, hex};
 use sec_nas::{
     Connection, Error, Generation, HeaderType, Keys, NasCount,
     header::{self, Parsed},
+    initial::{self, Opened},
     names,
     protect::{protect, unprotect_with_count, verify_eps_service_request},
 };
@@ -132,6 +133,10 @@ pub struct ProtectArgs {
     /// Security header type: 1 integrity, 2 integrity and ciphered, 3 integrity with new context, 4 integrity and ciphered with new context.
     #[arg(long, default_value_t = 1)]
     header_type: u8,
+    /// 5G uplink initial message (REGISTRATION REQUEST, DEREGISTRATION REQUEST, SERVICE REQUEST): put the non-cleartext IEs into a
+    /// ciphered NAS message container first (TS 24.501 4.4.6); needs `--knas-enc` and header type 1.
+    #[arg(long)]
+    container: bool,
 }
 
 fn build_keys(a: &KeyArgs, need_enc: bool) -> Result<(Keys, Connection), String> {
@@ -292,15 +297,52 @@ pub fn run(c: &NasCommand, explain: bool) -> Result<Report, String> {
             r.field("plain NAS message", hex::encode(&u.plain));
             if g == Generation::Nr {
                 r.field("message", names::describe_5gs(&u.plain));
+                if dir == Direction::Uplink && initial::Kind::of(&u.plain).is_some() {
+                    match (&a.keys.knas_enc, initial::layout(&u.plain)) {
+                        (_, Err(e)) => {
+                            r.field("NAS message container", format!("not read: {e}"));
+                        }
+                        (_, Ok(l)) if l.container().is_none() => {}
+                        (None, Ok(_)) => {
+                            r.field(
+                                "NAS message container",
+                                "present; give --knas-enc to decipher it (TS 24.501 4.4.6)",
+                            );
+                        }
+                        (Some(_), Ok(_)) => {
+                            match initial::open(&k, connection, u.count, &u.plain) {
+                                Ok(Opened::Message(m)) => {
+                                    r.field("NAS message container, deciphered", hex::encode(&m));
+                                    r.field("initial message", names::describe_5gs(&m));
+                                }
+                                Ok(Opened::NoContainer) => {}
+                                Err(e) => {
+                                    r.field("NAS message container", format!("not read: {e}"));
+                                }
+                            }
+                        }
+                    }
+                }
             }
             Ok(r)
         }
         NasCommand::Protect(a) => {
             let ht = HeaderType::from_value(a.header_type).ok_or("--header-type must be 1..=4")?;
-            let (k, connection) = build_keys(&a.keys, ht.ciphered())?;
-            let plain = hex::decode(&a.plain).map_err(|e| format!("--plain: {e}"))?;
+            let (k, connection) = build_keys(&a.keys, ht.ciphered() || a.container)?;
+            let mut plain = hex::decode(&a.plain).map_err(|e| format!("--plain: {e}"))?;
             let cnt =
                 NasCount::from_value(count(&a.count, "--count")?).map_err(|e| e.to_string())?;
+            if a.container {
+                if !matches!(a.keys.generation, Gen::G5)
+                    || Direction::from(a.keys.dir) != Direction::Uplink
+                    || ht != HeaderType::IntegrityProtected
+                {
+                    return Err(
+                        "--container is for 5G uplink initial messages with --header-type 1".into(),
+                    );
+                }
+                plain = initial::wrap(&k, connection, cnt, &plain).map_err(|e| e.to_string())?;
+            }
             let out = protect(
                 a.keys.generation.into(),
                 &k,
@@ -314,6 +356,12 @@ pub fn run(c: &NasCommand, explain: bool) -> Result<Report, String> {
             let mut r = Report::new("Security protected NAS PDU");
             r.field("security", ht.describe());
             r.field("NAS COUNT", cnt.value().to_string());
+            if a.container {
+                r.field(
+                    "plain message with NAS message container",
+                    hex::encode(&plain),
+                );
+            }
             if explain {
                 explain_inputs(
                     &mut r,

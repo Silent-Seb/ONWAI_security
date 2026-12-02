@@ -5,6 +5,7 @@
 //! * [`header`]: parsing of the security protected message layouts and the security header types.
 //! * [`protect`]: [`protect::protect`] and [`protect::unprotect`] on one message, and the stateful [`protect::Endpoint`] (UE or
 //!   network side) that keeps the two COUNTs.
+//! * [`initial`]: the initial NAS messages with a NAS message container (TS 24.501 4.4.6): cleartext IEs, [`initial::wrap`], [`initial::open`].
 //! * [`names`]: the names of the 5GMM and 5GSM message types (TS 24.501 Tables 9.7.1 and 9.7.2).
 //!
 //! # Rules implemented
@@ -18,8 +19,8 @@
 //! | COUNT at the receiver | SN from the message, overflow estimated so that the COUNT is higher than the largest accepted one; each COUNT is accepted once (TS 24.501 4.4.3.1, 4.4.3.2) | same |
 //! | NIA0 / NEA0 | MAC is all zero and not checked, "ciphering" is the identity, replay protection is off, wrap-around is allowed (TS 33.501 D.1, TS 24.501 4.4.3.5) | same |
 //!
-//! Not implemented: the protection of the initial NAS message with the NAS message container (TS 24.501 4.4.6; the container's value
-//! part is ciphered with [`protect::cipher_container`]); the choice of which messages may arrive unprotected (4.4.4.2, 4.4.4.3).
+//! Not implemented: the choice of which messages may arrive unprotected (4.4.4.2, 4.4.4.3); the initial message without a valid security
+//! context (carried in the SECURITY MODE COMPLETE) and the CONTROL PLANE SERVICE REQUEST with a CIoT small data container (see [`initial`]).
 //!
 //! **verify**: TS 24.301 and TS 24.007 are not in the local specification folder. The EPS layout, the PD value `0x7`, the EPD values
 //! `0x7E` (5GMM) and `0x2E` (5GSM) and the EPS SERVICE REQUEST format are from memory of those documents and checked only by the
@@ -29,6 +30,7 @@
 pub mod count;
 mod error;
 pub mod header;
+pub mod initial;
 pub mod names;
 pub mod protect;
 

@@ -363,3 +363,40 @@ fn eps_service_request_short_form() {
         assert_eq!(u32::from(p.ksi), n(c, "ksi"));
     }
 }
+
+#[test]
+fn initial_message_with_container_through_the_endpoints() {
+    use sec_nas::initial::{Kind, layout};
+    let keys = |_| Keys {
+        int_key: Key128::new([0x21; 16]),
+        enc_key: Key128::new([0x42; 16]),
+        int_alg: IntegrityAlg::Aes,
+        enc_alg: CipherAlg::Aes,
+    };
+    let mut ue = Endpoint::new(Generation::Nr, Role::Ue, Connection::ThreeGpp, keys(0));
+    let mut amf = Endpoint::new(Generation::Nr, Role::Network, Connection::ThreeGpp, keys(0));
+    // REGISTRATION REQUEST with a requested NSSAI (non-cleartext) and a UE security capability (cleartext)
+    let mut full = vec![0x7E, 0x00, 0x41, 0x79, 0x00, 0x04, 0xF2, 0x01, 0x02, 0x03];
+    full.extend_from_slice(&[0x2E, 0x02, 0xF0, 0xF0, 0x2F, 0x03, 0x02, 0x01, 0x01]);
+    let wire = ue.send_initial(&full).unwrap();
+    // on the wire: header type 1, the NSSAI is not visible
+    assert_eq!(wire[1] & 0x0F, 1);
+    assert!(!wire.windows(3).any(|w| w == [0x2F, 0x03, 0x02]));
+    let got = amf.receive_initial(&wire).unwrap();
+    assert_eq!(got.plain, full);
+    assert_eq!(got.count.value(), 0);
+    // a plain `receive` shows the outer message with the container
+    let mut amf2 = Endpoint::new(Generation::Nr, Role::Network, Connection::ThreeGpp, keys(0));
+    let outer = amf2.receive(&wire).unwrap().plain;
+    let l = layout(&outer).unwrap();
+    assert_eq!(l.kind, Kind::RegistrationRequest);
+    assert!(l.container().is_some());
+    // the COUNT advanced on both sides; a second message is accepted, a replay of the first is not
+    let wire2 = ue.send_initial(&full).unwrap();
+    assert_eq!(amf.receive_initial(&wire2).unwrap().count.value(), 1);
+    assert!(amf.receive_initial(&wire).is_err());
+    // wrong roles and generations are refused
+    assert!(amf.send_initial(&full).is_err());
+    let mut eps = Endpoint::new(Generation::Eps, Role::Ue, Connection::ThreeGpp, keys(0));
+    assert!(eps.send_initial(&full).is_err());
+}

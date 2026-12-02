@@ -117,6 +117,10 @@ onwai-sec --explain 5g kamf --kseaf <hex> --supi 001010000000001 --abba 0000
 # Is this NAS MAC right, and what was in the message? (overflow unknown: search it)
 onwai-sec nas decrypt --gen 5g --knas-int <hex> --knas-enc <hex> --int-alg 2 --enc-alg 2 --dir ul --pdu <hex> --search-overflow 100
 
+# A Registration Request that hides its NSSAI in a NAS message container (TS 24.501 4.4.6): decrypt shows the inner message
+# when --knas-enc is given; `nas protect --container` builds such a message
+onwai-sec nas decrypt --gen 5g --knas-int <hex> --knas-enc <hex> --int-alg 2 --enc-alg 2 --dir ul --pdu <hex>
+
 # What does this SUCI hide?
 onwai-sec suci decode --suci suci-0-001-01-0-1-1-<hex>
 onwai-sec suci deconceal --suci … --hn-private <hex>

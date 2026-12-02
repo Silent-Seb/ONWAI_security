@@ -34,4 +34,21 @@ fuzz_target!(|data: &[u8]| {
     }
     let _ = verify_eps_service_request(&keys, None, data);
     let _ = sec_nas::names::describe_5gs(data);
+    // initial messages: whatever the layout walker accepts wraps and opens back to itself (or already has a container)
+    let count = NasCount { overflow: 1, sqn: data.first().copied().unwrap_or(0) };
+    if let Ok(l) = sec_nas::initial::layout(data) {
+        let had_container = l.container().is_some();
+        let _ = sec_nas::initial::cleartext_part(data).unwrap();
+        match sec_nas::initial::wrap(&keys, Connection::ThreeGpp, count, data) {
+            Ok(w) => {
+                assert!(!had_container);
+                let opened = sec_nas::initial::open(&keys, Connection::ThreeGpp, count, &w).unwrap();
+                if let sec_nas::initial::Opened::Message(m) = opened {
+                    assert_eq!(m, data);
+                }
+            }
+            Err(_) => assert!(had_container || data.len() > 65535),
+        }
+    }
+    let _ = sec_nas::initial::open(&keys, Connection::ThreeGpp, count, data);
 });

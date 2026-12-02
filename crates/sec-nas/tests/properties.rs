@@ -132,6 +132,35 @@ proptest! {
         let _ = unprotect_with_count(g, &k, Connection::NonThreeGpp, Direction::Uplink, NasCount::default(), &bytes);
         let _ = sec_nas::protect::verify_eps_service_request(&k, None, &bytes);
         let _ = sec_nas::names::describe_5gs(&bytes);
+        let _ = sec_nas::initial::layout(&bytes);
+        let _ = sec_nas::initial::cleartext_part(&bytes);
+        let _ = sec_nas::initial::open(&k, Connection::ThreeGpp, NasCount::default(), &bytes);
+    }
+
+    /// Any registration request built from table IEs: wrap then open gives the message back and the wire message has only cleartext IEs.
+    #[test]
+    fn container_round_trip(
+        ke in any::<[u8; 16]>(), sqn in any::<u8>(), ov in 0u16..=0xFFFF,
+        ident in prop::collection::vec(any::<u8>(), 0..20),
+        nssai in prop::collection::vec(any::<u8>(), 0..30),
+        sec_cap in prop::collection::vec(any::<u8>(), 2..10),
+        with_mico in any::<bool>(),
+    ) {
+        use sec_nas::initial::{Opened, layout, wrap, open};
+        let k = keys(IntegrityAlg::Aes, CipherAlg::Aes, [1; 16], ke);
+        let mut m = vec![0x7E, 0x00, 0x41, 0x79];
+        m.extend_from_slice(&(ident.len() as u16).to_be_bytes());
+        m.extend_from_slice(&ident);
+        m.extend_from_slice(&[0x2E, sec_cap.len() as u8]);
+        m.extend_from_slice(&sec_cap);
+        m.extend_from_slice(&[0x2F, nssai.len() as u8]);
+        m.extend_from_slice(&nssai);
+        if with_mico { m.push(0xB1); }
+        let count = NasCount { overflow: ov, sqn };
+        let wire = wrap(&k, Connection::ThreeGpp, count, &m).unwrap();
+        let l = layout(&wire).unwrap();
+        prop_assert!(l.ies.iter().all(|i| i.cleartext || i.iei == 0x71));
+        prop_assert_eq!(open(&k, Connection::ThreeGpp, count, &wire).unwrap(), Opened::Message(m));
     }
 
     #[test]

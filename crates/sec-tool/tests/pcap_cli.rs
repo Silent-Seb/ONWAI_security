@@ -649,3 +649,44 @@ fn snow3g_and_zuc_contexts_verify_and_decipher_like_aes() {
         );
     }
 }
+
+#[test]
+fn a_nas_message_container_is_deciphered_and_the_inner_message_is_written() {
+    // REGISTRATION REQUEST with a requested NSSAI (non-cleartext) and a UE security capability (cleartext), TS 24.501 4.4.6
+    let mut full = vec![0x7E, 0x00, 0x41, 0x79, 0x00, 0x04, 0xF2, 0x01, 0x02, 0x03];
+    full.extend_from_slice(&[0x2E, 0x02, 0xF0, 0xF0, 0x2F, 0x03, 0x02, 0x01, 0x01]);
+    let count = NasCount::from_value(3).unwrap();
+    let outer = sec_nas::initial::wrap(&keys(), Connection::ThreeGpp, count, &full).unwrap();
+    let nas = protect(
+        Generation::Nr,
+        &keys(),
+        Connection::ThreeGpp,
+        Direction::Uplink,
+        count,
+        HeaderType::IntegrityProtected,
+        &outer,
+    )
+    .unwrap();
+    let f = frame(&[data_chunk(1, FLAG_BEGIN | FLAG_END, &uplink_with(nas))]);
+    let mut cap = Capture::parse(&classic_file(&[f])).unwrap();
+    let (n, findings) = analyse(&mut cap, &explicit(), true);
+    assert_eq!((n.verified, n.mac_failed), (1, 0));
+    assert!(matches!(
+        findings[0].outcome,
+        Outcome::Verified {
+            container: true,
+            patched: true,
+            ..
+        }
+    ));
+    assert_eq!(findings[0].plain.as_deref(), Some(&full[..]));
+    // the written copy holds the full message: Wireshark decodes the requested NSSAI
+    let (n2, again) = analyse(
+        &mut Capture::parse(&cap.to_bytes()).unwrap(),
+        &explicit(),
+        false,
+    );
+    assert_eq!(n2.nas_pdus, 1);
+    assert_eq!(again[0].plain.as_deref(), Some(&full[..]));
+    assert!(matches!(again[0].outcome, Outcome::Plain));
+}

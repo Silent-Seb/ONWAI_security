@@ -12,7 +12,7 @@ use sec_core::{Key128, hex};
 use sec_nas::{
     Connection, Error as NasError, Generation, HeaderType, Keys, NasCount,
     header::{self, Parsed},
-    names,
+    initial, names,
     protect::unprotect_with_count,
 };
 use serde::Deserialize;
@@ -142,6 +142,9 @@ pub enum Outcome {
         count: NasCount,
         /// The message was written into the output (false for fragmented SCTP messages and when no output was requested).
         patched: bool,
+        /// The message is an initial NAS message whose NAS message container was deciphered: the plain message of the finding is the
+        /// message from the container (TS 24.501 4.4.6), not the cleartext message that carried it.
+        container: bool,
     },
     /// The MAC does not verify with the keys of the file.
     MacFailed,
@@ -469,13 +472,24 @@ impl Engine {
                     if slot.is_none_or(|l| count > l) {
                         *slot = Some(count);
                     }
+                    let mut plain = u.plain;
+                    let mut container = false;
+                    if dir == Direction::Uplink
+                        && initial::Kind::of(&plain).is_some()
+                        && let Ok(initial::Opened::Message(inner)) =
+                            initial::open(&keys, Connection::ThreeGpp, count, &plain)
+                    {
+                        plain = inner;
+                        container = true;
+                    }
                     return (
                         Outcome::Verified {
                             header_type: u.header_type,
                             count,
                             patched: false,
+                            container,
                         },
-                        Some(u.plain),
+                        Some(plain),
                     );
                 }
                 Err(NasError::MacMismatch) => continue,

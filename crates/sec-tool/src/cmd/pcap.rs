@@ -51,12 +51,18 @@ fn describe_outcome(o: &Outcome) -> String {
             header_type,
             count,
             patched,
+            container,
         } => format!(
-            "MAC ok, {}, NAS COUNT {} (overflow {}, SQN {}){}",
+            "MAC ok, {}, NAS COUNT {} (overflow {}, SQN {}){}{}",
             header_type.describe(),
             count.value(),
             count.overflow,
             count.sqn,
+            if *container {
+                ", NAS message container deciphered"
+            } else {
+                ""
+            },
             if *patched { ", written as plain" } else { "" }
         ),
         Outcome::MacFailed => {
