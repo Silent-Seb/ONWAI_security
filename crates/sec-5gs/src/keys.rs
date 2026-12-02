@@ -1,6 +1,6 @@
 //! Key types of the 5G key hierarchy (TS 33.501 clause 6.2) and the public values of 5G AKA.
 
-use sec_core::{public_bytes, secret_newtype};
+use sec_core::{public_bytes, secret_newtype, sensitive_bytes};
 
 pub use sec_eps::keys::{Ck, Ik};
 
@@ -116,10 +116,10 @@ secret_newtype!(
     "KUPint: user plane integrity key (A.8, N-UP-int-alg 0x06)."
 );
 
-public_bytes!(
+sensitive_bytes!(
     ResStar,
     16,
-    "RES* or XRES*: the 5G AKA response bound to the serving network (A.4)."
+    "RES* or XRES*: the 5G AKA response bound to the serving network (A.4). `Debug` is redacted and equality is constant time, because the XRES* the AUSF holds would let anyone answer the challenge."
 );
 public_bytes!(
     HresStar,

@@ -902,7 +902,8 @@ pub fn run_chain_5g(a_: &super::eps::ChainArgs, explain: bool) -> Result<Report,
     // ARPF -> AUSF -> SEAF
     let arpf = Arpf::new(super::aka::algorithm(&a_.alg)?);
     let he = arpf.generate_he_av(&snn, &rand, &sqn, &amf);
-    let (rand_, autn, xres_star, kausf_home) = (he.rand, he.autn, he.xres_star, he.kausf.clone());
+    let (rand_, autn, xres_star, kausf_home) =
+        (he.rand, he.autn, he.xres_star.clone(), he.kausf.clone());
     let (se, pending) = Ausf::derive_se_av(he, &snn);
 
     // UE (a USIM that accepts any SQN: the tool checks derivations, it keeps no state)

@@ -27,6 +27,13 @@ jobs:
       - run: cargo test --workspace --all-features
       - name: self-test (every committed known-answer vector, exit code 1 on any failure)
         run: cargo run --release -p sec-tool --all-features -- selftest
+      - name: Examples run end to end
+        run: |
+          cargo run -q -p sec-eps --example full_4g_eps
+          cargo run -q -p sec-5gs --example full_5g_aka
+          cargo run -q -p sec-5gs --example handover_keys
+          cargo run -q -p sec-suci --example suci_roundtrip
+          cargo run -q -p sec-nas --example protect_nas
       - name: API documentation builds without warnings (broken links fail)
         run: RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features
 

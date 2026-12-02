@@ -1,0 +1,48 @@
+[package]
+name = "onwai-security-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+sec-ciphers = { path = "../crates/sec-ciphers" }
+sec-core = { path = "../crates/sec-core" }
+sec-eps = { path = "../crates/sec-eps" }
+sec-nas = { path = "../crates/sec-nas" }
+sec-suci = { path = "../crates/sec-suci" }
+sec-tool = { path = "../crates/sec-tool", features = ["pcap-ngap"] }
+
+# its own workspace: the fuzz crate needs nightly and must not be built by `cargo test --workspace`
+[workspace]
+
+[[bin]]
+name = "eap_parse"
+path = "fuzz_targets/eap_parse.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "suci_parse"
+path = "fuzz_targets/suci_parse.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "nas_parse"
+path = "fuzz_targets/nas_parse.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pcap_nas"
+path = "fuzz_targets/pcap_nas.rs"
+test = false
+doc = false
+bench = false

@@ -14,8 +14,10 @@ workspace = true
 [dependencies]
 sec-ciphers = { workspace = true }
 sec-core = { workspace = true }
+subtle = "2.6.1"
 thiserror = "2.0.21"
 zeroize = "1.9.2"
 
 [dev-dependencies]
+proptest = "1.12"
 serde_json = "1.0.154"

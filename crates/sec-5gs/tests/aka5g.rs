@@ -147,7 +147,7 @@ fn rejection_cases_of_clause_6_1_3_2_2() {
     let he = arpf().generate_he_av(&snn(), &rand(), &SQN, &[0, 0]);
     let (se, pending) = Ausf::derive_se_av(he, &snn());
     let good = ue().respond(&snn(), &se.rand, &se.autn).unwrap().res_star;
-    let mut bad = good;
+    let mut bad = good.clone();
     bad.0[0] ^= 1;
 
     // AUSF mismatch only (the SEAF saw the right RES*): a forged confirmation

@@ -38,3 +38,6 @@ serde_json = { version = "1.0.154", features = ["preserve_order"] }
 onwai-ngap = { git = "https://github.com/Silent-Seb/ONWAI_ngap.git", rev = "4bc7f35d54594e3d31c403cab5c572df9be6b38a", optional = true }
 serde = { version = "1", features = ["derive"], optional = true }
 toml = { version = "0.9", optional = true }
+
+[dev-dependencies]
+proptest = "1.12"

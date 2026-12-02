@@ -10,6 +10,7 @@
 
 use sec_ciphers::{CipherAlg, Direction, IntegrityAlg, Params, cipher, mac, verify_mac};
 use sec_core::Key128;
+use subtle::ConstantTimeEq;
 
 use crate::{
     Error,
@@ -236,7 +237,7 @@ pub fn verify_eps_service_request(
         return Ok(count);
     }
     let m = mac(keys.int_alg, &keys.int_key, &p, &first, 16)?;
-    if m[2..] != s.short_mac {
+    if !bool::from(m[2..].ct_eq(&s.short_mac)) {
         return Err(Error::MacMismatch);
     }
     Ok(count)

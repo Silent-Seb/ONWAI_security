@@ -8,3 +8,9 @@
 # spec text extracted for reading, never committed
 /specs-text/
 /crates/sec-web/www/pkg/
+
+# cargo-fuzz (see fuzz/README.md)
+/fuzz/target/
+/fuzz/corpus/
+/fuzz/artifacts/
+/fuzz/Cargo.lock
