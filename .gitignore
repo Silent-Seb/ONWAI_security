@@ -17,3 +17,4 @@
 
 # Python bytecode of the tools
 __pycache__/
+!/crates/sec-tool/tests/data/*.pcap

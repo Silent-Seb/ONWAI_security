@@ -88,6 +88,9 @@ knas_enc = "…"
 * **Checked against another implementation**: `crates/sec-tool/tests/data/5g_attach.pcap` was captured between a UE simulator and a 5G core. With the
   KAMF derived from the subscriber's K and OPc (`onwai-sec chain --gen 5g`) all 7 protected NAS messages of it verify: our Milenage, the RES* the UE
   returned, KAMF, the NAS keys, NIA2, NEA2 and the COUNT handling agree with the other software. `onwai-sec selftest` has the `foreign-capture` suite for this.
+  The only change to the capture is that the two node-name strings in the NG Setup messages (RAN node name and AMF name) were replaced by neutral ones of the same
+  length and the SCTP CRC32c of every SCTP packet was recomputed (checked beforehand: the original checksums were all correct); the NAS and keys are untouched.
+
 * Not covered: S1AP (EPS) captures, which need an S1AP decoder.
 
 ## Regenerating the vectors
