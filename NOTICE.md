@@ -22,3 +22,11 @@ named so that readers can check the code against them.
 
 Those documents are not covered by this repository's Apache-2.0 licence. Where this repository and a specification
 disagree, the specification wins.
+
+## Test capture
+
+`crates/sec-tool/tests/data/5g_attach.pcap` is a capture of one UE registration and PDU session set-up on the N2 interface of a lab network
+(a UE and gNB simulator and a 5G core AMF; PLMN 999/70, test subscriber), taken 2025-02-12. It is the same file the sibling repository ONWAI_ngap
+publishes, with the owner's agreement; the AMF name in it was replaced by text of the same length and the SCTP checksum of that packet recomputed,
+and nothing else was changed. It is used to check this repository against foreign implementations (`onwai-sec selftest --suite foreign-capture`,
+`crates/sec-tool/tests/pcap_cli.rs`). The subscriber credentials used with it are the well-known default test values of public simulators.

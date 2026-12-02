@@ -10,6 +10,8 @@ pub mod milenage;
 pub mod mobility;
 pub mod n3gpp;
 pub mod nas;
+#[cfg(feature = "pcap-ngap")]
+pub mod pcap;
 pub mod selftest;
 pub mod suci;
 pub mod tuak;

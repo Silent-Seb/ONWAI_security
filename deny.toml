@@ -17,3 +17,5 @@ allow-wildcard-paths = true
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+# the sibling NGAP codec, pinned by rev in crates/sec-tool/Cargo.toml (feature pcap-ngap)
+allow-git = ["https://github.com/Silent-Seb/ONWAI_ngap"]

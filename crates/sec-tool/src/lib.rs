@@ -8,4 +8,6 @@
 pub mod cli;
 mod cmd;
 mod out;
+#[cfg(feature = "pcap-ngap")]
+pub mod pcap;
 pub mod selftest;

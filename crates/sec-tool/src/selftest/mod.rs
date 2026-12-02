@@ -11,6 +11,8 @@
 use std::fmt::Debug;
 
 mod annex;
+#[cfg(feature = "pcap-ngap")]
+mod capture;
 mod core_suites;
 mod procedures;
 
@@ -118,6 +120,8 @@ pub const SUITES: &[&str] = &[
     "mobility",
     "n3gpp",
     "nas",
+    #[cfg(feature = "pcap-ngap")]
+    "foreign-capture",
 ];
 
 /// Runs one suite by name. While it runs the default panic message is suppressed: a panic inside a check is reported as a failure.
@@ -144,6 +148,8 @@ fn run_suite_inner(name: &str) -> Option<Suite> {
         "mobility" => procedures::mobility(),
         "n3gpp" => procedures::n3gpp(),
         "nas" => procedures::nas(),
+        #[cfg(feature = "pcap-ngap")]
+        "foreign-capture" => capture::foreign_capture(),
         _ => return None,
     })
 }

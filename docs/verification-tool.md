@@ -31,7 +31,7 @@ explicit inputs and shows the intermediate values, so a mismatch with a core imp
 | `chain --gen 4g\|5g` | K, OPc, RAND, SQN, AMF, PLMN to every key, network and UE side compared | TS 33.102, 33.401, 33.501 |
 | `selftest` | every committed known-answer vector, as a conformance table | this repository |
 
-`onwai-sec <command> --help` lists the options. Not in the tool yet: `pcap nas` (step 15).
+`onwai-sec <command> --help` lists the options. `pcap nas` is built with `--features pcap-ngap` (next section).
 
 ## `selftest`
 
@@ -52,6 +52,40 @@ onwai-sec self-test: known-answer vectors through the public API
 * A failure is printed as `FAIL <suite>  <case>: <quantity>: got …, expected …`, the exit code is 1, and `--json` carries the counts per suite.
   A panic inside a check (a malformed vector) is a failed check, not a crash.
 * `--suite NAME` (repeatable) runs some suites, `--list` shows them, `--explain` lists every case.
+
+## `pcap nas`: NAS in a 5G N2 capture (feature `pcap-ngap`)
+
+```
+cargo run -p sec-tool --features pcap-ngap -- pcap nas --in trace.pcapng --keys keys.toml --out trace.plain.pcapng
+```
+
+It reads a classic pcap or pcapng (Ethernet, Linux cooked, raw IP), finds the SCTP DATA chunks with PPID 60, decodes the NGAP messages with
+ONWAI_ngap (a git dependency pinned by revision, which is why the command is behind a feature and not in the WebAssembly build), takes every NAS-PDU
+(InitialUEMessage, Uplink / DownlinkNASTransport, NASNonDeliveryIndication, InitialContextSetup, PDUSessionResource Setup / Modify / Release), checks the
+NAS MAC and deciphers it with the keys of the file. With `--out` it writes a **new** file (never the input; an existing file needs `--force`) in which those
+NAS-PDUs are the plain messages, with NGAP re-encoded, SCTP and IP lengths and the IPv4 checksum fixed and the SCTP CRC32c recomputed, so Wireshark
+decodes them. Exit code 1 if any MAC fails; the report is printed anyway.
+
+```toml
+[[context]]                    # one table per security context; ran_ue_ngap_id / amf_ue_ngap_id are optional selectors
+ran_ue_ngap_id = 1
+kamf = "9ac6b961…"             # NAS keys are derived with the algorithms of the SECURITY MODE COMMAND in the capture
+
+[[context]]
+knas_int = "…32 hex digits…"   # or explicit keys (and int_alg / enc_alg, default 2)
+knas_enc = "…"
+```
+
+* **COUNT**: estimated per UE and direction from the sequence number and the largest COUNT accepted; a message that does not verify is retried with the
+  overflow of the largest accepted COUNT (a NAS retransmission). A SECURITY MODE COMMAND starts a new context: both COUNTs restart. At most one SQN wrap
+  between two captured messages is assumed.
+* **Left unchanged and reported**: messages that fail their MAC, UEs without keys, contexts that use SNOW 3G or ZUC (not implemented), plain messages,
+  NAS messages nested inside other IEs (the NAS message container of an initial NAS message), fragmented SCTP messages (verified and reported, but not
+  rewritten: re-fragmenting would change the TSNs), retransmitted DATA chunks, IP-fragmented and truncated packets.
+* **Checked against another implementation**: `crates/sec-tool/tests/data/5g_attach.pcap` was captured between a UE simulator and a 5G core. With the
+  KAMF derived from the subscriber's K and OPc (`onwai-sec chain --gen 5g`) all 7 protected NAS messages of it verify: our Milenage, the RES* the UE
+  returned, KAMF, the NAS keys, NIA2, NEA2 and the COUNT handling agree with the other software. `onwai-sec selftest` has the `foreign-capture` suite for this.
+* Not covered: S1AP (EPS) captures, which need an S1AP decoder.
 
 ## Regenerating the vectors
 

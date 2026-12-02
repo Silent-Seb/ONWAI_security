@@ -60,6 +60,10 @@ pub enum Command {
     /// Security protected NAS messages: decode the header, verify the MAC and decipher, or build one (4G and 5G).
     #[command(subcommand)]
     Nas(cmd::nas::NasCommand),
+    /// NAS in the NGAP messages of a capture: verify, decipher and write a plain copy for Wireshark (built with the `pcap-ngap` feature).
+    #[cfg(feature = "pcap-ngap")]
+    #[command(subcommand)]
+    Pcap(cmd::pcap::PcapCommand),
     /// SUCI concealment and de-concealment: null scheme and ECIES profiles A and B (TS 33.501 clause 6.12, Annex C).
     #[command(subcommand)]
     Suci(cmd::suci::SuciCommand),
@@ -120,6 +124,8 @@ where
         Command::Mobility(c) => cmd::mobility::run(c, cli.explain),
         Command::N3gpp(c) => cmd::n3gpp::run(c, cli.explain),
         Command::Nas(c) => cmd::nas::run(c, cli.explain),
+        #[cfg(feature = "pcap-ngap")]
+        Command::Pcap(c) => cmd::pcap::run(c, cli.explain),
         Command::Suci(c) => cmd::suci::run(c, cli.explain),
         Command::Selftest(a) => cmd::selftest::run(a, cli.explain),
         Command::Chain(a) => cmd::eps::run_chain(a, cli.explain),

@@ -19,6 +19,11 @@ path = "src/main.rs"
 [lints]
 workspace = true
 
+[features]
+# `onwai-sec pcap nas`: NAS decryption of N2 captures. Off by default: it pulls the large generated NGAP codec (ONWAI_ngap, pinned by rev)
+# and is not part of the WebAssembly build.
+pcap-ngap = ["dep:onwai-ngap", "dep:serde", "dep:toml"]
+
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }
 sec-aka = { workspace = true }
@@ -30,3 +35,6 @@ sec-nas = { workspace = true }
 subtle = "2.6.1"
 sec-core = { workspace = true }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
+onwai-ngap = { git = "https://github.com/Silent-Seb/ONWAI_ngap.git", rev = "4bc7f35d54594e3d31c403cab5c572df9be6b38a", optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+toml = { version = "0.9", optional = true }

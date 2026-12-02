@@ -26,7 +26,7 @@ jobs:
       - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
       - run: cargo test --workspace --all-features
       - name: self-test (every committed known-answer vector, exit code 1 on any failure)
-        run: cargo run --release -p sec-tool -- selftest
+        run: cargo run --release -p sec-tool --all-features -- selftest
       - name: API documentation builds without warnings (broken links fail)
         run: RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features
 
