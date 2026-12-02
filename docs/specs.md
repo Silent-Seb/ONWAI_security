@@ -44,3 +44,9 @@ All of it is TS 33.501 (local) plus the TS 24.501 container layouts (local): 6.9
 TS 24.501 9.11.2.6, 9.11.2.7, 9.11.2.9, 9.11.3.32, 9.11.3.34 and 4.4.3.3 (which octets the container MAC covers). The EPS side uses TS 33.401 A.3 and A.4.
 TS 38.413 (NGAP, for the NCC range and the keySetChangeIndicator and NSCI semantics) and TS 38.331 (the RRC containers that carry the NAS containers)
 are not local: marked **verify**.
+
+## Non-3GPP access (step 11)
+
+TS 33.501 clauses 7, 7A, 7B and Annex A.9, A.22 are local. RFC 7296 (IKEv2, AUTH computation 2.15 and 2.16) and RFC 3748 (expanded EAP type) are
+not vendored. TS 24.502 (EAP-5G packet format, Message-Id values, AN-Parameters and NAS-PDU extensions) is not local, so EAP-5G is implemented as an
+envelope only; **if you supply TS 24.502 the message names and extensions can be added**. See `docs/n3gpp.md`.

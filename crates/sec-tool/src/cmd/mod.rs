@@ -8,5 +8,6 @@ pub mod g5;
 pub mod kdf;
 pub mod milenage;
 pub mod mobility;
+pub mod n3gpp;
 pub mod suci;
 pub mod tuak;

@@ -39,6 +39,7 @@ pub mod hierarchy;
 pub mod iab;
 pub mod interworking;
 pub mod keys;
+pub mod n3gpp;
 pub mod nas_container;
 pub mod snn;
 pub mod sor_upu;
