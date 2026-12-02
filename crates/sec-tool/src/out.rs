@@ -7,6 +7,9 @@ use serde_json::{Map, Value};
 pub struct Report {
     title: String,
     fields: Vec<(String, String)>,
+    /// Structured values that only the JSON output shows (the text output has the same information in `fields`).
+    json_only: Vec<(String, Value)>,
+    failed: bool,
 }
 
 impl Report {
@@ -15,7 +18,26 @@ impl Report {
         Self {
             title: title.into(),
             fields: Vec::new(),
+            json_only: Vec::new(),
+            failed: false,
         }
+    }
+
+    /// Adds a structured member that only `--json` prints (for example the per-suite counts of `selftest`).
+    pub fn json_value(&mut self, name: impl Into<String>, value: Value) -> &mut Self {
+        self.json_only.push((name.into(), value));
+        self
+    }
+
+    /// Marks the result as a failed check: the report is printed and the process exits with code 1.
+    pub fn mark_failed(&mut self) -> &mut Self {
+        self.failed = true;
+        self
+    }
+
+    /// Whether [`mark_failed`](Self::mark_failed) was called.
+    pub fn failed(&self) -> bool {
+        self.failed
     }
 
     /// Adds a named value.
@@ -31,6 +53,9 @@ impl Report {
             m.insert("title".into(), Value::String(self.title.clone()));
             for (k, v) in &self.fields {
                 m.insert(k.clone(), Value::String(v.clone()));
+            }
+            for (k, v) in &self.json_only {
+                m.insert(k.clone(), v.clone());
             }
             return serde_json::to_string_pretty(&Value::Object(m))
                 .expect("a string map serialises");

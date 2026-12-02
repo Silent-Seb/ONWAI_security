@@ -1,7 +1,7 @@
 //! `onwai-sec nas …`: decode, verify, decipher and build security protected NAS messages (TS 24.501 / TS 24.301 with TS 33.501 / TS 33.401).
 
 use clap::{Args, Subcommand, ValueEnum};
-use sec_ciphers::{CipherAlg, Direction, IntegrityAlg};
+use sec_ciphers::{CipherAlg, Direction, IntegrityAlg, Params};
 use sec_core::{Key128, hex};
 use sec_nas::{
     Connection, Error, Generation, HeaderType, Keys, NasCount,
@@ -160,8 +160,42 @@ fn build_keys(a: &KeyArgs, need_enc: bool) -> Result<(Keys, Connection), String>
     ))
 }
 
+/// With `--explain`: the algorithm inputs and the octets the MAC covers (TS 33.501 6.4.3.1, TS 24.501 4.4.3.3).
+fn explain_inputs(
+    r: &mut Report,
+    generation: Generation,
+    connection: Connection,
+    dir: Direction,
+    count: NasCount,
+    pdu: &[u8],
+) {
+    let bearer = match generation {
+        Generation::Nr => connection.id(),
+        Generation::Eps => 0,
+    };
+    r.field(
+        "algorithm inputs",
+        format!(
+            "COUNT {:#010x} (0x00 ‖ overflow {:#06x} ‖ SQN {:#04x}), BEARER {bearer}, DIRECTION {}",
+            count.value(),
+            count.overflow,
+            count.sqn,
+            dir.bit()
+        ),
+    );
+    if let Ok(p) = Params::new(count.value(), bearer, dir) {
+        r.field(
+            "COUNT ‖ BEARER ‖ DIRECTION ‖ 0^26",
+            hex::encode(&p.header()),
+        );
+    }
+    if let Ok(Parsed::Protected(v)) = header::parse(generation, pdu) {
+        r.field("MAC input (SN ‖ message)", hex::encode(&v.signed()));
+    }
+}
+
 /// Runs a subcommand.
-pub fn run(c: &NasCommand, _explain: bool) -> Result<Report, String> {
+pub fn run(c: &NasCommand, explain: bool) -> Result<Report, String> {
     match c {
         NasCommand::Decode(a) => {
             let b = hex::decode(&a.pdu).map_err(|e| format!("--pdu: {e}"))?;
@@ -252,6 +286,9 @@ pub fn run(c: &NasCommand, _explain: bool) -> Result<Report, String> {
                     u.count.sqn
                 ),
             );
+            if explain {
+                explain_inputs(&mut r, g, connection, dir, u.count, &b);
+            }
             r.field("plain NAS message", hex::encode(&u.plain));
             if g == Generation::Nr {
                 r.field("message", names::describe_5gs(&u.plain));
@@ -277,6 +314,16 @@ pub fn run(c: &NasCommand, _explain: bool) -> Result<Report, String> {
             let mut r = Report::new("Security protected NAS PDU");
             r.field("security", ht.describe());
             r.field("NAS COUNT", cnt.value().to_string());
+            if explain {
+                explain_inputs(
+                    &mut r,
+                    a.keys.generation.into(),
+                    connection,
+                    a.keys.dir.into(),
+                    cnt,
+                    &out,
+                );
+            }
             r.field("protected NAS PDU", hex::encode(&out));
             Ok(r)
         }

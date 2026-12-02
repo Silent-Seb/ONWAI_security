@@ -1,0 +1,85 @@
+# The verification tool `onwai-sec`
+
+`cargo run -p sec-tool -- <command>` (or the installed binary `onwai-sec`). It runs any derivation, algorithm or procedure of the library with
+explicit inputs and shows the intermediate values, so a mismatch with a core implementation, a UE or a trace can be traced to **one input**.
+
+## Conventions (every command)
+
+| | |
+|---|---|
+| inputs | hex for octet strings, decimal or `0x` hex for counters; a value that starts with `-` needs `--option=value` |
+| `--json` | the result as one JSON object (`"title"` plus one member per field; `selftest` adds structured counts) |
+| `--explain` | the intermediate values: the KDF input string `S = FC ‖ P0 ‖ L0 ‖ …` and the HMAC key, the counter block / MAC input of the NAS and cipher algorithms, the Milenage and TUAK internals, SUCI keys (Z, EK, ICB, MK), the IKEv2 signed octets. `aka` and `eap` print their intermediate values always |
+| exit code | 0 success, 1 invalid input **or a failed check** (MAC mismatch, AUTN failure, failed self-test), 2 usage error |
+| secrets | keys are printed only where the command's purpose is to show them (a derivation, `--explain`); they are never logged |
+
+## Commands
+
+| command | what it does | spec |
+|---|---|---|
+| `kdf` | the raw KDF: any key, FC and parameters | TS 33.220 B.2.0 |
+| `milenage`, `tuak` | f1, f1*, f2-f5, f5*, OPc / TOPc, with `--explain` internals | TS 35.206, 35.231 |
+| `aka vector\|autn\|auts\|resync` | AuC vector, USIM check of an AUTN, AUTS, re-synchronisation | TS 33.102 6.3 |
+| `eps …` | every Annex A derivation of 4G: `kasme`, `kenb`, `nh`, `kenb-star`, `alg-key`, `nas-keys`, `as-keys`, `ck-ik-*`, `nas-token`, `s-kenb`, … | TS 33.401 A |
+| `5g …` | every Annex A derivation of 5G: `kausf`, `res-star`, `kseaf`, `kamf`, `nas-keys`, `kgnb`, `nh`, `kng-ran-star`, `kamf-prime`, `sor-mac`, `upu-mac`, `kiab`, … | TS 33.501 A |
+| `eap keys\|decode\|run\|kausf\|wlcp-key\|emergency-msk` | EAP-AKA': keys, packet decode with AT_MAC check, a whole exchange | RFC 5448, TS 33.402 A.2-A.4, 33.501 F |
+| `suci conceal\|deconceal\|decode\|keygen\|x963` | SUCI: null, profiles A and B; binary, `suci-0-…` and NAI forms | TS 33.501 C |
+| `mobility n2\|register\|to-eps\|to-5g\|container` | handover and interworking key handling, NAS transparent containers with MAC check | TS 33.501 6.9, 8.x |
+| `n3gpp keys\|ike-auth\|aun3-pmk\|eap5g` | non-3GPP access keys, the IKEv2 AUTH value | TS 33.501 7, 7A, 7B |
+| `cipher`, `mac` | 128-EEA/NEA and 128-EIA/NIA 0-3 on any data (AES done, SNOW 3G and ZUC open) | TS 33.401 B, 33.501 D |
+| `nas decode\|decrypt\|protect` | security header, MAC check and deciphering of a NAS PDU, or building one | TS 24.501, 24.301, 33.501 6.4 |
+| `chain --gen 4g\|5g` | K, OPc, RAND, SQN, AMF, PLMN to every key, network and UE side compared | TS 33.102, 33.401, 33.501 |
+| `selftest` | every committed known-answer vector, as a conformance table | this repository |
+
+`onwai-sec <command> --help` lists the options. Not in the tool yet: `pcap nas` (step 15), the browser calculator (step 14).
+
+## `selftest`
+
+```
+$ onwai-sec selftest
+onwai-sec self-test: known-answer vectors through the public API
+  kdf        45 pass                      TS 33.220 B.2.0 KDF …                       [oracle tools/gen_kdf_vectors.py]
+  milenage   20 pass                      MILENAGE f1, f1*, f2-f5, f5*, OPc            [spec TS 35.207 / 35.208 test sets]
+  ciphers    14 pass, 7 skipped           128-EEA2/NEA2 and 128-EIA2/NIA2 (AES) …      [spec TS 33.401 Annex C (= TS 33.501 D.4)]
+  …
+  total      713 pass, 0 fail, 7 skipped
+```
+
+* The vector files in `vectors/` are **embedded in the binary**, so the tool proves itself without the repository. CI runs it after the tests.
+* Each suite is a vector file: **spec** (copied from a 3GPP test-data clause or an RFC appendix: TS 33.501 C.4, TS 33.401 Annex C, TS 35.207/208/233, RFC 5448 Appendix C) or **oracle**
+  (produced by an independent implementation in `tools/*.py` that shares no code with the Rust; the file names the script).
+* **Skipped** is not passed: the seven SNOW 3G sets of TS 33.401 Annex C (128-EIA1) are listed as skipped until the SAGE document is supplied.
+* A failure is printed as `FAIL <suite>  <case>: <quantity>: got …, expected …`, the exit code is 1, and `--json` carries the counts per suite.
+  A panic inside a check (a malformed vector) is a failed check, not a crash.
+* `--suite NAME` (repeatable) runs some suites, `--list` shows them, `--explain` lists every case.
+
+## Regenerating the vectors
+
+All generators run with `python3 -I` and need only the standard library, plus the `cryptography` package for the ones that use AES, X25519 or P-256:
+
+| file | script | needs |
+|---|---|---|
+| `kdf.json`, `eps.json`, `5gs.json` | `tools/gen_kdf_vectors.py`, `gen_eps_vectors.py`, `gen_5gs_vectors.py` | stdlib |
+| `milenage.json`, `tuak.json`, `ciphers.json` | `tools/extract_*_vectors.py` | the spec folder |
+| `eap_aka_prime_rfc.json` | `tools/extract_rfc5448_vectors.py` | the RFC text |
+| `eap_aka_prime.json`, `mobility.json`, `n3gpp.json`, `nas.json`, `suci.json` | `tools/gen_*_vectors.py` | `cryptography` for AES / curves |
+| `suci_spec.json` | `tools/extract_suci_vectors.py` | the spec folder |
+
+The committed files are what the tests and `selftest` read; Python is never needed to build or test.
+
+## Typical uses
+
+```
+# Why does my AMF's KAMF differ? Look at S and the key.
+onwai-sec --explain 5g kamf --kseaf <hex> --supi 001010000000001 --abba 0000
+
+# Is this NAS MAC right, and what was in the message? (overflow unknown: search it)
+onwai-sec nas decrypt --gen 5g --knas-int <hex> --knas-enc <hex> --int-alg 2 --enc-alg 2 --dir ul --pdu <hex> --search-overflow 100
+
+# What does this SUCI hide?
+onwai-sec suci decode --suci suci-0-001-01-0-1-1-<hex>
+onwai-sec suci deconceal --suci … --hn-private <hex>
+
+# Do handover keys agree between source AMF, RAN and UE?
+onwai-sec mobility n2 --kamf <hex> --ul-count 10 --dl-count 20 --chain-ul-count 3 --mode horizontal --pci 7 --arfcn 632628
+```

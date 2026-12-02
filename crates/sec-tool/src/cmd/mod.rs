@@ -10,5 +10,6 @@ pub mod milenage;
 pub mod mobility;
 pub mod n3gpp;
 pub mod nas;
+pub mod selftest;
 pub mod suci;
 pub mod tuak;

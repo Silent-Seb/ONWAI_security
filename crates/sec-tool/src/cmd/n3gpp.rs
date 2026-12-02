@@ -12,6 +12,8 @@ use sec_5gs::{
 use sec_core::hex;
 use sec_eps::eap_aka_prime::Msk;
 
+use sec_5gs::annex_a::{AccessType, UsageType, access_key_input, tnap_key_input};
+
 use super::eps::{count, h};
 use crate::out::Report;
 
@@ -119,6 +121,29 @@ pub fn run(c: &N3gppCommand, explain: bool) -> Result<Report, String> {
             let kamf = Kamf::new(h(&a.kamf, "KAMF", "--kamf")?);
             let ul = count(&a.ul_count, "--ul-count")?;
             let mut r = Report::new("Non-3GPP access keys (TS 33.501 A.9, A.22)");
+            if explain {
+                let count_used = match a.access {
+                    Access::N5cw | Access::Aun3 => 0,
+                    _ => ul,
+                };
+                if let Ok(s) = access_key_input(count_used, AccessType::NonThreeGpp).s() {
+                    r.field(
+                        "S of the A.9 key (FC 0x6E, access type 0x02)",
+                        hex::encode(&s),
+                    );
+                }
+                if matches!(a.access, Access::Trusted | Access::N5cw) {
+                    for (name, u) in [
+                        ("KTIPSec", UsageType::IpSec),
+                        ("KTNAP", UsageType::Tnap),
+                        ("KFT", UsageType::TnapFt),
+                    ] {
+                        if let Ok(s) = tnap_key_input(u).s() {
+                            r.field(format!("S of {name} (A.22, FC 0x84)"), hex::encode(&s));
+                        }
+                    }
+                }
+            }
             match a.access {
                 Access::Untrusted => {
                     r.field("uplink NAS COUNT (connection 0x02)", ul.to_string());

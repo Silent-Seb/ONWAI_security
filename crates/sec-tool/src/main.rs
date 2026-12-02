@@ -59,6 +59,8 @@ enum Command {
     /// SUCI concealment and de-concealment: null scheme and ECIES profiles A and B (TS 33.501 clause 6.12, Annex C).
     #[command(subcommand)]
     Suci(cmd::suci::SuciCommand),
+    /// Runs every committed known-answer vector (specification test data and independent oracles) and prints a conformance table; exit code 1 on any failure.
+    Selftest(cmd::selftest::SelftestArgs),
     /// The whole key chain from K to the radio keys with the network and UE sides compared.
     Chain(cmd::eps::ChainArgs),
     /// Ciphering: 128-EEA/NEA 0-3 (TS 33.401 B.1, TS 33.501 D.2).
@@ -81,12 +83,18 @@ fn main() {
         Command::N3gpp(c) => cmd::n3gpp::run(c, cli.explain),
         Command::Nas(c) => cmd::nas::run(c, cli.explain),
         Command::Suci(c) => cmd::suci::run(c, cli.explain),
+        Command::Selftest(a) => cmd::selftest::run(a, cli.explain),
         Command::Chain(a) => cmd::eps::run_chain(a, cli.explain),
         Command::Cipher(a) => cmd::cipher::run_cipher(a, cli.explain),
         Command::Mac(a) => cmd::cipher::run_mac(a, cli.explain),
     };
     match result {
-        Ok(report) => println!("{}", report.render(cli.json).trim_end()),
+        Ok(report) => {
+            println!("{}", report.render(cli.json).trim_end());
+            if report.failed() {
+                std::process::exit(1);
+            }
+        }
         Err(e) => {
             eprintln!("onwai-sec: {e}");
             std::process::exit(1);

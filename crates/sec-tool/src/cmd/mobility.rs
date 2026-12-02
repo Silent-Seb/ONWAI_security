@@ -23,6 +23,12 @@ use sec_eps::{
     keys::{Kasme, Nh as EpsNh},
 };
 
+use sec_5gs::annex_a::{
+    MobilityKind, kamf_from_kasme_handover_input, kamf_from_kasme_idle_input, kamf_prime_input,
+    kasme_prime_input,
+};
+use sec_core::KdfInput;
+
 use super::eps::{cipher_alg, count, h, int_alg};
 use crate::out::Report;
 
@@ -204,12 +210,19 @@ fn algs(enc: &str, int: &str) -> Result<(CipherAlg, IntegrityAlg), String> {
     Ok((cipher_alg(enc)?, int_alg(int)?))
 }
 
+/// `--explain`: the KDF input string S of a derivation.
+fn explain_s(r: &mut Report, explain: bool, what: &str, input: &KdfInput) {
+    if explain && let Ok(s) = input.s() {
+        r.field(format!("S of {what}"), hex::encode(&s));
+    }
+}
+
 fn flag(b: bool) -> &'static str {
     if b { "yes" } else { "no" }
 }
 
 /// Runs a subcommand.
-pub fn run(c: &MobilityCommand, _explain: bool) -> Result<Report, String> {
+pub fn run(c: &MobilityCommand, explain: bool) -> Result<Report, String> {
     match c {
         MobilityCommand::N2(a) => {
             let kamf = Kamf::new(h(&a.kamf, "KAMF", "--kamf")?);
@@ -265,6 +278,14 @@ pub fn run(c: &MobilityCommand, _explain: bool) -> Result<Report, String> {
             )
             .map_err(|e| e.to_string())?;
             let mut r = Report::new("N2 handover (TS 33.501 6.9.2.3.3, 6.9.2.3.4)");
+            if t.key_amf_h_derivation_ind {
+                explain_s(
+                    &mut r,
+                    explain,
+                    "KAMF' (A.13, handover)",
+                    &kamf_prime_input(MobilityKind::Handover, dl),
+                );
+            }
             r.field("source: KAMF sent", t.kamf.to_hex());
             r.field("source: NH (or KgNB if NCC 0)", t.nh.to_hex());
             r.field("source: NCC", t.ncc.to_string());
@@ -330,6 +351,12 @@ pub fn run(c: &MobilityCommand, _explain: bool) -> Result<Report, String> {
             let mut r = Report::new(
                 "Mobility registration update, horizontal KAMF derivation (TS 33.501 6.9.3, A.13)",
             );
+            explain_s(
+                &mut r,
+                explain,
+                "KAMF' (A.13, idle)",
+                &kamf_prime_input(MobilityKind::Idle, req),
+            );
             r.field("KAMF'", ue.kamf.to_hex());
             r.field(
                 "target AMF agrees",
@@ -350,12 +377,24 @@ pub fn run(c: &MobilityCommand, _explain: bool) -> Result<Report, String> {
                 (Some(t), None) => {
                     let m = map_to_eps_idle(&kamf, ng, count(t, "--tau-ul-count")?, ul, 0)
                         .map_err(|e| e.to_string())?;
+                    explain_s(
+                        &mut r,
+                        explain,
+                        "K'ASME (A.14.1)",
+                        &kasme_prime_input(MobilityKind::Idle, count(t, "--tau-ul-count")?),
+                    );
                     r.field("K'ASME (A.14.1)", m.kasme.to_hex());
                     r.field("eKSI", format!("{} (mapped)", m.eksi.value));
                 }
                 (None, Some(d)) => {
                     let dl = count(d, "--dl-count")?;
                     let amf = handover_to_eps(&kamf, ng, ul, dl).map_err(|e| e.to_string())?;
+                    explain_s(
+                        &mut r,
+                        explain,
+                        "K'ASME (A.14.2)",
+                        &kasme_prime_input(MobilityKind::Handover, dl),
+                    );
                     r.field("K'ASME (A.14.2)", amf.mapped.kasme.to_hex());
                     r.field("eKSI", format!("{} (mapped)", amf.mapped.eksi.value));
                     r.field("KeNB (A.3, UL COUNT 2^32-1)", amf.kenb.to_hex());
@@ -397,6 +436,12 @@ pub fn run(c: &MobilityCommand, _explain: bool) -> Result<Report, String> {
                 (Some(t), None) => {
                     let m = map_to_5g_idle(&kasme, eksi, count(t, "--tau-ul-count")?)
                         .map_err(|e| e.to_string())?;
+                    explain_s(
+                        &mut r,
+                        explain,
+                        "KAMF' (A.15.1)",
+                        &kamf_from_kasme_idle_input(count(t, "--tau-ul-count")?),
+                    );
                     r.field("KAMF' (A.15.1)", m.kamf.to_hex());
                     r.field("ngKSI", format!("{} (mapped)", m.ngksi.value));
                 }
@@ -405,6 +450,12 @@ pub fn run(c: &MobilityCommand, _explain: bool) -> Result<Report, String> {
                     let ncc = a.ncc.ok_or("--nh needs --ncc")?;
                     let amf = handover_to_5g(&kasme, eksi, &nh, ncc).map_err(|e| e.to_string())?;
                     let c = amf.container(enc, int).map_err(|e| e.to_string())?;
+                    explain_s(
+                        &mut r,
+                        explain,
+                        "KAMF' (A.15.2)",
+                        &kamf_from_kasme_handover_input(nh.expose()),
+                    );
                     r.field("KAMF' (A.15.2)", amf.mapped.kamf.to_hex());
                     r.field("ngKSI", format!("{} (mapped)", amf.mapped.ngksi.value));
                     r.field(
