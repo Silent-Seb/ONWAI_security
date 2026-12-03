@@ -317,3 +317,31 @@ fn the_nas_message_container_round_trips_through_protect_and_decrypt() {
         assert!(!o.status.success(), "{b:?}");
     }
 }
+
+#[test]
+fn decode_lists_the_optional_ies_of_a_plain_initial_message() {
+    let v = json(&[
+        "nas",
+        "decode",
+        "--gen",
+        "5g",
+        "--pdu",
+        "7e0041790004f20102032e02f0f02f03020101",
+    ]);
+    let ies = v["optional IEs (TS 24.501 4.4.6)"].as_str().unwrap();
+    assert!(ies.contains("0x2e (cleartext, 4 octets)"), "{ies}");
+    assert!(ies.contains("0x2f (non-cleartext, 5 octets)"), "{ies}");
+    // an unknown IEI is reported, not guessed
+    let v = json(&[
+        "nas",
+        "decode",
+        "--gen",
+        "5g",
+        "--pdu",
+        "7e0041790004f2010203ee00",
+    ]);
+    assert!(v["optional IEs"].as_str().unwrap().contains("not read"));
+    // other messages have no such line
+    let v = json(&["nas", "decode", "--gen", "5g", "--pdu", "7e005e"]);
+    assert!(v.get("optional IEs (TS 24.501 4.4.6)").is_none());
+}

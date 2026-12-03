@@ -168,7 +168,7 @@ $ onwai-sec suci deconceal --suci suci-0-274-012-0-1-1-<hex> --hn-private <hex> 
 $ onwai-sec suci decode|keygen|x963 ...                                                              # fields of a SUCI, home key pairs, the X9.63 KDF alone
 $ onwai-sec cipher --alg nea2 --key <hex> --count 1 --bearer 1 --dir ul --data <hex>
 $ onwai-sec mac    --alg nia2 --key <hex> --count 1 --bearer 1 --dir ul --data <hex>
-$ onwai-sec nas decode --gen 5g --pdu <hex>                                        # security header, MAC, SN; message name for plain 5GMM/5GSM
+$ onwai-sec nas decode --gen 5g --pdu <hex>                                        # security header, MAC, SN; message name for plain 5GMM/5GSM; optional IEs of a plain initial message (4.4.6)
 $ onwai-sec nas decrypt --gen 4g|5g --knas-int <hex> --knas-enc <hex> --int-alg 2 --enc-alg 2 --dir ul --pdu <hex> [--overflow N | --search-overflow N]   # checks the MAC, deciphers
 $ onwai-sec nas protect --gen 4g|5g --knas-int <hex> --knas-enc <hex> --dir dl --plain <hex> --count 0 --header-type 2 [--container]   # --container: 5G UL initial message with a ciphered NAS message container (TS 24.501 4.4.6)
 $ onwai-sec chain --gen 4g|5g --k <hex> --opc <hex> --rand <hex> --sqn <hex> --amf 8000 --plmn 00101

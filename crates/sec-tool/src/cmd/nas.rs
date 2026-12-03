@@ -213,6 +213,7 @@ pub fn run(c: &NasCommand, explain: bool) -> Result<Report, String> {
                     r.field("security", "plain (not security protected)");
                     if g == Generation::Nr {
                         r.field("message", names::describe_5gs(m));
+                        initial_ies(&mut r, m);
                     }
                 }
                 Parsed::Protected(v) => {
@@ -376,6 +377,42 @@ pub fn run(c: &NasCommand, explain: bool) -> Result<Report, String> {
             }
             r.field("protected NAS PDU", hex::encode(&out));
             Ok(r)
+        }
+    }
+}
+
+/// For a plain REGISTRATION, DEREGISTRATION or SERVICE REQUEST: which optional IEs it has and which of them 4.4.6 lists as cleartext.
+fn initial_ies(r: &mut Report, plain: &[u8]) {
+    if initial::Kind::of(plain).is_none() {
+        return;
+    }
+    match initial::layout(plain) {
+        Ok(l) => {
+            let list: Vec<String> = l
+                .ies
+                .iter()
+                .map(|i| {
+                    let tag = if i.iei == initial::NAS_MESSAGE_CONTAINER_IEI {
+                        "NAS message container"
+                    } else if i.cleartext {
+                        "cleartext"
+                    } else {
+                        "non-cleartext"
+                    };
+                    format!("{:#04x} ({tag}, {} octets)", i.iei, i.bytes.len())
+                })
+                .collect();
+            r.field(
+                "optional IEs (TS 24.501 4.4.6)",
+                if list.is_empty() {
+                    "none".to_owned()
+                } else {
+                    list.join(", ")
+                },
+            );
+        }
+        Err(e) => {
+            r.field("optional IEs", format!("not read: {e}"));
         }
     }
 }
