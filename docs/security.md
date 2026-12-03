@@ -34,12 +34,15 @@ keys on shared machines or untrusted pages.
   fixes), so they can be changed in transit without failing de-concealment; a test documents this.
 * **Nested NAS and replay.** The NAS COUNT estimate assumes at most one SQN wrap between two messages and each COUNT is accepted once; the `Endpoint` enforces both, the `pcap nas`
   tool deliberately retries a repeated COUNT (a NAS retransmission) and reports it.
+* **Review passes after step 17 (2026-12-03).** A hostile-input test over every CLI command found an unbounded `suci x963 --len` (now capped). Encoders built from public
+  fields silently wrapped a length: an EAP attribute over 1020 octets and a SUCI over 65535 octets are now refused when encoding (`Eap::encode`, `Suci::new`, `Suci::to_lv_e`).
+  The boolean verification helpers (`check_res`, `check_hres_star`, the SoR / UPU MAC matchers, `ikev2::verify`, ...) are `#[must_use]`, so a dropped result is a compiler warning.
 * **Dependencies.** `cargo deny` checks advisories, licences, duplicate bans and sources (the one git source is the sibling NGAP codec, pinned by revision).
 
 ## Fuzzing and properties
 
-`fuzz/README.md` lists the four targets and how to run them; see `docs/testing.md` for the property tests. A 75-second libFuzzer run of each target on the committed seeds found no crash (`eap_parse` 4.3 M executions, `suci_parse` 122 k, `nas_parse` 3.1 M, `pcap_nas` 134 k; the SUCI and pcap targets
-are slow because they do elliptic-curve work and walk a 27 kB capture per input). They are meant to be run for much longer (`-max_total_time=3600`) when a parser changes; CI does not fuzz.
+`fuzz/README.md` lists the five targets and how to run them; see `docs/testing.md` for the property tests. A 75-second libFuzzer run of each target on the committed seeds found no crash (`eap_parse` 4.3 M executions, `suci_parse` 122 k, `nas_parse` 3.1 M, `pcap_nas` 134 k; the SUCI and pcap targets
+are slow because they do elliptic-curve work and walk a 27 kB capture per input). The later `container_parse` target (SOR / UPU containers and the SOR additional parameters) and the extended `nas_parse` (initial messages with a NAS message container) ran 45 s and 60 s without a crash. They are meant to be run for much longer (`-max_total_time=3600`) when a parser changes; CI does not fuzz.
 
 ## Out of scope
 
