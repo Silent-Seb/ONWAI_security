@@ -187,6 +187,21 @@ pub fn run(c: &SorUpuCommand, explain: bool) -> Result<Report, String> {
                 if let Some(d) = &c.data {
                     r.field("data beyond octet 22", hex::encode(d));
                 }
+                if let Some(l) = c.plmn_list() {
+                    for (i, (plmn, act)) in l.iter().enumerate() {
+                        r.field(
+                            format!("PLMN ID and access technology {}", i + 1),
+                            format!("{} {}", hex::encode(plmn), hex::encode(act)),
+                        );
+                    }
+                }
+                match c.additional() {
+                    Ok(Some(a)) => describe_additional(&mut r, &a),
+                    Ok(None) => {}
+                    Err(e) => {
+                        r.field("additional parameters", format!("not decoded: {e}"));
+                    }
+                }
                 if let Some(t) = &a.kausf {
                     let k = kausf(t)?;
                     let want = sor_mac_iausf(&k, &[c.header.octet()], c.counter, c.data.as_deref());
@@ -330,5 +345,68 @@ pub fn run(c: &SorUpuCommand, explain: bool) -> Result<Report, String> {
             }
             Ok(r)
         }
+    }
+}
+
+/// The additional parameters of a SOR container, one line per field.
+fn describe_additional(r: &mut Report, a: &sec_5gs::sor_additional::SorAdditional) {
+    r.field("store SOR-CMCI in the ME", yes(a.store_cmci));
+    match &a.cmci {
+        Some(c) => {
+            for (i, rule) in c.rules.iter().enumerate() {
+                r.field(
+                    format!("SOR-CMCI rule {}", i + 1),
+                    format!(
+                        "Tsor-cm {:#04x}, {} ({:#04x}), value {}",
+                        rule.timer,
+                        rule.criterion_name().unwrap_or("spare, ignored"),
+                        rule.criterion_type,
+                        hex::encode(&rule.criterion_value)
+                    ),
+                );
+            }
+        }
+        None => {
+            r.field("SOR-CMCI", "absent");
+        }
+    }
+    match &a.snpn_si {
+        Some(s) => {
+            r.field(
+                "SOR-SNPN-SI preferred SNPNs",
+                s.preferred_snpns.as_ref().map_or("absent".to_owned(), |l| {
+                    l.iter()
+                        .map(|n| hex::encode(n))
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                }),
+            );
+            r.field(
+                "SOR-SNPN-SI GINs",
+                s.gins
+                    .as_ref()
+                    .map_or("absent".to_owned(), |g| hex::encode(g)),
+            );
+        }
+        None => {
+            r.field(
+                "SOR-SNPN-SI",
+                "none provided (no change of the stored one needed)",
+            );
+        }
+    }
+    if let Some(s) = &a.snpn_si_ls {
+        r.field(
+            "SOR-SNPN-SI-LS SNPN info entries",
+            s.preferred_snpns
+                .as_ref()
+                .map_or("absent".to_owned(), |l| l.len().to_string()),
+        );
+        r.field(
+            "SOR-SNPN-SI-LS GINs",
+            s.gins
+                .as_ref()
+                .map_or("absent".to_owned(), |g| hex::encode(g)),
+        );
     }
 }

@@ -318,3 +318,53 @@ fn malformed_upu_containers_are_errors() {
     .unwrap();
     assert_eq!(UpuDl::parse_contents(&e.contents()).unwrap(), e);
 }
+
+#[test]
+fn sor_plmn_list_and_additional_parameters_are_decoded_from_the_container() {
+    use sec_5gs::sor_additional::{Cmci, CmciRule, SorAdditional};
+    let mut ausf = SorAusf::new(kausf());
+    let add = SorAdditional {
+        store_cmci: true,
+        cmci: Some(Cmci {
+            rules: vec![CmciRule {
+                timer: 0x21,
+                criterion_type: 0xFF,
+                criterion_value: vec![],
+            }],
+        }),
+        ..SorAdditional::default()
+    };
+    let o = add.encode().unwrap();
+    assert_eq!(o, [0x03, 0x00, 0x04, 0x00, 0x02, 0x21, 0xFF]);
+    let mut data = vec![PLMN_LIST.len() as u8];
+    data.extend_from_slice(&PLMN_LIST);
+    data.extend_from_slice(&o);
+    let h = SorHeaderDl::new(true, ListType::PlmnList, false, true).unwrap();
+    let (c, _) = SorDl::protect(&mut ausf, h, Some(data)).unwrap();
+    let c = SorDl::parse_contents(&c.contents()).unwrap();
+    assert_eq!(c.additional().unwrap(), Some(add));
+    assert_eq!(
+        c.plmn_list().unwrap(),
+        vec![
+            ([0x00, 0xF1, 0x10], [0x40, 0x00]),
+            ([0x62, 0xF2, 0x20], [0x08, 0x00])
+        ]
+    );
+    // without a list indication octet o follows the MAC and counter directly
+    let h = SorHeaderDl::new(false, ListType::PlmnList, false, true).unwrap();
+    let (c, _) = SorDl::protect(&mut ausf, h, Some(vec![0x00])).unwrap();
+    assert_eq!(c.additional().unwrap(), Some(SorAdditional::default()));
+    assert_eq!(c.plmn_list(), None);
+    // no additional parameters, no secured-packet list
+    let h = SorHeaderDl::new(true, ListType::PlmnList, false, false).unwrap();
+    let (c, _) = SorDl::protect(&mut ausf, h, Some(PLMN_LIST.to_vec())).unwrap();
+    assert_eq!(c.additional().unwrap(), None);
+    assert_eq!(c.plmn_list().unwrap().len(), 2);
+    let h = SorHeaderDl::new(true, ListType::SecuredPacket, false, false).unwrap();
+    let (c, _) = SorDl::protect(&mut ausf, h, Some(vec![1, 2, 3])).unwrap();
+    assert_eq!(c.plmn_list(), None);
+    // octet o announcing a field that is cut short: the container verifies (the MAC covers octets) but the fields do not parse
+    let h = SorHeaderDl::new(false, ListType::PlmnList, false, true).unwrap();
+    let (c, _) = SorDl::protect(&mut ausf, h, Some(vec![0x01, 0x00, 0x09])).unwrap();
+    assert!(c.additional().is_err());
+}

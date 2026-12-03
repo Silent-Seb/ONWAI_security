@@ -12,6 +12,7 @@
 //! * [`handover`]: N2 handover (source AMF, target AMF, UE), mobility registration update and key refresh with horizontal KAMF derivation.
 //! * [`interworking`]: mapping of security contexts between 5GS and EPS (clause 8.6) and the key handling of the N26 handovers and idle mode mobility.
 //! * [`sor_upu`]: the AUSF and UE roles of Steering of Roaming and UE Parameters Update protection with their counters.
+//! * [`sor_additional`]: the SOR additional parameters (SOR-CMCI, SOR-SNPN-SI, SOR-SNPN-SI-LS) of TS 24.501 9.11.3.51.
 //! * [`ue_containers`]: the SOR transparent container and the UE parameters update transparent container (TS 24.501 9.11.3.51, 9.11.3.53A) as octet strings.
 //! * [`iab`]: KIAB for the F1 interface of an IAB-node.
 //!
@@ -45,6 +46,7 @@ pub mod keys;
 pub mod n3gpp;
 pub mod nas_container;
 pub mod snn;
+pub mod sor_additional;
 pub mod sor_upu;
 pub mod supi;
 pub mod ue_containers;

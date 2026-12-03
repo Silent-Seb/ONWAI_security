@@ -198,3 +198,65 @@ fn upu_build_then_decode() {
         Some(1)
     );
 }
+
+#[test]
+fn sor_decode_shows_the_plmn_list_and_the_additional_parameters() {
+    // list length 5, one PLMN (001/01, E-UTRAN), octet o = SI | SSCMI, SOR-CMCI with one "match all" rule
+    let b = json(&[
+        "sor-upu",
+        "sor-build",
+        "--kausf",
+        KAUSF,
+        "--counter",
+        "1",
+        "--list-indication",
+        "--additional-parameters",
+        "--data",
+        "0500f11040000300040002 21ff".replace(' ', "").as_str(),
+        "--iei",
+        "73",
+    ]);
+    let ie = b["information element"].as_str().unwrap();
+    let d = json(&["sor-upu", "sor-decode", "--ie", ie, "--iei", "73"]);
+    assert_eq!(d["PLMN ID and access technology 1"], "00f110 4000");
+    assert_eq!(d["store SOR-CMCI in the ME"], "yes");
+    let rule = d["SOR-CMCI rule 1"].as_str().unwrap();
+    assert!(
+        rule.contains("match all") && rule.contains("0x21"),
+        "{rule}"
+    );
+    assert!(d["SOR-SNPN-SI"].as_str().unwrap().contains("no change"));
+
+    // a cut-off field is reported, the MAC check is still possible
+    let b = json(&[
+        "sor-upu",
+        "sor-build",
+        "--kausf",
+        KAUSF,
+        "--counter",
+        "1",
+        "--additional-parameters",
+        "--data",
+        "010009",
+        "--iei",
+        "73",
+    ]);
+    let ie = b["information element"].as_str().unwrap();
+    let d = json(&[
+        "sor-upu",
+        "sor-decode",
+        "--ie",
+        ie,
+        "--iei",
+        "73",
+        "--kausf",
+        KAUSF,
+    ]);
+    assert!(
+        d["additional parameters"]
+            .as_str()
+            .unwrap()
+            .contains("not decoded")
+    );
+    assert_eq!(d["SoR-MAC-IAUSF check"], "OK");
+}

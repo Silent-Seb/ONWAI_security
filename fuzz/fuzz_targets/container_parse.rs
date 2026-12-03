@@ -3,7 +3,10 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use sec_5gs::ue_containers::{SorDl, SorUl, UpuDl, UpuUl, parse_data_sets};
+use sec_5gs::{
+    sor_additional::SorAdditional,
+    ue_containers::{SorDl, SorUl, UpuDl, UpuUl, parse_data_sets},
+};
 
 fuzz_target!(|data: &[u8]| {
     for iei in [None, Some(0x73)] {
@@ -21,7 +24,16 @@ fuzz_target!(|data: &[u8]| {
             assert_eq!(UpuUl::parse_ie(&c.to_ie(iei).unwrap(), iei).unwrap(), c);
         }
     }
-    let _ = SorDl::parse_contents(data);
+    if let Ok(a) = SorAdditional::parse(data) {
+        // what is decoded encodes to something that decodes to the same fields (superfluous octets are dropped)
+        if let Ok(e) = a.encode() {
+            assert_eq!(SorAdditional::parse(&e).unwrap(), a);
+        }
+    }
+    if let Ok(c) = SorDl::parse_contents(data) {
+        let _ = c.additional();
+        let _ = c.plmn_list();
+    }
     let _ = SorUl::parse_contents(data);
     let _ = UpuDl::parse_contents(data);
     let _ = UpuUl::parse_contents(data);

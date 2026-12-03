@@ -13,7 +13,8 @@
 //!   are decoded; the raw octet is kept because the SoR-MAC covers it, so a header with spare bits set still verifies;
 //! * the **SOR data** after octet 22 is kept as octets (the MAC covers it as it is): a secured packet (TS 31.115), a PLMN ID and access
 //!   technology list (checked to be a multiple of 5 octets, at most 16 entries), and the additional parameters of figure 9.11.3.51.2A and
-//!   the following (SOR-CMCI, SOR-SNPN-SI, SOR-SNPN-SI-LS): only the length-prefixed list and the presence of octet `o` are checked;
+//!   the following: [`SorDl::plmn_list`] and [`SorDl::additional`] decode them on request (see [`crate::sor_additional`]), the
+//!   constructors check only the length-prefixed list and the presence of octet `o`;
 //! * the **UE parameters update list** is parsed into data sets (type, two-octet length, value); the values are kept as octets.
 //!
 //! Spare bits are accepted on receipt (they are "spare", set to 0 by the sender).
@@ -24,6 +25,7 @@ use crate::{
     Error,
     annex_a::{sor_mac_iausf, sor_mac_iue, upu_mac_iausf, upu_mac_iue},
     keys::{Kausf, SorMacIausf, SorMacIue, UpuMacIausf, UpuMacIue},
+    sor_additional::SorAdditional,
     sor_upu::{Protected, SorAusf, SorUe, UpuAusf, UpuUe},
 };
 
@@ -245,6 +247,53 @@ impl SorDl {
     /// Parses a whole IE (`iei` as in [`SorDl::to_ie`]).
     pub fn parse_ie(ie: &[u8], iei: Option<u8>) -> Result<Self, Error> {
         Self::parse_contents(unwrap_ie(ie, iei)?)
+    }
+
+    /// The PLMN ID and access technology list as `(PLMN ID, access technology identifier)` pairs, still in the coding of TS 31.102
+    /// 4.2.5 (3 and 2 octets). `None` when the container has no such list (a secured packet, or no list indicated).
+    pub fn plmn_list(&self) -> Option<Vec<([u8; 3], [u8; 2])>> {
+        if self.header.list_type() != ListType::PlmnList || !self.header.list_indication() {
+            return None;
+        }
+        let d = self.data.as_deref()?;
+        let l = if self.header.additional_parameters() {
+            let (&len, rest) = d.split_first()?;
+            rest.get(..usize::from(len))?
+        } else {
+            d
+        };
+        Some(
+            l.as_chunks::<5>()
+                .0
+                .iter()
+                .map(|c| ([c[0], c[1], c[2]], [c[3], c[4]]))
+                .collect(),
+        )
+    }
+
+    /// The additional parameters (octet `o` and the SOR-CMCI, SOR-SNPN-SI and SOR-SNPN-SI-LS fields), `None` when the header's AP
+    /// bit is 0.
+    ///
+    /// # Errors
+    /// [`Error::Malformed`] as [`SorAdditional::parse`].
+    pub fn additional(&self) -> Result<Option<SorAdditional>, Error> {
+        if !self.header.additional_parameters() {
+            return Ok(None);
+        }
+        let d = self
+            .data
+            .as_deref()
+            .ok_or(Error::Malformed("SOR: additional parameters missing"))?;
+        let rest = if self.header.list_indication() {
+            let (&len, rest) = d
+                .split_first()
+                .ok_or(Error::Malformed("SOR: list length missing"))?;
+            rest.get(usize::from(len)..)
+                .ok_or(Error::Malformed("SOR: list longer than the data"))?
+        } else {
+            d
+        };
+        SorAdditional::parse(rest).map(Some)
     }
 
     /// The UE side: freshness of CounterSOR and SoR-MAC-IAUSF (A.17); on success stores the counter and returns the SoR-MAC-IUE of
