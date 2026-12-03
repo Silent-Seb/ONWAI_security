@@ -83,9 +83,14 @@ knas_enc = "…"
 * **COUNT**: estimated per UE and direction from the sequence number and the largest COUNT accepted; a message that does not verify is retried with the
   overflow of the largest accepted COUNT (a NAS retransmission). A SECURITY MODE COMMAND starts a new context: both COUNTs restart. At most one SQN wrap
   between two captured messages is assumed.
-* **Left unchanged and reported**: messages that fail their MAC, UEs without keys, plain messages,
-  NAS messages nested inside other IEs (the NAS message container of an initial NAS message), fragmented SCTP messages (verified and reported, but not
-  rewritten: re-fragmenting would change the TSNs), retransmitted DATA chunks, IP-fragmented and truncated packets.
+* **NAS message container**: an uplink REGISTRATION REQUEST, DEREGISTRATION REQUEST or SERVICE REQUEST of a valid context hides its non-cleartext IEs in
+  a ciphered NAS message container (TS 24.501 4.4.6). Once its MAC verifies, the container is deciphered with the message's NAS COUNT and the **full
+  inner message** is reported and written, so Wireshark shows the requested NSSAI and the rest (the report says "NAS message container deciphered").
+* **Plain messages after security**: a plain NAS message that appears after the SECURITY MODE COMPLETE of that UE verified is reported as such (a receiver
+  discards it, TS 24.501 4.4.4.2 / 4.4.4.3); it is informational and does not change the exit code.
+* **Left unchanged and reported**: messages that fail their MAC, UEs without keys, plain messages, other NAS messages nested inside other IEs,
+  fragmented SCTP messages (verified and reported, but not rewritten: re-fragmenting would change the TSNs), retransmitted DATA chunks, IP-fragmented
+  and truncated packets.
 * **Checked against another implementation**: `crates/sec-tool/tests/data/5g_attach.pcap` was captured between a UE simulator and a 5G core. With the
   KAMF derived from the subscriber's K and OPc (`onwai-sec chain --gen 5g`) all 7 protected NAS messages of it verify: our Milenage, the RES* the UE
   returned, KAMF, the NAS keys, NIA2, NEA2 and the COUNT handling agree with the other software. `onwai-sec selftest` has the `foreign-capture` suite for this.

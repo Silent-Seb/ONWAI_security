@@ -47,6 +47,10 @@ fn same_file(a: &PathBuf, b: &PathBuf) -> bool {
 fn describe_outcome(o: &Outcome) -> String {
     match o {
         Outcome::Plain => "plain NAS message".to_owned(),
+        Outcome::PlainAfterSecurity => {
+            "plain NAS message after the secure exchange was established: the receiver discards it (TS 24.501 4.4.4.2, 4.4.4.3)"
+                .to_owned()
+        }
         Outcome::Verified {
             header_type,
             count,
@@ -139,13 +143,14 @@ pub fn run(c: &PcapCommand, explain: bool) -> Result<Report, String> {
     r.field(
         "summary",
         format!(
-            "{} NGAP messages in {} packets, {} NAS-PDUs: {} verified, {} MAC failed; {} packets rewritten{}{}{}",
+            "{} NGAP messages in {} packets, {} NAS-PDUs: {} verified, {} MAC failed; {} packets rewritten{}{}{}{}",
             counts.ngap_messages,
             counts.ngap_packets,
             counts.nas_pdus,
             counts.verified,
             counts.mac_failed,
             counts.patched_packets,
+            if counts.plain_after_security > 0 { format!("; {} plain message(s) after security was established", counts.plain_after_security) } else { String::new() },
             if counts.fragmented > 0 { format!("; {} fragmented message(s) verified but not rewritten", counts.fragmented) } else { String::new() },
             if counts.retransmissions > 0 { format!("; {} retransmitted chunk(s) skipped", counts.retransmissions) } else { String::new() },
             if counts.ngap_errors > 0 { format!("; {} NGAP message(s) did not decode", counts.ngap_errors) } else { String::new() },
@@ -158,7 +163,7 @@ pub fn run(c: &PcapCommand, explain: bool) -> Result<Report, String> {
         "counts",
         json!({
             "packets": counts.packets, "ngap_packets": counts.ngap_packets, "ngap_messages": counts.ngap_messages,
-            "nas_pdus": counts.nas_pdus, "verified": counts.verified, "mac_failed": counts.mac_failed,
+            "nas_pdus": counts.nas_pdus, "verified": counts.verified, "mac_failed": counts.mac_failed, "plain_after_security": counts.plain_after_security,
             "patched_packets": counts.patched_packets, "fragmented": counts.fragmented, "retransmissions": counts.retransmissions,
         }),
     );

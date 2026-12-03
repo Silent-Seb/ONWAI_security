@@ -10,7 +10,7 @@ use sec_5gs::keys::Kamf;
 use sec_ciphers::{CipherAlg, Direction, IntegrityAlg};
 use sec_core::{Key128, hex};
 use sec_nas::{
-    Connection, Error as NasError, Generation, HeaderType, Keys, NasCount,
+    Connection, Error as NasError, Generation, HeaderType, Keys, NasCount, acceptance,
     header::{self, Parsed},
     initial, names,
     protect::unprotect_with_count,
@@ -146,6 +146,9 @@ pub enum Outcome {
         /// message from the container (TS 24.501 4.4.6), not the cleartext message that carried it.
         container: bool,
     },
+    /// A plain NAS message after the secure exchange of NAS messages was established for this UE (the SECURITY MODE COMPLETE was seen
+    /// and verified): the receiver discards it (TS 24.501 4.4.4.2, 4.4.4.3). Only reported when keys were given for the UE.
+    PlainAfterSecurity,
     /// The MAC does not verify with the keys of the file.
     MacFailed,
     /// No key context of the file applies to this UE.
@@ -194,6 +197,8 @@ pub struct Counts {
     pub verified: usize,
     /// NAS-PDUs whose MAC failed.
     pub mac_failed: usize,
+    /// Plain NAS messages seen after the secure exchange was established ([`Outcome::PlainAfterSecurity`]).
+    pub plain_after_security: usize,
     /// Packets rewritten.
     pub patched_packets: usize,
     /// DATA chunks skipped as retransmissions.
@@ -326,6 +331,8 @@ fn slots(pdu: &mut NgapPdu) -> Option<Slots<'_>> {
 
 #[derive(Debug, Default)]
 struct UeState {
+    /// The SECURITY MODE COMPLETE verified: the secure exchange of NAS messages is established.
+    secure: bool,
     keys: Option<Keys>,
     ul_last: Option<NasCount>,
     dl_last: Option<NasCount>,
@@ -413,7 +420,21 @@ impl Engine {
             Err(e) => return (Outcome::Malformed(e.to_string()), None),
         };
         let view = match parsed {
-            Parsed::Plain(m) => return (Outcome::Plain, Some(m.to_vec())),
+            Parsed::Plain(m) => {
+                let secure = self.ues.get(&ue).is_some_and(|s| s.secure);
+                // the receiver of an uplink message is the AMF, of a downlink message the UE (4.4.4.3, 4.4.4.2)
+                let accepted = if dir == Direction::Uplink {
+                    acceptance::amf_may_process_unprotected(m, secure, true)
+                } else {
+                    acceptance::ue_may_process_unprotected(m, secure, false)
+                };
+                let outcome = if secure && !accepted {
+                    Outcome::PlainAfterSecurity
+                } else {
+                    Outcome::Plain
+                };
+                return (outcome, Some(m.to_vec()));
+            }
             Parsed::Protected(v) => v,
             Parsed::EpsServiceRequest(_) => {
                 return (
@@ -431,6 +452,7 @@ impl Engine {
             state.ul_last = None;
             state.dl_last = None;
             state.keys = None;
+            state.secure = false;
         }
         if let Err(o) = verdict_for_keys(ctx, state, view.header_type, view.body) {
             return (o, None);
@@ -471,6 +493,9 @@ impl Engine {
                     };
                     if slot.is_none_or(|l| count > l) {
                         *slot = Some(count);
+                    }
+                    if u.header_type == HeaderType::IntegrityProtectedAndCipheredNewContext {
+                        state.secure = true;
                     }
                     let mut plain = u.plain;
                     let mut container = false;
@@ -530,6 +555,7 @@ impl Engine {
             match &outcome {
                 Outcome::Verified { .. } => self.counts.verified += 1,
                 Outcome::MacFailed => self.counts.mac_failed += 1,
+                Outcome::PlainAfterSecurity => self.counts.plain_after_security += 1,
                 _ => {}
             }
             if let (Outcome::Verified { patched, .. }, Some(p), true) =

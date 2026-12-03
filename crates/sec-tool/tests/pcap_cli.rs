@@ -690,3 +690,45 @@ fn a_nas_message_container_is_deciphered_and_the_inner_message_is_written() {
     assert_eq!(again[0].plain.as_deref(), Some(&full[..]));
     assert!(matches!(again[0].outcome, Outcome::Plain));
 }
+
+#[test]
+fn a_plain_message_after_the_secure_exchange_is_flagged() {
+    let plain_msg = vec![0x7E, 0x00, 0x56, 0x00]; // AUTHENTICATION REQUEST-like octets: type 0x56
+    let smc_complete = protect(
+        Generation::Nr,
+        &keys(),
+        Connection::ThreeGpp,
+        Direction::Uplink,
+        NasCount::default(),
+        HeaderType::IntegrityProtectedAndCipheredNewContext,
+        &[0x7E, 0x00, 0x5E],
+    )
+    .unwrap();
+    let frames = [
+        // before the secure exchange a plain message is normal
+        frame(&[data_chunk(
+            1,
+            FLAG_BEGIN | FLAG_END,
+            &uplink_with(plain_msg.clone()),
+        )]),
+        frame(&[data_chunk(
+            2,
+            FLAG_BEGIN | FLAG_END,
+            &uplink_with(smc_complete),
+        )]),
+        frame(&[data_chunk(
+            3,
+            FLAG_BEGIN | FLAG_END,
+            &uplink_with(plain_msg),
+        )]),
+    ];
+    let mut cap = Capture::parse(&classic_file(&frames)).unwrap();
+    let (n, findings) = analyse(&mut cap, &explicit(), false);
+    assert_eq!(
+        (n.verified, n.mac_failed, n.plain_after_security),
+        (1, 0, 1)
+    );
+    assert_eq!(findings[0].outcome, Outcome::Plain);
+    assert!(matches!(findings[1].outcome, Outcome::Verified { .. }));
+    assert_eq!(findings[2].outcome, Outcome::PlainAfterSecurity);
+}
