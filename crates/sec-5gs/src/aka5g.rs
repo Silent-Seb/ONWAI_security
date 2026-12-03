@@ -185,6 +185,7 @@ pub struct Seaf;
 impl Seaf {
     /// Step 9: HRES* from the UE's RES* (A.5) against the HXRES* of the SE AV, in constant time. `false` means the authentication
     /// is unsuccessful from the serving network's point of view (the SEAF still sends RES* to the AUSF).
+    #[must_use = "a false result means the response must be rejected; ignoring it skips the check"]
     pub fn check_hres_star(rand: &Rand, res_star: &ResStar, hxres_star: &HresStar) -> bool {
         let hres = a::hres_star(rand.as_bytes(), res_star);
         hres.as_bytes().ct_eq(hxres_star.as_bytes()).into()

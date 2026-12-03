@@ -134,6 +134,7 @@ pub fn derive_keys(ck_prime: &Ck, ik_prime: &Ik, identity: &[u8]) -> Keys {
 /// Whether a locally known network name matches the one received in AT_KDF_INPUT (RFC 5448 §3.1): both are split at colons,
 /// surplus trailing fields of the longer one are ignored, and the remaining fields must be equal. So `""`, `"FOO"` and
 /// `"FOO:BAR"` all match `"FOO:BAR"`.
+#[must_use = "a false result means the acknowledgement MAC is wrong; ignoring it skips the check"]
 pub fn network_name_matches(local: &[u8], received: &[u8]) -> bool {
     let (mut a, mut b) = (local.split(|&c| c == b':'), received.split(|&c| c == b':'));
     // the empty name has one empty field; it matches anything (its only field is compared as a prefix of nothing)

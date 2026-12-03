@@ -403,6 +403,7 @@ impl SorUl {
     }
 
     /// The UDM's check against the expected SoR-XMAC-IUE (constant time).
+    #[must_use = "a false result means the acknowledgement MAC is wrong; ignoring it skips the check"]
     pub fn matches(&self, expected: &SorMacIue) -> bool {
         bool::from(self.mac.as_bytes().ct_eq(expected.as_bytes()))
     }
@@ -634,6 +635,7 @@ impl UpuUl {
     }
 
     /// The UDM's check against the expected UPU-XMAC-IUE (constant time).
+    #[must_use = "a false result means the acknowledgement MAC is wrong; ignoring it skips the check"]
     pub fn matches(&self, expected: &UpuMacIue) -> bool {
         bool::from(self.mac.as_bytes().ct_eq(expected.as_bytes()))
     }

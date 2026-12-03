@@ -85,6 +85,7 @@ impl<A: AkaAlgorithm> Hss<A> {
 }
 
 /// The MME's check of the UE's answer: RES must equal XRES (6.1.1). Constant time.
+#[must_use = "a false result means authentication failed; ignoring it skips the check"]
 pub fn check_res(xres: &Res, res: &Res) -> bool {
     xres.ct_eq(res)
 }

@@ -193,6 +193,7 @@ impl UpuUe {
 }
 
 /// The UDM's check of the UE's acknowledgement against the expected XMAC (SoR step 15, UPU step 9), in constant time.
+#[must_use = "a false result means the acknowledgement MAC is wrong; ignoring it skips the check"]
 pub fn ack_matches(expected: &[u8; 16], received: &[u8; 16]) -> bool {
     bool::from(expected.ct_eq(received))
 }

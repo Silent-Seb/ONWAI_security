@@ -130,6 +130,7 @@ pub fn auth(
 }
 
 /// Constant-time comparison of a received AUTH value with the expected one.
+#[must_use = "a false result means the AUTH value is wrong; ignoring it skips the check"]
 pub fn verify(expected: &[u8], received: &[u8]) -> bool {
     expected.len() == received.len() && bool::from(expected.ct_eq(received))
 }

@@ -166,6 +166,7 @@ pub fn set_checksum(sctp: &mut [u8]) {
 }
 
 /// Whether the stored checksum of an SCTP packet is the CRC32c of the packet.
+#[must_use = "a false result means the checksum is wrong; ignoring it skips the check"]
 pub fn checksum_ok(sctp: &[u8]) -> bool {
     if sctp.len() < 12 {
         return false;
