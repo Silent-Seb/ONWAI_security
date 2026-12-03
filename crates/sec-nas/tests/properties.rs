@@ -132,6 +132,9 @@ proptest! {
         let _ = unprotect_with_count(g, &k, Connection::NonThreeGpp, Direction::Uplink, NasCount::default(), &bytes);
         let _ = sec_nas::protect::verify_eps_service_request(&k, None, &bytes);
         let _ = sec_nas::names::describe_5gs(&bytes);
+        let _ = sec_nas::acceptance::ue_may_process_unprotected(&bytes, false, false);
+        let _ = sec_nas::acceptance::amf_may_process_unprotected(&bytes, false, true);
+        let _ = sec_nas::acceptance::amf_ignores_mac_failure(&bytes, false, true);
         let _ = sec_nas::initial::layout(&bytes);
         let _ = sec_nas::initial::cleartext_part(&bytes);
         let _ = sec_nas::initial::open(&k, Connection::ThreeGpp, NasCount::default(), &bytes);
