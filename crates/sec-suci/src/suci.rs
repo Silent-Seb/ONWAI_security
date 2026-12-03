@@ -222,14 +222,21 @@ impl Suci {
                 "the null scheme uses home network public key identifier 0",
             ));
         }
-        Ok(Self {
+        let suci = Self {
             supi_type,
             home_network,
             routing_indicator,
             scheme,
             hn_key_id,
             scheme_output,
-        })
+        };
+        // the 5GS mobile identity has a 2-octet length (TS 24.501 9.11.3.4)
+        if suci.to_mobile_identity().len() > usize::from(u16::MAX) {
+            return Err(Error::InvalidInput(
+                "the SUCI does not fit a 5GS mobile identity (65535 octets)",
+            ));
+        }
+        Ok(suci)
     }
 
     // ---------------------------------------------------------------- binary: TS 24.501 §9.11.3.4
@@ -254,11 +261,18 @@ impl Suci {
     }
 
     /// The whole information element as an LV-E: two octets of length, then the contents (no IEI).
-    pub fn to_lv_e(&self) -> Vec<u8> {
+    ///
+    /// # Errors
+    /// [`Error::InvalidInput`] when the contents are longer than the 2-octet length allows (only possible for a value built from the
+    /// public fields: [`Suci::new`] refuses it).
+    pub fn to_lv_e(&self) -> Result<Vec<u8>, Error> {
         let c = self.to_mobile_identity();
-        let mut v = (c.len() as u16).to_be_bytes().to_vec();
+        let len = u16::try_from(c.len()).map_err(|_| {
+            Error::InvalidInput("the SUCI does not fit a 5GS mobile identity (65535 octets)")
+        })?;
+        let mut v = len.to_be_bytes().to_vec();
         v.extend_from_slice(&c);
-        v
+        Ok(v)
     }
 
     /// Parses the contents of a 5GS mobile identity of type SUCI. SUPI format values above 3 are read as IMSI, as TS 24.501

@@ -187,7 +187,7 @@ pub(super) fn suci_oracle() -> Suite {
                 Suci::from_mobile_identity(&bytes(c, "mobile_identity")?).map_err(err)?,
                 suci.clone(),
             )?;
-            let lv = suci.to_lv_e();
+            let lv = suci.to_lv_e().unwrap();
             same("parsed LV-E", Suci::from_lv_e(&lv).map_err(err)?, suci)
         });
     }

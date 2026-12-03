@@ -189,14 +189,21 @@ pub struct Attribute {
 impl Attribute {
     /// Checks that the encoding is a whole number of 4-octet units and at most 1020 octets (RFC 4187 §8.1).
     pub fn new(ty: u8, value: Vec<u8>) -> Result<Self, EapError> {
-        let total = value.len() + 2;
+        let a = Self { ty, value };
+        a.check()?;
+        Ok(a)
+    }
+
+    /// The rules of [`Attribute::new`] for an attribute built from its public fields.
+    fn check(&self) -> Result<(), EapError> {
+        let total = self.value.len() + 2;
         if total > 1020 {
             return Err(EapError::TooLong);
         }
         if !total.is_multiple_of(4) {
-            return Err(EapError::BadAttribute(ty));
+            return Err(EapError::BadAttribute(self.ty));
         }
-        Ok(Self { ty, value })
+        Ok(())
     }
 
     /// Length in octets of the encoded attribute.
@@ -204,10 +211,14 @@ impl Attribute {
         self.value.len() + 2
     }
 
-    fn encode_into(&self, out: &mut Vec<u8>) {
+    /// Appends the attribute. The public fields allow an attribute that [`Attribute::new`] would refuse; its length octet would then be
+    /// wrong, so it is not encoded.
+    fn encode_into(&self, out: &mut Vec<u8>) -> Result<(), EapError> {
+        self.check()?;
         out.push(self.ty);
-        out.push((self.encoded_len() / 4) as u8);
+        out.push(u8::try_from(self.encoded_len() / 4).map_err(|_| EapError::TooLong)?);
         out.extend_from_slice(&self.value);
+        Ok(())
     }
 
     fn padded(ty: u8, prefix: &[u8], data: &[u8]) -> Result<Self, EapError> {
@@ -390,7 +401,7 @@ impl Eap {
             Self::Aka(p) => {
                 let mut b = vec![p.eap_type, p.subtype, 0, 0];
                 for a in &p.attributes {
-                    a.encode_into(&mut b);
+                    a.encode_into(&mut b)?;
                 }
                 (p.code.number(), p.identifier, b)
             }
@@ -649,6 +660,33 @@ pub fn checkcode(identity_packets: &[&[u8]]) -> Option<[u8; 32]> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The attribute fields are public, so an attribute that `Attribute::new` refuses can be built by hand; encoding must refuse it
+    /// instead of writing a length octet that does not match the value.
+    #[test]
+    fn hand_built_attributes_are_checked_when_encoding() {
+        let packet = |value: Vec<u8>| AkaPacket {
+            code: Code::Request,
+            identifier: 1,
+            eap_type: TYPE_AKA_PRIME,
+            subtype: subtype::CHALLENGE,
+            attributes: vec![Attribute { ty: 200, value }],
+        };
+        // fine: 2 + 2 octets
+        assert!(packet(vec![0, 0]).encode().is_ok());
+        // not a multiple of 4 octets in total
+        assert_eq!(
+            packet(vec![0; 3]).encode(),
+            Err(EapError::BadAttribute(200))
+        );
+        // 1020 octets in total (255 units) is the largest attribute; one unit more does not fit the length octet
+        assert_eq!(packet(vec![0; 1022]).encode(), Err(EapError::TooLong));
+        assert_eq!(
+            packet(vec![0; 1018]).encode().map(|v| v.len()),
+            Ok(4 + 4 + 1020)
+        );
+        assert_eq!(packet(vec![0; 2000]).encode(), Err(EapError::TooLong));
+    }
 
     fn challenge() -> AkaPacket {
         AkaPacket {

@@ -61,7 +61,7 @@ proptest! {
         prop_assert_eq!(&deconceal(&suci, private.as_ref()).unwrap(), &sub);
         // the binary form, with and without the LV-E length, the NAI form and (IMSI) the suci-0 text all parse back to the same SUCI
         prop_assert_eq!(&Suci::from_mobile_identity(&suci.to_mobile_identity()).unwrap(), &suci);
-        prop_assert_eq!(&Suci::from_lv_e(&suci.to_lv_e()).unwrap(), &suci);
+        prop_assert_eq!(&Suci::from_lv_e(&suci.to_lv_e().unwrap()).unwrap(), &suci);
         if let Subscriber::Imsi { plmn, .. } = &sub {
             prop_assert_eq!(&suci.to_string().parse::<Suci>().unwrap(), &suci);
             let nai = Suci::from_nai_with_mnc_len(&suci.to_nai().unwrap(), Some(plmn.mnc().len())).unwrap();
@@ -148,4 +148,31 @@ proptest! {
         prop_assert_eq!(x.len(), a);
         prop_assert_eq!(&x[..], &y[..a]);
     }
+}
+
+#[test]
+fn a_scheme_output_that_does_not_fit_a_mobile_identity_is_refused() {
+    use sec_suci::{HomeNetwork, RoutingIndicator, Scheme, SupiType};
+    let plmn = HomeNetwork::Plmn(sec_core::Plmn::new("001", "01").unwrap());
+    let make = |n: usize| {
+        Suci::new(
+            SupiType::Imsi,
+            plmn.clone(),
+            RoutingIndicator::default(),
+            Scheme::Null,
+            0,
+            vec![0x11; n],
+        )
+    };
+    // contents are 1 + 3 + 2 + 1 + 1 octets of header and the scheme output
+    let max = usize::from(u16::MAX) - 8;
+    let ok = make(max).unwrap();
+    assert_eq!(ok.to_lv_e().unwrap().len(), 2 + usize::from(u16::MAX));
+    assert!(make(max + 1).is_err());
+    // a value built from the public fields is refused when encoding, not wrapped
+    let bad = Suci {
+        scheme_output: vec![0; max + 1],
+        ..ok
+    };
+    assert!(bad.to_lv_e().is_err());
 }

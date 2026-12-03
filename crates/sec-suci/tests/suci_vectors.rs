@@ -143,7 +143,7 @@ fn oracle_cases_agree_in_every_encoding() {
             suci,
             "{name} parse binary"
         );
-        let lv = suci.to_lv_e();
+        let lv = suci.to_lv_e().unwrap();
         assert_eq!(&lv[2..], &h(&c, "mobile_identity")[..]);
         assert_eq!(Suci::from_lv_e(&lv).unwrap(), suci);
         let from_nai: Suci = s(&c, "nai").parse().unwrap();
@@ -198,7 +198,7 @@ fn random_round_trips_with_fresh_ephemeral_keys() {
             );
             assert_eq!(deconceal(&a, Some(&private)).unwrap(), sub);
             // through the NAS binary form and back
-            let wire = Suci::from_lv_e(&a.to_lv_e()).unwrap();
+            let wire = Suci::from_lv_e(&a.to_lv_e().unwrap()).unwrap();
             assert_eq!(deconceal(&wire, Some(&private)).unwrap(), sub);
         }
         for user in ["x", "john.doe", "verylongusername1", &"u".repeat(200)] {

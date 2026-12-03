@@ -23,7 +23,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     )?;
     println!("SUCI (text)   {suci}");
     println!("SUCI (NAI)    {}", suci.to_nai()?);
-    println!("5GS identity  {}", sec_core::hex::encode(&suci.to_lv_e()));
+    println!(
+        "5GS identity  {}",
+        sec_core::hex::encode(&suci.to_lv_e().unwrap())
+    );
 
     let back = deconceal(&suci, Some(&private))?;
     assert_eq!(back, subscriber);

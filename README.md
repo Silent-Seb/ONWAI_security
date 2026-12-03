@@ -123,7 +123,7 @@ use sec_suci::{HomeNetworkKey, RoutingIndicator, Scheme, Subscriber, conceal, de
 let sub  = Subscriber::imsi(Plmn::new("274", "012")?, "001002086")?;
 let key  = HomeNetworkKey { id: 1, public: home_public_key.to_vec() };            // 32 octets (A), SEC 1 point (B)
 let suci = conceal(&sub, Scheme::ProfileA, &RoutingIndicator::default(), Some(&key), &mut OsRng)?;
-let wire = suci.to_lv_e();                                                         // 5GS mobile identity, TS 24.501 9.11.3.4
+let wire = suci.to_lv_e()?;                                                        // 5GS mobile identity, TS 24.501 9.11.3.4
 let text = suci.to_string();                                                       // suci-0-274-012-0-1-1-<hex>
 let back = deconceal(&suci, Some(&home_private_key))?;                              // MAC checked first; == sub
 ```

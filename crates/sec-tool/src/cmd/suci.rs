@@ -222,7 +222,9 @@ fn forms(r: &mut Report, s: &Suci) {
         r.field("suci_nai", nai);
     }
     r.field("mobile_identity", hex::encode(&s.to_mobile_identity()));
-    r.field("mobile_identity_lv_e", hex::encode(&s.to_lv_e()));
+    if let Ok(lv) = s.to_lv_e() {
+        r.field("mobile_identity_lv_e", hex::encode(&lv));
+    }
 }
 
 fn derived(r: &mut Report, d: &ecies::Derived) {
