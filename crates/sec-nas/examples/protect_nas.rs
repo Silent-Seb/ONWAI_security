@@ -58,5 +58,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         names::describe_5gs(&ue.receive(&accept)?.plain)
     );
     println!("replay                 {:?}", ue.receive(&accept).err());
+
+    // a later REGISTRATION REQUEST with a valid context: the requested NSSAI is not cleartext, so it travels in the ciphered NAS message
+    // container (TS 24.501 4.4.6); the UE security capability stays readable
+    let mut request = vec![0x7E, 0x00, 0x41, 0x79, 0x00, 0x04, 0xF2, 0x01, 0x02, 0x03];
+    request.extend_from_slice(&[0x2E, 0x02, 0xF0, 0xF0, 0x2F, 0x03, 0x02, 0x01, 0x01]);
+    let wire = ue.send_initial(&request)?;
+    println!("initial on the wire    {}", sec_core::hex::encode(&wire));
+    let got = amf.receive_initial(&wire)?;
+    println!(
+        "AMF reads              {} (requested NSSAI {})",
+        names::describe_5gs(&got.plain),
+        got.plain.windows(2).any(|w| w == [0x2F, 0x03])
+    );
     Ok(())
 }

@@ -22,7 +22,7 @@ pub enum NasCommand {
     /// Verifies the MAC of a protected NAS PDU and deciphers it; exit code 1 if the MAC does not verify. `--search-overflow` tries
     /// the overflow counters 0..=N when only the 8-bit sequence number is known.
     Decrypt(DecryptArgs),
-    /// Builds a protected NAS PDU from a plain one.
+    /// Builds a protected NAS PDU from a plain one (5G uplink initial messages can carry a ciphered NAS message container, `--container`).
     Protect(ProtectArgs),
 }
 
@@ -144,7 +144,9 @@ fn build_keys(a: &KeyArgs, need_enc: bool) -> Result<(Keys, Connection), String>
         Key128::from_hex(&a.knas_int, "KNASint").map_err(|e| format!("--knas-int: {e}"))?;
     let enc_key = match &a.knas_enc {
         Some(k) => Key128::from_hex(k, "KNASenc").map_err(|e| format!("--knas-enc: {e}"))?,
-        None if need_enc => return Err("this header type is ciphered: --knas-enc is needed".into()),
+        None if need_enc => {
+            return Err("--knas-enc is needed (the header type is ciphered, or --container ciphers the NAS message container)".into());
+        }
         None => Key128::new([0; 16]),
     };
     let connection = match a.connection {
