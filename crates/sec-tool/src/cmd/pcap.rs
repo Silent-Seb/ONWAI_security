@@ -25,7 +25,7 @@ pub struct NasArgs {
     /// The capture to read.
     #[arg(long = "in")]
     input: PathBuf,
-    /// The key file (TOML, see the documentation of `KeyConfig`): [[context]] tables with kamf, or knas_int / knas_enc and the algorithms.
+    /// The key file (TOML, see the documentation of `KeyConfig`): `context` tables with kamf, or knas_int / knas_enc and the algorithms.
     /// Without it the capture is only decoded: plain NAS messages are shown, protected ones are reported as having no keys.
     #[arg(long)]
     keys: Option<PathBuf>,

@@ -93,7 +93,7 @@ pub struct UpuBuildArgs {
 /// `sor-upu sor-decode` and `upu-decode` arguments.
 #[derive(Debug, Args)]
 pub struct DecodeArgs {
-    /// The information element as sent: [IEI,] two octets of length, contents; hex.
+    /// The information element as sent: the IEI if there is one, two octets of length, the contents; hex.
     #[arg(long)]
     ie: String,
     /// The IEI at the front of --ie, hex; omit when --ie starts with the length.
