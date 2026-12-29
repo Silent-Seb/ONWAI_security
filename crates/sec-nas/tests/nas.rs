@@ -9,9 +9,13 @@ use sec_nas::{
 };
 use serde_json::Value;
 
-fn doc() -> Value {
-    let path = format!("{}/../../vectors/nas.json", env!("CARGO_MANIFEST_DIR"));
+fn read(file: &str) -> Value {
+    let path = format!("{}/../../vectors/{file}", env!("CARGO_MANIFEST_DIR"));
     serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+}
+
+fn doc() -> Value {
+    read("nas.json")
 }
 
 fn s<'a>(v: &'a Value, k: &str) -> &'a str {
@@ -54,9 +58,12 @@ fn dir(c: &Value) -> Direction {
 
 #[test]
 fn protect_and_unprotect_match_the_oracle() {
-    let cases = doc()["cases"].as_array().unwrap().clone();
+    let mut cases = doc()["cases"].as_array().unwrap().clone();
     // 5G: 2 connections, EPS: 1; 2 directions; 4 header types; 4 algorithm pairs of {0, 2} and 4 of {1, 3}
     assert_eq!(cases.len(), 192);
+    // EPS only: header types 5 and 11
+    cases.extend(read("nas_eps.json")["cases"].as_array().unwrap().clone());
+    assert_eq!(cases.len(), 213);
     for c in cases {
         let k = keys(&c);
         let count = NasCount::from_value(n(&c, "count")).unwrap();
@@ -399,4 +406,47 @@ fn initial_message_with_container_through_the_endpoints() {
     assert!(amf.send_initial(&full).is_err());
     let mut eps = Endpoint::new(Generation::Eps, Role::Ue, Connection::ThreeGpp, keys(0));
     assert!(eps.send_initial(&full).is_err());
+}
+
+#[test]
+fn partial_ciphering_is_only_for_the_control_plane_service_request() {
+    let k = Keys {
+        int_key: Key128::new([1; 16]),
+        enc_key: Key128::new([2; 16]),
+        int_alg: IntegrityAlg::Aes,
+        enc_alg: CipherAlg::Aes,
+    };
+    let send = |generation, plain: &[u8]| {
+        protect(
+            generation,
+            &k,
+            Connection::ThreeGpp,
+            Direction::Uplink,
+            NasCount::default(),
+            HeaderType::IntegrityProtectedAndPartiallyCiphered,
+            plain,
+        )
+    };
+    // NAS message container of 2 octets: only those change
+    let plain = [0x07, 0x4D, 0x00, 0x67, 0x02, 0xAA, 0xBB, 0xD1];
+    let out = send(Generation::Eps, &plain).unwrap();
+    let body = &out[6..];
+    assert_eq!((&body[..5], body[7]), (&plain[..5], 0xD1));
+    assert_ne!(&body[5..7], &plain[5..7]);
+    for bad in [
+        &[0x07, 0x41, 0x00][..],                                 // another message
+        &[0x07, 0x4D],                                           // too short
+        &[0x07, 0x4D, 0x00, 0x67, 0x05, 0xAA],                   // container past the end
+        &[0x07, 0x4D, 0x00, 0x78, 0x00],                         // half a length
+        &[0x07, 0x4D, 0x00, 0x67, 0x01, 1, 0x78, 0x00, 0x01, 2], // both containers
+    ] {
+        assert!(
+            matches!(send(Generation::Eps, bad), Err(Error::Malformed(_))),
+            "{bad:02x?}"
+        );
+    }
+    assert!(matches!(
+        send(Generation::Nr, &plain),
+        Err(Error::InvalidParameter(_))
+    ));
 }

@@ -627,10 +627,12 @@ pub(super) fn nas() -> Suite {
     let mut s = Suite::new(
         "nas",
         "NAS protection: ciphering, MAC, headers, COUNT estimation (EPS and 5GS)",
-        "oracle tools/gen_nas_vectors.py",
+        "oracles tools/gen_nas_vectors.py and tools/gen_nas_eps_vectors.py",
     );
     let d = doc(vectors!("nas.json"));
-    for (i, c) in cases(&d, "cases").into_iter().enumerate() {
+    let eps = doc(vectors!("nas_eps.json"));
+    let all = cases(&d, "cases").into_iter().chain(cases(&eps, "cases"));
+    for (i, c) in all.enumerate() {
         let id = format!(
             "{} conn {} {} type {} NEA{}/NIA{} #{i}",
             text(c, "gen").unwrap_or("?"),

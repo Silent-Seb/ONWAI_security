@@ -3,8 +3,10 @@
 //! **5GS** (TS 24.501 9.1.1, figure 9.1.1.2): `EPD (1) ‖ security header type (4 bits) + spare (4 bits) ‖ MAC (4) ‖ SN (1) ‖ plain 5GS NAS
 //! message`. EPD is `0x7E` (5GMM). A message whose security header type is 0 is a plain message.
 //!
-//! **EPS** (TS 24.301 9.1, **verify**): `security header type (high nibble) + protocol discriminator 0x7 (low nibble) ‖ MAC (4) ‖ SN (1) ‖ plain
-//! message`. The SERVICE REQUEST (security header type 12) has the short form `0xC7 ‖ KSI (3 bits) + SN (5 bits) ‖ short MAC (2)`.
+//! **EPS** (TS 24.301 9.1, 9.3.1): `security header type (high nibble) + protocol discriminator 0x7 (low nibble) ‖ MAC (4) ‖ SN (1) ‖ plain
+//! message`. Two header types are EPS only: 5 (partially ciphered, only for the CONTROL PLANE SERVICE REQUEST) and 11 (EMM TRANSPORT,
+//! where a data container takes the place of the plain message, 8.2.35). The SERVICE REQUEST (security header type 12, and 13 to 15
+//! which are read as 12) has the short form `0xC7 ‖ KSI (3 bits) + SN (5 bits) ‖ short MAC (2)`.
 
 use crate::Error;
 
@@ -14,7 +16,7 @@ pub const EPD_5GMM: u8 = 0x7E;
 pub const EPD_5GSM: u8 = 0x2E;
 /// Protocol discriminator of EPS mobility management messages (TS 24.007, **verify**).
 pub const PD_EMM: u8 = 0x07;
-/// EPS security header type of the SERVICE REQUEST (TS 24.301 9.3.1, **verify**).
+/// EPS security header type of the SERVICE REQUEST (TS 24.301 9.3.1).
 pub const EPS_SERVICE_REQUEST_TYPE: u8 = 12;
 
 /// The 4G or 5G variant of NAS.
@@ -26,7 +28,8 @@ pub enum Generation {
     Nr,
 }
 
-/// The security header type of a security protected message (TS 24.501 Table 9.3.1; the EPS values are the same).
+/// The security header type of a security protected message (TS 24.501 Table 9.3.1, TS 24.301 Table 9.3.1). Values 1 to 4 are common
+/// to both generations, 5 and 11 exist in EPS only.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HeaderType {
     /// 1: integrity protected.
@@ -37,6 +40,10 @@ pub enum HeaderType {
     IntegrityProtectedNewContext,
     /// 4: integrity protected and ciphered with a new security context (only the SECURITY MODE COMPLETE).
     IntegrityProtectedAndCipheredNewContext,
+    /// 5, EPS only: integrity protected and partially ciphered (only the CONTROL PLANE SERVICE REQUEST; TS 24.301 4.4.5).
+    IntegrityProtectedAndPartiallyCiphered,
+    /// 11, EPS only: the EMM TRANSPORT message, integrity protected, its data container ciphered (TS 24.301 4.4.5, 8.2.35).
+    EmmTransport,
 }
 
 impl HeaderType {
@@ -47,6 +54,8 @@ impl HeaderType {
             Self::IntegrityProtectedAndCiphered => 2,
             Self::IntegrityProtectedNewContext => 3,
             Self::IntegrityProtectedAndCipheredNewContext => 4,
+            Self::IntegrityProtectedAndPartiallyCiphered => 5,
+            Self::EmmTransport => 11,
         }
     }
 
@@ -57,16 +66,34 @@ impl HeaderType {
             2 => Some(Self::IntegrityProtectedAndCiphered),
             3 => Some(Self::IntegrityProtectedNewContext),
             4 => Some(Self::IntegrityProtectedAndCipheredNewContext),
+            5 => Some(Self::IntegrityProtectedAndPartiallyCiphered),
+            11 => Some(Self::EmmTransport),
             _ => None,
         }
     }
 
-    /// Whether the message body is ciphered.
+    /// Whether the header type exists in this generation.
+    pub fn defined_in(self, generation: Generation) -> bool {
+        generation == Generation::Eps
+            || !matches!(
+                self,
+                Self::IntegrityProtectedAndPartiallyCiphered | Self::EmmTransport
+            )
+    }
+
+    /// Whether the whole body is ciphered.
     pub fn ciphered(self) -> bool {
         matches!(
             self,
-            Self::IntegrityProtectedAndCiphered | Self::IntegrityProtectedAndCipheredNewContext
+            Self::IntegrityProtectedAndCiphered
+                | Self::IntegrityProtectedAndCipheredNewContext
+                | Self::EmmTransport
         )
+    }
+
+    /// Whether the ciphering key is needed: the body is ciphered, or a part of it may be.
+    pub fn uses_cipher(self) -> bool {
+        self.ciphered() || self == Self::IntegrityProtectedAndPartiallyCiphered
     }
 
     /// A description for the tool.
@@ -78,6 +105,10 @@ impl HeaderType {
             Self::IntegrityProtectedAndCipheredNewContext => {
                 "integrity protected and ciphered with new security context"
             }
+            Self::IntegrityProtectedAndPartiallyCiphered => {
+                "integrity protected and partially ciphered"
+            }
+            Self::EmmTransport => "EMM TRANSPORT, integrity protected and ciphered",
         }
     }
 }
@@ -105,7 +136,7 @@ impl ProtectedView<'_> {
     }
 }
 
-/// The EPS SERVICE REQUEST short form (**verify**).
+/// The EPS SERVICE REQUEST short form (TS 24.301 8.2.25).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EpsServiceRequest {
     /// The 3-bit KSI.
@@ -140,6 +171,7 @@ pub fn parse(generation: Generation, b: &[u8]) -> Result<Parsed<'_>, Error> {
                 return Ok(Parsed::Plain(b));
             }
             let t = HeaderType::from_value(sht)
+                .filter(|t| t.defined_in(Generation::Nr))
                 .ok_or(Error::Malformed("reserved security header type"))?;
             if b.len() < 7 {
                 return Err(Error::TooShort(
@@ -164,7 +196,8 @@ pub fn parse(generation: Generation, b: &[u8]) -> Result<Parsed<'_>, Error> {
             if sht == 0 {
                 return Ok(Parsed::Plain(b));
             }
-            if sht == EPS_SERVICE_REQUEST_TYPE {
+            // 13 to 15 are read as 12 (TS 24.301 Table 9.3.1)
+            if sht >= EPS_SERVICE_REQUEST_TYPE {
                 if b.len() < 4 {
                     return Err(Error::TooShort("an EPS SERVICE REQUEST has 4 octets"));
                 }
@@ -264,19 +297,39 @@ mod tests {
             panic!()
         };
         assert_eq!((s.ksi, s.sqn_low, s.short_mac), (3, 5, [0xAB, 0xCD]));
-        assert!(
-            parse(Generation::Eps, &[0x57, 0, 0, 0, 0, 0]).is_err(),
-            "type 5 is reserved"
-        );
+        for (first, want) in [
+            (0x57, HeaderType::IntegrityProtectedAndPartiallyCiphered),
+            (0xB7, HeaderType::EmmTransport),
+        ] {
+            let message = [first, 1, 2, 3, 4, 9];
+            let Parsed::Protected(p) = parse(Generation::Eps, &message).unwrap() else {
+                panic!()
+            };
+            assert_eq!(p.header_type, want);
+        }
+        for first in [0x67, 0xA7] {
+            assert!(parse(Generation::Eps, &[first, 0, 0, 0, 0, 0]).is_err());
+        }
+        for first in [0xD7, 0xE7, 0xF7] {
+            assert!(matches!(
+                parse(Generation::Eps, &[first, 0x65, 0xAB, 0xCD]).unwrap(),
+                Parsed::EpsServiceRequest(_)
+            ));
+        }
+        for sht in [5, 11] {
+            assert!(parse(Generation::Nr, &[0x7E, sht, 0, 0, 0, 0, 0]).is_err());
+        }
         assert!(parse(Generation::Eps, &[0xC7, 0, 0]).is_err());
     }
 
     #[test]
     fn header_types() {
-        for v in 1..=4 {
+        for v in [1, 2, 3, 4, 5, 11] {
             assert_eq!(HeaderType::from_value(v).unwrap().value(), v);
         }
-        assert!(HeaderType::from_value(0).is_none() && HeaderType::from_value(5).is_none());
+        for v in [0, 6, 10, 12, 16] {
+            assert!(HeaderType::from_value(v).is_none(), "{v}");
+        }
         assert!(
             HeaderType::from_value(2).unwrap().ciphered()
                 && !HeaderType::from_value(3).unwrap().ciphered()

@@ -131,6 +131,7 @@ pub struct ProtectArgs {
     #[arg(long)]
     count: String,
     /// Security header type: 1 integrity, 2 integrity and ciphered, 3 integrity with new context, 4 integrity and ciphered with new context.
+    /// EPS only: 5 partially ciphered (CONTROL PLANE SERVICE REQUEST), 11 EMM TRANSPORT (--plain is the data container).
     #[arg(long, default_value_t = 1)]
     header_type: u8,
     /// 5G uplink initial message (REGISTRATION REQUEST, DEREGISTRATION REQUEST, SERVICE REQUEST): put the non-cleartext IEs into a
@@ -225,7 +226,7 @@ pub fn run(c: &NasCommand, explain: bool) -> Result<Report, String> {
                     r.field("signed octets (SN and body)", hex::encode(&v.signed()));
                 }
                 Parsed::EpsServiceRequest(s) => {
-                    r.field("security", "EPS SERVICE REQUEST, short form (verify)");
+                    r.field("security", "EPS SERVICE REQUEST, short form");
                     r.field("KSI", s.ksi.to_string());
                     r.field("sequence number (5 bits)", s.sqn_low.to_string());
                     r.field("short MAC", hex::encode(&s.short_mac));
@@ -243,7 +244,7 @@ pub fn run(c: &NasCommand, explain: bool) -> Result<Report, String> {
                     // the short form has no body: check its MAC with the 5-bit sequence number
                     let (k, _) = build_keys(&a.keys, false)?;
                     let n = verify_eps_service_request(&k, None, &b).map_err(|e| e.to_string())?;
-                    let mut r = Report::new("EPS SERVICE REQUEST (short form, verify)");
+                    let mut r = Report::new("EPS SERVICE REQUEST (short form)");
                     r.field("MAC", "ok");
                     r.field("NAS COUNT (5 LSB known)", n.value().to_string());
                     return Ok(r);
@@ -253,7 +254,7 @@ pub fn run(c: &NasCommand, explain: bool) -> Result<Report, String> {
                 Ok(Parsed::Protected(v)) => v.header_type,
                 _ => unreachable!("parsed above"),
             };
-            let (k, connection) = build_keys(&a.keys, header_type.ciphered())?;
+            let (k, connection) = build_keys(&a.keys, header_type.uses_cipher())?;
             let dir: Direction = a.keys.dir.into();
             if a.search_overflow.is_some() && k.int_alg == IntegrityAlg::Null {
                 return Err("with the null integrity algorithm the MAC is not checked, so the overflow cannot be searched: give --overflow".into());
@@ -297,7 +298,12 @@ pub fn run(c: &NasCommand, explain: bool) -> Result<Report, String> {
             if explain {
                 explain_inputs(&mut r, g, connection, dir, u.count, &b);
             }
-            r.field("plain NAS message", hex::encode(&u.plain));
+            let what = if u.header_type == HeaderType::EmmTransport {
+                "data container"
+            } else {
+                "plain NAS message"
+            };
+            r.field(what, hex::encode(&u.plain));
             if g == Generation::Nr {
                 r.field("message", names::describe_5gs(&u.plain));
                 if dir == Direction::Uplink && initial::Kind::of(&u.plain).is_some() {
@@ -330,8 +336,10 @@ pub fn run(c: &NasCommand, explain: bool) -> Result<Report, String> {
             Ok(r)
         }
         NasCommand::Protect(a) => {
-            let ht = HeaderType::from_value(a.header_type).ok_or("--header-type must be 1..=4")?;
-            let (k, connection) = build_keys(&a.keys, ht.ciphered() || a.container)?;
+            let ht = HeaderType::from_value(a.header_type)
+                .filter(|t| t.defined_in(a.keys.generation.into()))
+                .ok_or("--header-type must be 1..=4, or for EPS 5 or 11")?;
+            let (k, connection) = build_keys(&a.keys, ht.uses_cipher() || a.container)?;
             let mut plain = hex::decode(&a.plain).map_err(|e| format!("--plain: {e}"))?;
             let cnt =
                 NasCount::from_value(count(&a.count, "--count")?).map_err(|e| e.to_string())?;

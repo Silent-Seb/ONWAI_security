@@ -8,6 +8,7 @@
 //! checked (null integrity algorithm: not checked), then the body is deciphered. The caller stores the returned COUNT as the new
 //! largest accepted one (the [`Endpoint`] does that itself).
 
+use core::ops::Range;
 use sec_ciphers::{CipherAlg, Direction, IntegrityAlg, Params, cipher, mac, verify_mac};
 use sec_core::Key128;
 use subtle::ConstantTimeEq;
@@ -90,7 +91,64 @@ pub fn cipher_container(
     )?)
 }
 
+/// The octets of the body that are ciphered under this header type: all, none, or for header type 5 the value of the ESM message
+/// container or NAS message container of the CONTROL PLANE SERVICE REQUEST, with a key stream of that length (TS 24.301 4.4.3.4, 4.4.5).
+fn ciphered_part(header_type: HeaderType, body: &[u8]) -> Result<Option<Range<usize>>, Error> {
+    if header_type == HeaderType::IntegrityProtectedAndPartiallyCiphered {
+        control_plane_container(body)
+    } else {
+        Ok(header_type.ciphered().then_some(0..body.len()))
+    }
+}
+
+/// Finds the container value in a plain CONTROL PLANE SERVICE REQUEST (TS 24.301 Table 8.2.33.1); `None` if it has neither container.
+/// Element formats of unknown IEIs follow TS 24.007: bit 8 set is one octet, `0x7X` has a two-octet length, else a one-octet length.
+fn control_plane_container(m: &[u8]) -> Result<Option<Range<usize>>, Error> {
+    const TRUNCATED: Error = Error::Malformed("truncated CONTROL PLANE SERVICE REQUEST");
+    let [first, message_type, _, ..] = *m else {
+        return Err(TRUNCATED);
+    };
+    if first != PD_EMM || message_type != CONTROL_PLANE_SERVICE_REQUEST {
+        return Err(Error::Malformed(
+            "header type 5 carries only a CONTROL PLANE SERVICE REQUEST",
+        ));
+    }
+    let mut found = None;
+    let mut at = 3;
+    while let Some(&iei) = m.get(at) {
+        at += 1;
+        if iei & 0x80 != 0 {
+            continue;
+        }
+        let length = if iei & 0xF0 == 0x70 {
+            let l = m.get(at..at + 2).ok_or(TRUNCATED)?;
+            at += 2;
+            usize::from(u16::from_be_bytes([l[0], l[1]]))
+        } else {
+            let l = *m.get(at).ok_or(TRUNCATED)?;
+            at += 1;
+            usize::from(l)
+        };
+        let value = at..at + length;
+        if value.end > m.len() {
+            return Err(TRUNCATED);
+        }
+        at = value.end;
+        if (iei == ESM_MESSAGE_CONTAINER || iei == NAS_MESSAGE_CONTAINER)
+            && found.replace(value).is_some()
+        {
+            return Err(Error::Malformed(
+                "a CONTROL PLANE SERVICE REQUEST has at most one message container",
+            ));
+        }
+    }
+    Ok(found)
+}
+
 /// Builds a security protected message from a plain one with the given COUNT.
+///
+/// What `plain` is depends on the header type: for [`HeaderType::EmmTransport`] it is the data container (the octets after the
+/// sequence number), for every other type a plain NAS message.
 pub fn protect(
     generation: Generation,
     keys: &Keys,
@@ -100,9 +158,15 @@ pub fn protect(
     header_type: HeaderType,
     plain: &[u8],
 ) -> Result<Vec<u8>, Error> {
+    if !header_type.defined_in(generation) {
+        return Err(Error::InvalidParameter(
+            "the security header type does not exist in this generation",
+        ));
+    }
     let mut body = plain.to_vec();
-    if header_type.ciphered() {
-        cipher_container(generation, keys, connection, dir, count, &mut body)?;
+    let part = ciphered_part(header_type, &body)?;
+    if let Some(part) = part {
+        cipher_container(generation, keys, connection, dir, count, &mut body[part])?;
     }
     let mut signed = Vec::with_capacity(1 + body.len());
     signed.push(count.sqn);
@@ -112,7 +176,7 @@ pub fn protect(
     Ok(header::build(generation, header_type, m, count.sqn, &body))
 }
 
-/// The result of [`unprotect`].
+/// The result of [`unprotect`]. For [`HeaderType::EmmTransport`] `plain` is the data container, not a NAS message.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Unprotected {
     /// The plain NAS message.
@@ -184,9 +248,10 @@ pub fn unprotect_with_count(
         return Err(Error::MacMismatch);
     }
     let mut plain = view.body.to_vec();
-    if view.header_type.ciphered() {
-        let bits = plain.len() * 8;
-        cipher(keys.enc_alg, &keys.enc_key, &p, &mut plain, bits)?;
+    if let Some(part) = ciphered_part(view.header_type, &plain)? {
+        let part = &mut plain[part];
+        let bits = part.len() * 8;
+        cipher(keys.enc_alg, &keys.enc_key, &p, part, bits)?;
     }
     Ok(Unprotected {
         plain,
@@ -195,7 +260,7 @@ pub fn unprotect_with_count(
     })
 }
 
-/// The EPS SERVICE REQUEST in its short form (**verify**: TS 24.301 9.9.3.?, 4.4.4.3): `0xC7 ‖ KSI (3 bits) + SN (5 bits) ‖ short MAC`.
+/// The EPS SERVICE REQUEST in its short form (TS 24.301 8.2.25, 9.9.3.19, 9.9.3.28): `0xC7 ‖ KSI (3 bits) + SN (5 bits) ‖ short MAC`.
 /// The short MAC is the 16 least significant bits of the 32-bit NAS-MAC (TS 33.401 8.1.2) computed over the first two octets.
 pub fn eps_service_request(keys: &Keys, ksi: u8, count: NasCount) -> Result<[u8; 4], Error> {
     if ksi > 7 {
@@ -242,6 +307,10 @@ pub fn verify_eps_service_request(
     }
     Ok(count)
 }
+
+const CONTROL_PLANE_SERVICE_REQUEST: u8 = 0x4D;
+const ESM_MESSAGE_CONTAINER: u8 = 0x78;
+const NAS_MESSAGE_CONTAINER: u8 = 0x67;
 
 /// Which side of the NAS connection an [`Endpoint`] is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

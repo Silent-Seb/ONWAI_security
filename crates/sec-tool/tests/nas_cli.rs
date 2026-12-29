@@ -28,6 +28,18 @@ fn doc() -> Value {
     serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 
+/// The cases of both oracle files.
+fn cases() -> Vec<Value> {
+    ["nas.json", "nas_eps.json"]
+        .iter()
+        .flat_map(|file| {
+            let path = format!("{}/../../vectors/{file}", env!("CARGO_MANIFEST_DIR"));
+            let d: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+            d["cases"].as_array().unwrap().clone()
+        })
+        .collect()
+}
+
 fn st(c: &Value, k: &str) -> String {
     c[k].as_str()
         .unwrap_or_else(|| panic!("{k} in {c}"))
@@ -39,7 +51,7 @@ fn num(c: &Value, k: &str) -> String {
 
 #[test]
 fn protect_and_decrypt_match_the_oracle() {
-    for c in doc()["cases"].as_array().unwrap() {
+    for c in &cases() {
         let generation = if st(c, "gen") == "5g" { "5g" } else { "4g" };
         let dir = if c["dir"] == 0 { "ul" } else { "dl" };
         let (plain, prot) = (st(c, "plain"), st(c, "protected"));
@@ -78,14 +90,20 @@ fn protect_and_decrypt_match_the_oracle() {
         let overflow = (c["count"].as_u64().unwrap() >> 8).to_string();
         args.extend(["--pdu", &prot, "--overflow", &overflow]);
         let v = json(&args);
-        assert_eq!(v["plain NAS message"], c["plain"]);
+        // an EMM TRANSPORT message carries a data container, not a NAS message
+        let what = if c["htype"] == 11 {
+            "data container"
+        } else {
+            "plain NAS message"
+        };
+        assert_eq!(v[what], c["plain"]);
         // the overflow can also be searched for, when the MAC is real
         let mut args = vec!["nas", "decrypt"];
         args.extend(common);
         args.extend(["--pdu", &prot, "--search-overflow", "65535"]);
         if c["int_alg"] != 0 {
             let v = json(&args);
-            assert_eq!(v["plain NAS message"], c["plain"]);
+            assert_eq!(v[what], c["plain"]);
             assert!(
                 v["NAS COUNT"]
                     .as_str()
@@ -100,9 +118,7 @@ fn protect_and_decrypt_match_the_oracle() {
 
 #[test]
 fn wrong_inputs_exit_with_code_one() {
-    let c = doc()["cases"]
-        .as_array()
-        .unwrap()
+    let c = cases()
         .iter()
         .find(|c| c["int_alg"] == 2 && c["gen"] == "5g")
         .unwrap()
@@ -187,9 +203,7 @@ fn wrong_inputs_exit_with_code_one() {
 fn decode_shows_the_header_without_keys() {
     let v = json(&["nas", "decode", "--gen", "5g", "--pdu", "7e005d0102"]);
     assert_eq!(v["message"], "5GMM Security mode command");
-    let c = doc()["cases"]
-        .as_array()
-        .unwrap()
+    let c = cases()
         .iter()
         .find(|c| c["gen"] == "5g" && c["htype"] == 2)
         .unwrap()
