@@ -7,9 +7,9 @@
 //! |---|---|---|
 //! | binary 5GS mobile identity (type of identity "SUCI") | TS 24.501 §9.11.3.4, Figures 9.11.3.4.3 and 9.11.3.4.4 | local |
 //! | `suci-0-MCC-MNC-RI-SCHEME-KEYID-OUTPUT` | TS 23.003 / TS 29.503 | **verify**, IMSI only |
-//! | NAI `type0.rid678.schid1.hnkey27.ecckey…​.cip…​.mac…​@realm` | TS 23.003 clause 28.7.3 | **verify**; the scheme-output strings (`ecckey…`, `cip…`, `mac…`, `userid…`) are pinned by the test data of TS 33.501 C.4 |
+//! | NAI `type0.rid678.schid1.hnkey27.ecckey…​.cip…​.mac…​@realm` | TS 23.003 clauses 28.7.3, 28.15.5, 28.16.5 | checked; the null scheme has no `hnkey` field: `type0.rid678.schid0.userid…​@realm` |
 //!
-//! In the NAI form of an IMSI-based SUCI the realm is `5gc.mncNNN.mccNNN.3gppnetwork.org` (**verify**: TS 23.003 28.7.3). It
+//! In the NAI form of an IMSI-based SUCI the realm is `5gc.mncNNN.mccNNN.3gppnetwork.org` (TS 23.003 28.7.3). It
 //! carries the MNC padded to three digits, so a 2-digit MNC cannot be told from a 3-digit one that starts with 0; parsing keeps
 //! the three digits unless the caller names the MNC length ([`Suci::from_nai_with_mnc_len`]); the IMSI digits in the SUPI depend on
 //! it. The binary and SBI forms have no such ambiguity.
@@ -25,27 +25,52 @@ use crate::{
     subscriber::{Subscriber, pack_digits, unpack_digits},
 };
 
-/// The SUPI type (TS 24.501 Figure 9.11.3.4.4, TS 23.003): the format of the concealed identifier.
+/// The SUPI type: the format of the concealed identifier.
+///
+/// The two specifications that code it disagree on GCI and GLI: the SUPI format of the binary identity (TS 24.501 Figure
+/// 9.11.3.4.4) has 2 = GCI and 3 = GLI, the SUPI type of the SUCI and its NAI form (TS 23.003 clauses 2.2B, 28.15.5, 28.16.5)
+/// has 2 = GLI and 3 = GCI. [`SupiType::value`] is the former, [`SupiType::nai_value`] the latter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SupiType {
     /// IMSI, value 0.
     Imsi,
     /// Network specific identifier, value 1.
     Nai,
-    /// Global Cable Identifier, value 2.
+    /// Global Cable Identifier: 2 in the binary identity, 3 in the NAI.
     Gci,
-    /// Global Line Identifier, value 3.
+    /// Global Line Identifier: 3 in the binary identity, 2 in the NAI.
     Gli,
 }
 
 impl SupiType {
-    /// The numeric value used in the SUCI.
+    /// The SUPI format value of the binary 5GS mobile identity (TS 24.501).
     pub const fn value(self) -> u8 {
         match self {
             Self::Imsi => 0,
             Self::Nai => 1,
             Self::Gci => 2,
             Self::Gli => 3,
+        }
+    }
+
+    /// The `type` number of the NAI form (TS 23.003).
+    pub const fn nai_value(self) -> u8 {
+        match self {
+            Self::Imsi => 0,
+            Self::Nai => 1,
+            Self::Gli => 2,
+            Self::Gci => 3,
+        }
+    }
+
+    /// From the `type` number of the NAI form (TS 23.003); values above 3 are spare and an error.
+    pub fn from_nai_value(v: u8) -> Result<Self, Error> {
+        match v {
+            0 => Ok(Self::Imsi),
+            1 => Ok(Self::Nai),
+            2 => Ok(Self::Gli),
+            3 => Ok(Self::Gci),
+            _ => Err(Error::Malformed("unknown SUPI type")),
         }
     }
 
@@ -377,7 +402,8 @@ impl Suci {
         ))
     }
 
-    /// The NAI form of TS 23.003 28.7.3 (**verify**): `type<t>.rid<RI>.schid<id>.hnkey<id>.<output>@<realm>`.
+    /// The NAI form of TS 23.003 28.7.3: `type<t>.rid<RI>.schid<id>.hnkey<id>.<output>@<realm>`, and for the null scheme
+    /// `type<t>.rid<RI>.schid0.userid<value>@<realm>`.
     pub fn to_nai(&self) -> Result<String, Error> {
         let realm = match &self.home_network {
             HomeNetwork::Plmn(p) => {
@@ -385,12 +411,16 @@ impl Suci {
             }
             HomeNetwork::Realm(r) => r.clone(),
         };
+        let hn_key = match self.scheme {
+            Scheme::Null => String::new(),
+            _ => format!("hnkey{}.", self.hn_key_id),
+        };
         Ok(format!(
-            "type{}.rid{}.schid{}.hnkey{}.{}@{}",
-            self.supi_type.value(),
+            "type{}.rid{}.schid{}.{}{}@{}",
+            self.supi_type.nai_value(),
             self.routing_indicator,
             self.scheme.id(),
-            self.hn_key_id,
+            hn_key,
             self.output_text(true)?,
             realm
         ))
@@ -434,7 +464,8 @@ impl Suci {
         let (user, realm) = text
             .rsplit_once('@')
             .ok_or(Error::Malformed("a SUCI NAI needs @realm"))?;
-        let mut fields = user.splitn(5, '.');
+        // The last part keeps its dots: a username may contain them.
+        let mut fields = user.splitn(4, '.');
         let mut labelled = |label: &'static str| -> Result<&str, Error> {
             let f = fields
                 .next()
@@ -444,13 +475,24 @@ impl Suci {
                 _ => Err(Error::Malformed("unexpected NAI field")),
             }
         };
-        let supi_type = SupiType::from_value(num(labelled("type")?, 3)?)?;
+        let supi_type = SupiType::from_nai_value(num(labelled("type")?, 3)?)?;
         let routing_indicator = RoutingIndicator::new(labelled("rid")?)?;
         let scheme = Scheme::from_id(num(labelled("schid")?, 15)?)?;
-        let hn_key_id = num(labelled("hnkey")?, 254)?;
         let rest = fields
             .next()
             .ok_or(Error::Malformed("NAI without scheme output"))?;
+        // The null scheme has no home network public key, so its NAI has no `hnkey` field.
+        let (hn_key_id, rest) = if scheme == Scheme::Null {
+            (0, rest)
+        } else {
+            let (field, output) = rest
+                .split_once('.')
+                .ok_or(Error::Malformed("NAI without scheme output"))?;
+            match field.get(..5) {
+                Some(l) if l.eq_ignore_ascii_case("hnkey") => (num(&field[5..], 254)?, output),
+                _ => return Err(Error::Malformed("unexpected NAI field")),
+            }
+        };
         let home_network = if supi_type == SupiType::Imsi {
             HomeNetwork::Plmn(plmn_of_realm(realm, mnc_len)?)
         } else {
@@ -514,7 +556,7 @@ fn num(text: &str, max: u8) -> Result<u8, Error> {
         .ok_or(Error::Malformed("number out of range"))
 }
 
-/// `5gc.mncNNN.mccNNN.3gppnetwork.org` (and without the `5gc.` label) to a PLMN (**verify**: TS 23.003 28.7.3).
+/// `5gc.mncNNN.mccNNN.3gppnetwork.org` (and without the `5gc.` label) to a PLMN (TS 23.003 28.7.3).
 fn plmn_of_realm(realm: &str, mnc_len: Option<usize>) -> Result<Plmn, Error> {
     let lower = realm.to_ascii_lowercase();
     let body = lower.strip_prefix("5gc.").unwrap_or(&lower);

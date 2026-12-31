@@ -15,7 +15,8 @@ Local folder: `/home/sebastian/workspace/specs/TS_spec/` (not vendored here; see
 | TS 24.501 Rel-20 (5GS NAS) | `24501-k10/` (split docx) | present |
 | TS 35.215/216/217, 35.221/222/223 | `3521x/3522x-j00.docx` | downloaded, **but they are stubs** |
 | TS 24.502 (non-3GPP access) | `24502-k10.docx` | present; the EAP-5G envelope (9.3.2) was checked against it |
-| TS 24.301, 24.302, 23.003, 29.503, 36.413 | - | not present: rules from them are marked **verify** |
+| TS 23.003 (`23003-k10.docx`) | `23003-k10.docx` | present; only the SUCI NAI form was checked against it |
+| TS 24.301, 24.302, 29.503, 36.413 | - | not present: rules from them are marked **verify** |
 | RFC 5448 (EAP-AKA'), RFC 9048 (its update), RFC 4187 (EAP-AKA) | - | read from rfc-editor.org on 2026-12-02, not vendored; used for the EAP packet layout, PRF', AT_MAC and the test vectors (Appendix C of RFC 5448 = Appendix D of RFC 9048) |
 | RFC 3748, 5295, 5216, 9190 | - | not read in full: 3748 only for the EAP header, 5216/9190 are referenced for the EAP-TLS EMSK (the TLS exporter itself is out of scope) |
 
@@ -32,8 +33,11 @@ The EEA1 / EEA3 / EIA3 test data is the SAGE Document 3 data in `vectors/sage.js
 
 Annex C of TS 33.501 (local) fixes the schemes, the ECIES parameters and the test data C.4; the binary SUCI is TS 24.501 §9.11.3.4 (local).
 SECG SEC 1 v2 (ECIES §5.1, X9.63 KDF §3.6.1, ECC-CDH §3.3.2), SEC 2 (secp256r1) and RFC 7748 (X25519) are not local and were not needed beyond
-what Annex C restates; the six sets of C.4 pin the key derivation, the counter mode and the MAC byte for byte. The text forms (`suci-0-…`, and
-`type0.rid…​.schid…​.hnkey…​.ecckey…​.cip…​.mac…​@realm`) come from TS 23.003 (clause 28.7.3) and TS 29.503, which are not local: marked **verify**.
+what Annex C restates; the six sets of C.4 pin the key derivation, the counter mode and the MAC byte for byte. The NAI form
+(`type<t>.rid….schid….hnkey….ecckey….cip….mac…@realm`, without `hnkey` for the null scheme) is TS 23.003 (`23003-k10.docx`) clauses
+2.2B, 28.7.3, 28.15.5 and 28.16.5, checked on 2027-01-01. Its SUPI type numbers GLI as 2 and GCI as 3, the reverse of the SUPI format
+of the binary identity in TS 24.501; each form follows its own specification. The `suci-0-…` text comes from TS 29.503, which is not
+local: marked **verify**. SNPN realms with a `nid` label are not supported.
 Their scheme-output strings are pinned by C.4.2.2, C.4.3.2 and C.4.4.2.
 
 ## Mobility and interworking (step 10)

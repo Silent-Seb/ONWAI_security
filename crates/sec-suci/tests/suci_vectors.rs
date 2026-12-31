@@ -97,7 +97,7 @@ fn spec_c4_sets_give_the_listed_scheme_outputs() {
             let nai = suci.to_nai().unwrap();
             let field = nai
                 .split_once("hnkey1.")
-                .or_else(|| nai.split_once("hnkey0."))
+                .or_else(|| nai.split_once("schid0."))
                 .unwrap()
                 .1;
             let field = field.split('@').next().unwrap();
@@ -373,22 +373,23 @@ fn text_decoders_reject_malformed_input() {
         assert!(t.parse::<Suci>().is_err(), "{t}");
     }
     let r = "5gc.mnc001.mcc001.3gppnetwork.org";
-    let ok = format!("type0.rid0.schid0.hnkey0.userid12@{r}");
+    let ok = format!("type0.rid0.schid0.userid12@{r}");
     assert!(ok.parse::<Suci>().is_ok());
     // an odd number of MSIN digits is fine, the filler nibble is added
     assert!(
-        format!("type0.rid0.schid0.hnkey0.userid1@{r}")
+        format!("type0.rid0.schid0.userid1@{r}")
             .parse::<Suci>()
             .is_ok()
     );
     let bad_nai = [
-        "type0.rid0.schid0.hnkey0.userid1".to_owned(), // no realm
+        "type0.rid0.schid0.userid1".to_owned(), // no realm
         format!("type0.rid0.schid1.hnkey0.ecckey00.cip00.mac00@{r}"), // wrong lengths for profile A
         format!("type0.rid0.schid1.hnkey0.cip00.ecckey00.mac00@{r}"), // wrong order
-        format!("type9.rid0.schid0.hnkey0.userid1@{r}"), // SUPI type
-        format!("type0.rid0.schid0.hnkey0.userid12x@{r}"), // not digits
-        "type0.rid0.schid0.hnkey0.userid12@example.com".to_owned(), // IMSI realm is not a 3gppnetwork.org name
-        format!("type0.rid0.schid0.hnkey0@{r}"),                    // no scheme output
+        format!("type9.rid0.schid0.userid1@{r}"), // SUPI type
+        format!("type0.rid0.schid0.userid12x@{r}"), // not digits
+        "type0.rid0.schid0.userid12@example.com".to_owned(), // IMSI realm is not a 3gppnetwork.org name
+        format!("type0.rid0.schid0@{r}"),                    // no scheme output
+        format!("type0.rid0.schid0.hnkey0.userid1@{r}"),     // the null scheme has no hnkey
     ];
     for t in &bad_nai {
         assert!(t.parse::<Suci>().is_err(), "{t}");
@@ -401,8 +402,48 @@ fn text_decoders_reject_malformed_input() {
     );
     assert!(short.parse::<Suci>().is_err());
     // NAI field labels are matched case-insensitively
-    let upper = "TYPE1.RID0.SCHID0.HNKEY0.userid1@x".parse::<Suci>();
+    let upper = "TYPE1.RID0.SCHID0.userid1@x".parse::<Suci>();
     assert!(upper.is_ok());
+}
+
+#[test]
+fn null_scheme_nai_examples_of_ts_23_003() {
+    // clause 28.7.3, and 28.15.5 (GCI is type 3 here, 2 in the binary identity)
+    let gci = "00-00-5E-00-53-00";
+    for (text, supi_type, format) in [
+        (
+            "type0.rid678.schid0.userid0999999999@5gc.mnc015.mcc234.3gppnetwork.org".to_owned(),
+            SupiType::Imsi,
+            0,
+        ),
+        (
+            "type1.rid678.schid0.useriduser17@example.com".to_owned(),
+            SupiType::Nai,
+            1,
+        ),
+        (
+            format!("type3.rid0.schid0.userid{gci}@5gc.mnc012.mcc345.3gppnetwork.org"),
+            SupiType::Gci,
+            2,
+        ),
+        // 28.16.5: GLI is type 2 in the NAI, 3 in the binary identity
+        (
+            "type2.rid0.schid0.useridbGluZS5pZA==@operator.com".to_owned(),
+            SupiType::Gli,
+            3,
+        ),
+    ] {
+        let suci: Suci = text.parse().unwrap();
+        assert_eq!(suci.supi_type, supi_type, "{text}");
+        assert_eq!(suci.to_nai().unwrap(), text);
+        assert_eq!(suci.to_mobile_identity()[0] >> 4, format, "{text}");
+        assert_eq!(
+            Suci::from_mobile_identity(&suci.to_mobile_identity()).unwrap(),
+            suci
+        );
+    }
+    let dotted: Suci = "type1.rid0.schid0.userida.b@example.com".parse().unwrap();
+    assert_eq!(dotted.scheme_output, b"a.b");
 }
 
 #[test]

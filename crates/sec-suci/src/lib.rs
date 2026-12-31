@@ -6,7 +6,7 @@
 //! * [`subscriber`]: the scheme input (packed-BCD MSIN, or the NAI username) of C.3.1.
 //! * [`suci`]: the SUCI value and its three encodings: the 5GS mobile identity of TS 24.501 §9.11.3.4 (binary), the
 //!   `suci-0-MCC-MNC-RI-SCHEME-KEYID-OUTPUT` text of the SBI, and the NAI form of TS 23.003 clause 28.7.3
-//!   (**verify**: TS 23.003 and TS 29.503 are not local; the test data of C.4 pins the scheme-output strings).
+//!   (the NAI form is checked against TS 23.003; the SBI text is **verify**: TS 29.503 is not local).
 //! * [`mod@conceal`]: [`conceal::conceal`] (UE side) and [`conceal::deconceal`] (home network, SIDF).
 //!
 //! The null scheme returns its input (C.2) and protects nothing. Randomness comes in through [`sec_core::rng::Rng`]; the

@@ -134,7 +134,7 @@ pub(super) fn suci_spec() -> Suite {
                 let nai = suci.to_nai().map_err(err)?;
                 let field = nai
                     .split_once("hnkey1.")
-                    .or_else(|| nai.split_once("hnkey0."))
+                    .or_else(|| nai.split_once("schid0."))
                     .ok_or("NAI form")?
                     .1
                     .split('@')

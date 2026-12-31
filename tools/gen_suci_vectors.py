@@ -147,6 +147,8 @@ def add(name, kind, scheme, mcc, mnc, ri, key_id, msin=None, user=None, realm=No
         text_out = out.hex()
         nai_out = f"ecckey{r['eph_public'].hex()}.cip{r['ciphertext'].hex()}.mac{r['mac'].hex()}"
     sid = {"null": 0, "A": 1, "B": 2}[scheme]
+    # TS 23.003 28.7.3: the null scheme has no hnkey field
+    hnkey = "" if scheme == "null" else f"hnkey{ci['hn_key_id']}."
     ci["scheme_input"] = plain.hex()
     ci["scheme_output"] = out.hex()
     # binary 5GS mobile identity contents, from octet 4
@@ -155,8 +157,8 @@ def add(name, kind, scheme, mcc, mnc, ri, key_id, msin=None, user=None, realm=No
         ci["sbi"] = f"suci-0-{mcc}-{mnc}-{ri}-{sid}-{ci['hn_key_id']}-{text_out}"
     else:
         # NAI form; the SUPI format octet carries 1
-        b = bytes([0x11]) + f"type1.rid{ri}.schid{sid}.hnkey{ci['hn_key_id']}.{nai_out}@{realm_text}".encode()
-    ci["nai"] = f"type{ci['supi_type']}.rid{ri}.schid{sid}.hnkey{ci['hn_key_id']}.{nai_out}@{realm_text}"
+        b = bytes([0x11]) + f"type1.rid{ri}.schid{sid}.{hnkey}{nai_out}@{realm_text}".encode()
+    ci["nai"] = f"type{ci['supi_type']}.rid{ri}.schid{sid}.{hnkey}{nai_out}@{realm_text}"
     ci["mobile_identity"] = b.hex()
     ci["supi"] = (mcc + mnc + msin) if kind == "imsi" else f"{user}@{realm}"
     cases.append(ci)
