@@ -14,7 +14,8 @@ Local folder: `/home/sebastian/workspace/specs/TS_spec/` (not vendored here; see
 | TS 35.231/232/233 TUAK | `35231..35233-j00.docx` | downloaded (35.231 converted from `.doc`) |
 | TS 24.501 Rel-20 (5GS NAS) | `24501-k10/` (split docx) | present |
 | TS 35.215/216/217, 35.221/222/223 | `3521x/3522x-j00.docx` | downloaded, **but they are stubs** |
-| TS 24.301, 24.502, 24.302, 23.003, 29.503, 36.413 | - | not present: rules from them are marked **verify** |
+| TS 24.502 (non-3GPP access) | `24502-k10.docx` | present; the EAP-5G envelope (9.3.2) was checked against it |
+| TS 24.301, 24.302, 23.003, 29.503, 36.413 | - | not present: rules from them are marked **verify** |
 | RFC 5448 (EAP-AKA'), RFC 9048 (its update), RFC 4187 (EAP-AKA) | - | read from rfc-editor.org on 2026-12-02, not vendored; used for the EAP packet layout, PRF', AT_MAC and the test vectors (Appendix C of RFC 5448 = Appendix D of RFC 9048) |
 | RFC 3748, 5295, 5216, 9190 | - | not read in full: 3748 only for the EAP header, 5216/9190 are referenced for the EAP-TLS EMSK (the TLS exporter itself is out of scope) |
 
@@ -46,8 +47,8 @@ are not local: marked **verify**.
 ## Non-3GPP access (step 11)
 
 TS 33.501 clauses 7, 7A, 7B and Annex A.9, A.22 are local. RFC 7296 (IKEv2, AUTH computation 2.15 and 2.16) and RFC 3748 (expanded EAP type) are
-not vendored. TS 24.502 (EAP-5G packet format, Message-Id values, AN-Parameters and NAS-PDU extensions) is not local, so EAP-5G is implemented as an
-envelope only; **if you supply TS 24.502 the message names and extensions can be added**. See `docs/n3gpp.md`.
+not vendored. TS 24.502 clause 9.3.2 gives the EAP-5G packet format; only the envelope is implemented (the
+AN-parameters and NAS-PDU stay raw). See `docs/n3gpp.md`.
 
 ## NAS security (step 12)
 

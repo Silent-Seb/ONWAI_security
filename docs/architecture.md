@@ -32,7 +32,7 @@ sec-core ◄─ sec-aka ◄──┐                                       sec-t
   `foo(…) -> Key`. The independent oracles compare *both*.
 * **Procedures are values, not callbacks.** A handover is `SourceAmf::n2_handover → target_amf_n2 → ue_n2_handover`, each a function from inputs to
   outputs; on a failed check the UE function returns an error and the caller keeps its old state.
-* **Rules from documents that are not in the local spec folder are marked "verify"** in doc comments and the README (TS 24.301, 24.502, 24.302, 23.003, RFCs).
+* **Rules from documents that are not in the local spec folder are marked "verify"** in doc comments and the README (TS 24.301, 24.302, 23.003, RFCs).
 * `#![forbid(unsafe_code)]` in every crate (also `sec-web`, whose wasm-bindgen glue compiles under it).
 
 ## One command, three front ends

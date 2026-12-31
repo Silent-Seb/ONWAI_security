@@ -1,19 +1,17 @@
-//! The EAP-5G packet envelope (TS 33.501 7.2.1; the packet format is TS 24.502, **not local: every field here is marked verify**).
+//! The EAP-5G packet envelope (TS 33.501 7.2.1; the packet format is TS 24.502 clause 9.3.2).
 //!
 //! EAP-5G is a vendor-specific EAP method that uses the "Expanded" EAP type with the 3GPP Vendor-Id, to carry NAS messages between the
-//! UE and the N3IWF (untrusted access) or the TNGF (trusted access) before the IPsec SA exists. Recalled layout of a Request or
-//! Response:
+//! UE and the N3IWF (untrusted access) or the TNGF (trusted access) before the IPsec SA exists. Layout of a Request or Response:
 //!
 //! ```text
 //! Code (1) | Identifier (1) | Length (2) | Type = 254 (1) | Vendor-Id = 0x0028AF = 10415 (3) | Vendor-Type = 3 (4)
-//! | Message-Id (1) | Spare (1) | Extensions (variable)
+//! | Message-Id (1) | Spare (1) | the rest of the message (variable)
 //! ```
 //!
-//! EAP-Success and EAP-Failure are the plain 4-octet packets of RFC 3748. **Only this envelope is implemented.** The Message-Id
-//! values (5G-Start, 5G-NAS, 5G-Notification, 5G-Stop) and the coding of the extensions (AN-Parameters, NAS-PDU, …) are left as raw
-//! octets because they could not be checked against TS 24.502; they will be named once that specification is supplied. The EAP-5G
-//! exchange carries no keys: KN3IWF / KTNGF are derived from the NAS COUNT of the NAS Security Mode Complete inside it
-//! ([`crate::n3gpp`]).
+//! EAP-Success and EAP-Failure are the plain 4-octet packets of RFC 3748. **Only this envelope is implemented.** The Message-Id is
+//! 1 (5G-Start), 2 (5G-NAS), 3 (5G-Notification) or 4 (5G-Stop); what follows the spare octet (AN-parameters, NAS-PDU,
+//! extensions) is left as raw octets in [`Message::extensions`]. The EAP-5G exchange carries no keys: KN3IWF / KTNGF are derived
+//! from the NAS COUNT of the NAS Security Mode Complete inside it ([`crate::n3gpp`]).
 
 use crate::Error;
 
@@ -21,7 +19,7 @@ use crate::Error;
 pub const TYPE_EXPANDED: u8 = 254;
 /// The 3GPP Vendor-Id (SMI Private Enterprise Code 10415).
 pub const VENDOR_ID_3GPP: u32 = 10415;
-/// The Vendor-Type of EAP-5G (**verify**).
+/// The Vendor-Type of EAP-5G (TS 24.502 9.3.2).
 pub const VENDOR_TYPE_EAP_5G: u32 = 3;
 
 const CODE_REQUEST: u8 = 1;
@@ -55,11 +53,11 @@ pub enum Eap5g {
 pub struct Message {
     /// EAP Identifier.
     pub identifier: u8,
-    /// The Message-Id octet (**verify**: values from TS 24.502).
+    /// The Message-Id octet (TS 24.502 9.3.2: 1 to 4, see the module documentation).
     pub message_id: u8,
     /// The spare octet (sent as 0; kept as received).
     pub spare: u8,
-    /// The extensions, raw.
+    /// Everything after the spare octet, raw.
     pub extensions: Vec<u8>,
 }
 

@@ -13,7 +13,7 @@
 //! first non-3GPP registration to an AMF that already serves the UE over 3GPP access the uplink COUNT for the integrity check is 0
 //! ([`non_3gpp_ul_count`]).
 //!
-//! * [`eap5g`]: the EAP-5G packet envelope between UE and N3IWF/TNGF (**verify**: TS 24.502 is not local).
+//! * [`eap5g`]: the EAP-5G packet envelope between UE and N3IWF/TNGF (TS 24.502 9.3.2).
 //! * [`ikev2`]: the IKEv2 AUTH payload value of RFC 7296 §2.15 / §2.16 from KN3IWF (MSK) or KTIPSec (PSK) (**verify**: RFC 7296 is not
 //!   vendored).
 

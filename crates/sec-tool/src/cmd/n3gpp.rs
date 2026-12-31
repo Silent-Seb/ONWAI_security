@@ -26,7 +26,7 @@ pub enum N3gppCommand {
     IkeAuth(IkeAuthArgs),
     /// The PMK of an AUN3 device without the 5G key hierarchy: the first 256 bits of the EAP-AKA' MSK (7B.7.2).
     Aun3Pmk(Aun3Args),
-    /// Parses an EAP-5G packet envelope (the Message-Id and extensions stay raw: TS 24.502 is not local).
+    /// Parses an EAP-5G packet envelope (what follows the spare octet stays raw).
     Eap5g(Eap5gArgs),
 }
 
@@ -231,7 +231,7 @@ pub fn run(c: &N3gppCommand, explain: bool) -> Result<Report, String> {
         N3gppCommand::Eap5g(a) => {
             let b = hex::decode(&a.packet).map_err(|e| format!("--packet: {e}"))?;
             let p = Eap5g::parse(&b).map_err(|e| e.to_string())?;
-            let mut r = Report::new("EAP-5G packet (TS 24.502; verify)");
+            let mut r = Report::new("EAP-5G packet (TS 24.502 9.3.2)");
             match p {
                 Eap5g::Request(m) | Eap5g::Response(m) => {
                     r.field("code", if b[0] == 1 { "Request" } else { "Response" });

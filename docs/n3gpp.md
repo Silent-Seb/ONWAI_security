@@ -34,11 +34,11 @@ message as sent, the other side's nonce value, SK_pi / SK_pr and its ID payload 
 signature with the N3IWF certificate and is out of scope. RFC 7296 is not vendored; the oracle (`tools/gen_n3gpp_vectors.py`) is written
 from the same text, so a mismatch with a real implementation would show a misreading of the RFC, not of the Rust.
 
-## EAP-5G: only the envelope, **verify**
+## EAP-5G: only the envelope
 
-TS 24.502 is not local. The library knows the expanded EAP type (254), the 3GPP Vendor-Id (10415) and Vendor-Type 3, the Message-Id and
-spare octets, and leaves the extensions raw. The Message-Id values (5G-Start, 5G-NAS, 5G-Notification, 5G-Stop) and the AN-Parameters /
-NAS-PDU coding are not named. With TS 24.502 supplied they can be added; nothing in the key derivations depends on them.
+The envelope follows TS 24.502 clause 9.3.2: the expanded EAP type (254), the 3GPP Vendor-Id (10415), Vendor-Type 3, the Message-Id
+(1 5G-Start, 2 5G-NAS, 3 5G-Notification, 4 5G-Stop) and the spare octet. What follows is left raw: the AN-parameters, NAS-PDU and
+extensions are not decoded. Nothing in the key derivations depends on them.
 
 ## Not covered
 
