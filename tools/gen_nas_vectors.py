@@ -2,7 +2,7 @@
 """Independent oracle for NAS security protection (EPS and 5GS): writes vectors/nas.json.
 
 Written from TS 33.501 6.4.3 / 6.4.4 / D.2 / D.3, TS 33.401 8.1 / B.1.3 / B.2.3 and TS 24.501 9.1.1 / 9.3 / 4.4.3 (the EPS layout
-and the EPS SERVICE REQUEST short form are from TS 24.301, which is not local: marked verify in the Rust docs). The AES blocks and
+and the EPS SERVICE REQUEST short form are from TS 24.301, against which the Rust layout was checked). The AES blocks and
 CMAC come from the `cryptography` package; the counter block of 128-EEA2, the CMAC input of 128-EIA2, the header layouts, the
 MAC-over-ciphertext order and the COUNT / BEARER / DIRECTION inputs are written here; it shares no code with the Rust implementation.
 

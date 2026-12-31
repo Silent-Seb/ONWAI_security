@@ -1,8 +1,8 @@
 //! EAP-AKA' (RFC 5448, updated by RFC 9048) as profiled by TS 33.402 (4G non-3GPP access) and TS 33.501 Annex F (5G).
 //!
 //! The protocol is the same in 4G and 5G; only the **network name** carried in AT_KDF_INPUT and the **identity** used in the key
-//! derivation differ, and the callers supply both: `sec-eps` users pass the access network identity of TS 24.302 (**verify**, not
-//! a local specification), `sec-5gs` passes the serving network name and the SUPI-based identity of Annex F.3.
+//! derivation differ, and the callers supply both: `sec-eps` users pass the access network identity of TS 24.302 clause 8.1.1
+//! (for example `WLAN`), `sec-5gs` passes the serving network name and the SUPI-based identity of Annex F.3.
 //!
 //! * [`prf_prime`], [`derive_keys`]: `MK = PRF'(IK'|CK', "EAP-AKA'"|Identity)` split into K_encr, K_aut, K_re, MSK and EMSK
 //!   (RFC 5448 §3.3, §3.4.1).

@@ -8,7 +8,7 @@
 //! The AMF additionally processes a longer list of messages **even if their MAC fails or cannot be verified** while a current context
 //! exists but the secure exchange is not established yet (4.4.4.3, NOTE 3): [`amf_ignores_mac_failure`].
 //!
-//! Only 5GS is covered: the EPS rules are in TS 24.301 (not local).
+//! Only 5GS is covered: the EPS rules of TS 24.301 are not implemented.
 
 const EPD_5GMM: u8 = 0x7E;
 

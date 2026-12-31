@@ -7,7 +7,7 @@ derivation and algorithm so you can check a network trace, a core implementation
 > **Status: all 17 steps of the checklist at the end are done** (4G and 5G key derivations, AKA, EAP-AKA', SUCI, mobility and interworking, non-3GPP access,
 > NAS protection, AKMA, all four cipher/integrity algorithms 0-3 including SNOW 3G and ZUC, the `onwai-sec` CLI with `selftest` (986 checks), the browser
 > calculator, `pcap nas` for NGAP captures). The checklist entries describe what each step contains and what it does not. Open items: S1AP (4G) captures,
-> the finer structure of the SOR additional parameters (SOR-CMCI, SOR-SNPN-SI), EAP-AKA' fast re-authentication, and the **verify** marks that rest on TS 24.302 (not yet checked against the text).
+> the finer structure of the SOR additional parameters (SOR-CMCI, SOR-SNPN-SI), EAP-AKA' fast re-authentication, and the **verify** marks that rest on TS 29.503 (not in the spec folder).
 > Rules taken from specifications that are not in the local folder are marked **verify**; see [`docs/specs.md`](docs/specs.md) for what is local.
 > The spec folder also holds the ETSI SAGE documents that SNOW 3G and ZUC are written from (TS 35.215-217 / 35.221-223 only point to them).
 
@@ -195,7 +195,9 @@ Milenage, chain, SUCI, NAS); it is a static page that runs entirely in your brow
 | TS 24.301 | EPS NAS security header and header types |
 | TS 24.502 §9.3.2 | the EAP-5G envelope |
 | TS 23.003 §2.2B, §28.7.3, §28.15.5, §28.16.5 | the SUCI NAI form |
-| TS 24.302, 29.503, the rest of 23.003 *(not yet checked against the text)* | access network identity, SUPI text, `suci-0-…` text: all **verify** |
+| TS 24.302 §8.1.1 | the access network identity |
+| TS 23.003 §2.2, §28.7.2, §28.15, §28.16 | SUPI text forms |
+| TS 29.503 *(not in the spec folder)* | `suci-0-…` text: **verify** |
 | RFC 5448/9048/4187/3748, 7296, 7748; SECG SEC 1/2 | EAP-AKA', IKEv2 AUTH, X25519, ECIES |
 
 ---

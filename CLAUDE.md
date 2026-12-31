@@ -11,7 +11,7 @@ Rust library for the 3GPP 4G/5G authentication and key management (TS 33.501, 33
   written from the specifications. Do not copy or translate other 5G/4G core implementations and do not name other 5G core projects in code, docs or commits
   (say "other public traces" if needed).
 - The specs live in `/home/sebastian/workspace/specs/TS_spec/` and are **not vendored**. Convert with a small `python3 -I` script (docx → text) into the git-ignored
-  `/specs-text/` or the session scratchpad; never commit extracted spec text. Rules from documents that are not local (TS 24.301, 24.302, 23.003, RFCs)
+  `/specs-text/` or the session scratchpad; never commit extracted spec text. Rules from documents that are not local (TS 29.503, 36.413, RFCs)
   are marked **verify** in code docs and in the README.
 - **TS 35.215-217 and 35.221-223 are stubs** (they only point to ETSI SAGE documents). SNOW 3G and ZUC in `sec-ciphers` are written from the SAGE documents in the spec
   folder (`SAGE-*.pdf`, listed in `docs/specs.md`), never from memory, and are tested with their Document 3 data (`vectors/sage.json`, `tools/extract_sage_vectors.py`) and by

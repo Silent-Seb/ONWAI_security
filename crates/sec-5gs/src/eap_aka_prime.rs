@@ -41,7 +41,7 @@ use crate::{
 /// TS 33.501 Annex F.3: the identity of the EAP-AKA' key derivation for a 5G authentication.
 ///
 /// For an IMSI it is the digit string of TS 23.003 clause 2.2 (no "0" prefix, unlike RFC 5448), for a network specific
-/// identifier, GLI or GCI the NAI of clauses 28.7.2 / 28.15.2 / 28.16.2 (**verify**: TS 23.003 is not a local specification;
+/// identifier, GLI or GCI the NAI of clauses 28.7.2 / 28.15.2 / 28.16.2 (TS 23.003;
 /// [`Supi`] already holds the text in that form). It applies whenever AT_KDF_INPUT starts with "5G:" and AT_KDF is 1.
 pub fn identity_for_key_derivation(supi: &Supi) -> Vec<u8> {
     supi.p0().to_vec()

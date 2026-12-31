@@ -15,8 +15,10 @@ Local folder: `/home/sebastian/workspace/specs/TS_spec/` (not vendored here; see
 | TS 24.501 Rel-20 (5GS NAS) | `24501-k10/` (split docx) | present |
 | TS 35.215/216/217, 35.221/222/223 | `3521x/3522x-j00.docx` | downloaded, **but they are stubs** |
 | TS 24.502 (non-3GPP access) | `24502-k10.docx` | present; the EAP-5G envelope (9.3.2) was checked against it |
-| TS 23.003 (`23003-k10.docx`) | `23003-k10.docx` | present; only the SUCI NAI form was checked against it |
-| TS 24.301, 24.302, 29.503, 36.413 | - | not present: rules from them are marked **verify** |
+| TS 23.003 (`23003-k10.docx`) | `23003-k10.docx` | present; checked: the SUPI text forms (2.2, 28.7.2, 28.15, 28.16) and the SUCI NAI (2.2B, 28.7.3) |
+| TS 24.302 (`24302-j00.docx`) | `24302-j00.docx` | present; checked: the access network identity (8.1.1) |
+| TS 24.301 (`24301-k20.docx`) | `24301-k20.docx` | present; checked: the EPS NAS security layout (see NAS security below) |
+| TS 29.503, 36.413 | - | not present: rules from them are marked **verify** |
 | RFC 5448 (EAP-AKA'), RFC 9048 (its update), RFC 4187 (EAP-AKA) | - | read from rfc-editor.org on 2026-12-02, not vendored; used for the EAP packet layout, PRF', AT_MAC and the test vectors (Appendix C of RFC 5448 = Appendix D of RFC 9048) |
 | RFC 3748, 5295, 5216, 9190 | - | not read in full: 3748 only for the EAP header, 5216/9190 are referenced for the EAP-TLS EMSK (the TLS exporter itself is out of scope) |
 

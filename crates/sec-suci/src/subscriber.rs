@@ -22,8 +22,7 @@ pub enum Subscriber {
     },
     /// NAI-based SUPI: the realm stays in the clear, the username is concealed.
     Nai {
-        /// `Nai`, `Gci` or `Gli` (**verify**: the GCI and GLI usernames of TS 23.003 28.15 and 28.16 are assumed to follow
-        /// the same layout).
+        /// `Nai`, `Gci` or `Gli` (a GCI or GLI username is coded the same way, TS 23.003 28.15.5 and 28.16.5).
         supi_type: SupiType,
         /// The username part of the NAI; empty only for the anonymous form of a network specific identifier.
         username: String,

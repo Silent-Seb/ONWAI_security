@@ -28,7 +28,7 @@
 //! | A.22 KTIPSec, KTNAP, KFT | 0x84 | KTNGF or KTWIF | usage type (1) | 256 bits |
 //! | A.23 KIAB | 0x83 | KgNB / S-KgNB / KSN | IAB-donor-CU IP, IAB-node DU IP | 256 bits |
 //!
-//! Uncertain points are marked **verify** in the item docs: the SUPI string coding (TS 23.003 not local), the exact coding of the IP
+//! Uncertain points are marked **verify** in the item docs: the exact coding of the IP
 //! addresses of A.23, and the 16-bit width of the SoR and UPU counters (TS 24.501 shows 2 octets in the container).
 
 use sec_ciphers::{CipherAlg, IntegrityAlg};

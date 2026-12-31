@@ -6,7 +6,7 @@ use crate::Error;
 ///
 /// P0 is "represented as a character string as specified in B.2.1.2 of TS 33.220": UTF-8 octets after NFKC normalisation. For the
 /// IMSI (digits) and for ASCII network specific identifiers NFKC leaves the text unchanged; non-ASCII NAIs are rejected here
-/// rather than normalised wrongly (**verify**: TS 23.003 clauses 2.2, 28.7.2, 28.15.2, 28.16.2 are not local).
+/// rather than normalised wrongly (the forms are those of TS 23.003 clauses 2.2, 28.7.2, 28.15.2 and 28.16.2).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Supi {
     /// An IMSI: 6 to 15 decimal digits (MCC, MNC, MSIN), as in TS 23.003 clause 2.2.

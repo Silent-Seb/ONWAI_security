@@ -45,7 +45,7 @@ pub fn emergency_msk(imei: &[u8]) -> EmergencyMsk {
 
 /// TS 33.402 A.2 input: `FC = 0x20, P0 = access network identity (variable), P1 = SQN ⊕ AK (6 octets)`.
 ///
-/// For EPS non-3GPP access P0 is the access network identity of TS 24.302 (**verify**, not a local specification); for 5G
+/// For EPS non-3GPP access P0 is the access network identity of TS 24.302 clause 8.1.1 (UTF-8, no terminating null); for 5G
 /// (TS 33.501 A.3) the serving network name is used as the value of P0.
 pub fn ck_ik_prime_input(access_network_identity: &[u8], sqn_xor_ak: &[u8; 6]) -> KdfInput {
     KdfInput::new(
