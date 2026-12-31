@@ -447,6 +447,90 @@ fn null_scheme_nai_examples_of_ts_23_003() {
 }
 
 #[test]
+fn snpn_nai_carries_the_nid() {
+    // TS 23.003 28.2 (the domain example) and 28.7.3
+    let text =
+        "type0.rid678.schid0.userid0999999999@5gc.nid000007ed9d5.mnc012.mcc345.3gppnetwork.org";
+    let plmn = Plmn::new("345", "12").unwrap();
+    let suci = Suci::from_nai_with_mnc_len(text, Some(2)).unwrap();
+    assert_eq!(
+        suci.home_network,
+        HomeNetwork::Snpn {
+            plmn,
+            nid: "000007ed9d5".into()
+        }
+    );
+    assert_eq!(suci.to_nai().unwrap(), text);
+    assert_eq!(suci.to_string(), text);
+    assert!(suci.to_sbi_string().is_err());
+    assert_eq!(deconceal(&suci, None).unwrap().supi(), "345120999999999");
+    // the binary identity has no NID field
+    let back = Suci::from_mobile_identity(&suci.to_mobile_identity()).unwrap();
+    assert_eq!(back.home_network, HomeNetwork::Plmn(plmn));
+    assert_eq!(back.with_nid("000007ed9d5").unwrap(), suci);
+    // capitals are kept
+    let upper = text.replace("7ed9d5", "7ED9D5");
+    assert_eq!(
+        upper.parse::<Suci>().unwrap().to_nai().unwrap().len(),
+        text.len()
+    );
+    assert!(
+        upper
+            .parse::<Suci>()
+            .unwrap()
+            .to_nai()
+            .unwrap()
+            .contains("7ED9D5")
+    );
+    for nid in ["", "000007ed9d", "000007ed9d55", "000007ed9dg"] {
+        assert!(
+            text.replace("000007ed9d5", nid).parse::<Suci>().is_err(),
+            "{nid}"
+        );
+        assert!(suci.clone().with_nid(nid).is_err(), "{nid}");
+    }
+}
+
+#[test]
+fn anonymous_suci_with_an_empty_username() {
+    // TS 23.003 28.7.3
+    for (text, user) in [
+        ("type1.rid678.schid0.userid@example.com", ""),
+        (
+            "type1.rid678.schid0.useridanonymous@example.com",
+            "anonymous",
+        ),
+    ] {
+        let suci: Suci = text.parse().unwrap();
+        let subscriber = deconceal(&suci, None).unwrap();
+        assert_eq!(subscriber.supi(), format!("{user}@example.com"));
+        let again = conceal_with_ephemeral(
+            &subscriber,
+            Scheme::Null,
+            &suci.routing_indicator,
+            None,
+            None,
+        )
+        .unwrap();
+        assert_eq!(again.suci, suci);
+        assert_eq!(again.suci.to_nai().unwrap(), text);
+    }
+    let (public, _) = hn_pair(Scheme::ProfileA, 1);
+    let eph = PrivateKey::new([0x11; 32]);
+    let empty = Subscriber::nai("", "example.com").unwrap();
+    assert!(
+        conceal_with_ephemeral(
+            &empty,
+            Scheme::ProfileA,
+            &RoutingIndicator::default(),
+            Some(&public),
+            Some(&eph)
+        )
+        .is_err()
+    );
+}
+
+#[test]
 fn debug_output_never_contains_key_material() {
     let (pubkey, private) = hn_pair(Scheme::ProfileB, 1);
     let eph = PrivateKey::new([0x11; 32]);

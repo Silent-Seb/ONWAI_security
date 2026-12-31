@@ -70,6 +70,12 @@ pub fn conceal_with_ephemeral(
     let (hn_key_id, output, encrypted) = match scheme {
         Scheme::Null => (0, input, None),
         Scheme::ProfileA | Scheme::ProfileB => {
+            // TS 23.003 2.2B: an anonymous SUCI uses the null scheme
+            if input.is_empty() {
+                return Err(Error::InvalidInput(
+                    "an empty username (anonymous SUCI) goes with the null scheme",
+                ));
+            }
             let profile = scheme.profile().expect("ECIES scheme has a profile");
             let key = home_key.ok_or(Error::InvalidInput(
                 "a home network public key is needed for ECIES",

@@ -81,6 +81,9 @@ pub struct ConcealArgs {
     /// IMSI-based SUPI: the MSIN digits.
     #[arg(long)]
     msin: Option<String>,
+    /// Stand-alone non-public network: the NID, 11 hex digits. Needs --plmn.
+    #[arg(long, requires = "plmn")]
+    nid: Option<String>,
     /// Network specific identifier SUPI as `username@realm` (the realm stays in the clear).
     #[arg(long)]
     nai: Option<String>,
@@ -184,6 +187,12 @@ fn describe(r: &mut Report, s: &Suci) {
         HomeNetwork::Plmn(p) => {
             r.field("home_network", format!("MCC {} MNC {}", p.mcc(), p.mnc()));
         }
+        HomeNetwork::Snpn { plmn, nid } => {
+            r.field(
+                "home_network",
+                format!("MCC {} MNC {} NID {nid}", plmn.mcc(), plmn.mnc()),
+            );
+        }
         HomeNetwork::Realm(realm) => {
             r.field("home_network", realm.clone());
         }
@@ -272,6 +281,10 @@ pub fn run(c: &SuciCommand, explain: bool) -> Result<Report, String> {
                 eph.as_ref(),
             )
             .map_err(|e| e.to_string())?;
+            let suci = match &a.nid {
+                Some(nid) => out.suci.with_nid(nid).map_err(|e| format!("--nid: {e}"))?,
+                None => out.suci,
+            };
             let mut r = Report::new("SUCI concealment (TS 33.501 6.12.2, Annex C)");
             r.field("supi", subscriber.supi());
             if explain {
@@ -287,8 +300,8 @@ pub fn run(c: &SuciCommand, explain: bool) -> Result<Report, String> {
                     r.field("mac_tag", hex::encode(&e.mac));
                 }
             }
-            describe(&mut r, &out.suci);
-            forms(&mut r, &out.suci);
+            describe(&mut r, &suci);
+            forms(&mut r, &suci);
             Ok(r)
         }
         SuciCommand::Deconceal(a) => {

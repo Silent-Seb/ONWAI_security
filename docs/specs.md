@@ -37,7 +37,7 @@ what Annex C restates; the six sets of C.4 pin the key derivation, the counter m
 (`type<t>.rid….schid….hnkey….ecckey….cip….mac…@realm`, without `hnkey` for the null scheme) is TS 23.003 (`23003-k10.docx`) clauses
 2.2B, 28.7.3, 28.15.5 and 28.16.5, checked on 2027-01-01. Its SUPI type numbers GLI as 2 and GCI as 3, the reverse of the SUPI format
 of the binary identity in TS 24.501; each form follows its own specification. The `suci-0-…` text comes from TS 29.503, which is not
-local: marked **verify**. SNPN realms with a `nid` label are not supported.
+local: marked **verify**. An SNPN adds `nid<NID>` (11 hex digits, clause 12.7.1) to the realm (clause 28.2).
 Their scheme-output strings are pinned by C.4.2.2, C.4.3.2 and C.4.4.2.
 
 ## Mobility and interworking (step 10)

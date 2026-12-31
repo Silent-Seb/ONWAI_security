@@ -25,7 +25,7 @@ pub enum Subscriber {
         /// `Nai`, `Gci` or `Gli` (**verify**: the GCI and GLI usernames of TS 23.003 28.15 and 28.16 are assumed to follow
         /// the same layout).
         supi_type: SupiType,
-        /// The username part of the NAI.
+        /// The username part of the NAI; empty only for the anonymous form of a network specific identifier.
         username: String,
         /// The realm part of the NAI.
         realm: String,
@@ -47,7 +47,7 @@ impl Subscriber {
         })
     }
 
-    /// A network specific identifier `username@realm`.
+    /// A network specific identifier `username@realm`. The username may be empty (anonymous SUCI, TS 23.003 clause 2.2B).
     pub fn nai(username: &str, realm: &str) -> Result<Self, Error> {
         Self::nai_of_type(SupiType::Nai, username, realm)
     }
@@ -57,8 +57,13 @@ impl Subscriber {
         if supi_type == SupiType::Imsi {
             return Err(Error::InvalidInput("an IMSI is not a NAI"));
         }
-        if username.is_empty() || realm.is_empty() {
-            return Err(Error::InvalidInput("username and realm must not be empty"));
+        if realm.is_empty() {
+            return Err(Error::InvalidInput("the realm must not be empty"));
+        }
+        if username.is_empty() && supi_type != SupiType::Nai {
+            return Err(Error::InvalidInput(
+                "only a network specific identifier may have an empty username",
+            ));
         }
         if !username.is_ascii() || !realm.is_ascii() {
             return Err(Error::InvalidInput(
@@ -124,7 +129,7 @@ impl Subscriber {
     ) -> Result<Self, Error> {
         use crate::suci::HomeNetwork;
         match (supi_type, home) {
-            (SupiType::Imsi, HomeNetwork::Plmn(plmn)) => {
+            (SupiType::Imsi, HomeNetwork::Plmn(plmn) | HomeNetwork::Snpn { plmn, .. }) => {
                 let msin = unpack_digits(input)?;
                 Self::imsi(*plmn, &msin).map_err(|_| Error::InvalidScheme("MSIN length"))
             }
@@ -211,7 +216,9 @@ mod tests {
         let n = Subscriber::parse("verylongusername1@3gpp.com", 2).unwrap();
         assert_eq!(n.supi(), "verylongusername1@3gpp.com");
         assert_eq!(n.scheme_input(), b"verylongusername1");
-        assert!(Subscriber::parse("@x", 2).is_err());
+        assert_eq!(Subscriber::parse("@x", 2).unwrap().supi(), "@x"); // anonymous
+        assert!(Subscriber::parse("x@", 2).is_err());
+        assert!(Subscriber::nai_of_type(SupiType::Gci, "", "x").is_err());
         assert!(Subscriber::parse("é@x", 2).is_err());
         assert!(Subscriber::parse("2740", 3).is_err());
     }

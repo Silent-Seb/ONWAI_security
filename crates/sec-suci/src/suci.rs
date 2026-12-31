@@ -195,6 +195,14 @@ impl fmt::Display for RoutingIndicator {
 pub enum HomeNetwork {
     /// MCC and MNC.
     Plmn(Plmn),
+    /// An IMSI of a stand-alone non-public network: MCC, MNC and the network identifier. Only the NAI form carries the NID (TS 23.003
+    /// clauses 28.2, 28.7.3); the binary identity keeps the PLMN alone, and there is no `suci-0-…` text for it.
+    Snpn {
+        /// MCC and MNC.
+        plmn: Plmn,
+        /// The NID, 11 hexadecimal digits (TS 23.003 clause 12.7.1), in the case it was given.
+        nid: String,
+    },
     /// The realm part of a network specific identifier, GCI or GLI.
     Realm(String),
 }
@@ -230,6 +238,10 @@ impl Suci {
     ) -> Result<Self, Error> {
         match (&home_network, supi_type) {
             (HomeNetwork::Plmn(_), SupiType::Imsi) => {}
+            (HomeNetwork::Snpn { nid, .. }, SupiType::Imsi) if is_nid(nid) => {}
+            (HomeNetwork::Snpn { .. }, SupiType::Imsi) => {
+                return Err(Error::InvalidInput("a NID is 11 hexadecimal digits"));
+            }
             (HomeNetwork::Realm(r), t) if t != SupiType::Imsi && !r.is_empty() => {}
             _ => {
                 return Err(Error::InvalidInput(
@@ -264,13 +276,33 @@ impl Suci {
         Ok(suci)
     }
 
+    /// The same IMSI-based SUCI for a stand-alone non-public network: adds the NID to the home network identifier.
+    ///
+    /// # Errors
+    /// [`Error::InvalidInput`] when the SUCI is not IMSI-based or `nid` is not 11 hexadecimal digits.
+    pub fn with_nid(mut self, nid: &str) -> Result<Self, Error> {
+        let (HomeNetwork::Plmn(plmn) | HomeNetwork::Snpn { plmn, .. }) = self.home_network else {
+            return Err(Error::InvalidInput(
+                "a NID goes with an IMSI-based SUCI; a NAI carries it in its realm",
+            ));
+        };
+        if !is_nid(nid) {
+            return Err(Error::InvalidInput("a NID is 11 hexadecimal digits"));
+        }
+        self.home_network = HomeNetwork::Snpn {
+            plmn,
+            nid: nid.to_owned(),
+        };
+        Ok(self)
+    }
+
     // ---------------------------------------------------------------- binary: TS 24.501 §9.11.3.4
 
     /// The contents of the 5GS mobile identity information element (from octet 4: type and SUPI format, …).
     pub fn to_mobile_identity(&self) -> Vec<u8> {
         let mut v = vec![self.supi_type.value() << 4 | 0x01]; // type of identity 001 = SUCI
         match &self.home_network {
-            HomeNetwork::Plmn(plmn) => {
+            HomeNetwork::Plmn(plmn) | HomeNetwork::Snpn { plmn, .. } => {
                 v.extend_from_slice(&plmn.sn_id().0);
                 v.extend_from_slice(&self.routing_indicator.encode());
                 v.push(self.scheme.id());
@@ -386,10 +418,18 @@ impl Suci {
     /// The SBI text `suci-0-MCC-MNC-RI-SCHEME-KEYID-OUTPUT` (**verify**: TS 23.003/29.503). IMSI-based SUCIs only. The output
     /// is the MSIN digits for the null scheme and lower-case hex otherwise.
     pub fn to_sbi_string(&self) -> Result<String, Error> {
-        let HomeNetwork::Plmn(plmn) = &self.home_network else {
-            return Err(Error::InvalidInput(
-                "the suci-… text form is defined for IMSI-based SUCIs; use the NAI form",
-            ));
+        let plmn = match &self.home_network {
+            HomeNetwork::Plmn(plmn) => plmn,
+            HomeNetwork::Snpn { .. } => {
+                return Err(Error::InvalidInput(
+                    "the suci-… text form has no NID; use the NAI form",
+                ));
+            }
+            HomeNetwork::Realm(_) => {
+                return Err(Error::InvalidInput(
+                    "the suci-… text form is defined for IMSI-based SUCIs; use the NAI form",
+                ));
+            }
         };
         Ok(format!(
             "suci-0-{}-{}-{}-{}-{}-{}",
@@ -409,6 +449,11 @@ impl Suci {
             HomeNetwork::Plmn(p) => {
                 format!("5gc.mnc{}.mcc{}.3gppnetwork.org", p.mnc_padded(), p.mcc())
             }
+            HomeNetwork::Snpn { plmn, nid } => format!(
+                "5gc.nid{nid}.mnc{}.mcc{}.3gppnetwork.org",
+                plmn.mnc_padded(),
+                plmn.mcc()
+            ),
             HomeNetwork::Realm(r) => r.clone(),
         };
         let hn_key = match self.scheme {
@@ -494,7 +539,7 @@ impl Suci {
             }
         };
         let home_network = if supi_type == SupiType::Imsi {
-            HomeNetwork::Plmn(plmn_of_realm(realm, mnc_len)?)
+            network_of_realm(realm, mnc_len)?
         } else {
             HomeNetwork::Realm(realm.to_owned())
         };
@@ -556,8 +601,13 @@ fn num(text: &str, max: u8) -> Result<u8, Error> {
         .ok_or(Error::Malformed("number out of range"))
 }
 
-/// `5gc.mncNNN.mccNNN.3gppnetwork.org` (and without the `5gc.` label) to a PLMN (TS 23.003 28.7.3).
-fn plmn_of_realm(realm: &str, mnc_len: Option<usize>) -> Result<Plmn, Error> {
+fn is_nid(nid: &str) -> bool {
+    nid.len() == 11 && nid.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+/// `5gc.mncNNN.mccNNN.3gppnetwork.org` or, for an SNPN, `5gc.nid<NID>.mncNNN.mccNNN.3gppnetwork.org` (both also without the
+/// `5gc.` label) to the home network (TS 23.003 28.2, 28.7.3).
+fn network_of_realm(realm: &str, mnc_len: Option<usize>) -> Result<HomeNetwork, Error> {
     let lower = realm.to_ascii_lowercase();
     let body = lower.strip_prefix("5gc.").unwrap_or(&lower);
     let body = body
@@ -565,6 +615,18 @@ fn plmn_of_realm(realm: &str, mnc_len: Option<usize>) -> Result<Plmn, Error> {
         .ok_or(Error::Malformed(
             "realm is not of the form mncNNN.mccNNN.3gppnetwork.org",
         ))?;
+    let (nid, body) = match body.strip_prefix("nid") {
+        Some(rest) => {
+            let (nid, body) = rest
+                .split_once('.')
+                .filter(|(nid, _)| is_nid(nid))
+                .ok_or(Error::Malformed("a NID is 11 hexadecimal digits"))?;
+            // `lower` has the octet positions of `realm`: take the NID in the case it was written
+            let at = lower.find("nid").expect("the label was just found") + 3;
+            (Some(&realm[at..at + nid.len()]), body)
+        }
+        None => (None, body),
+    };
     let (mnc, mcc) = body.split_once('.').ok_or(Error::Malformed(
         "realm is not of the form mncNNN.mccNNN.3gppnetwork.org",
     ))?;
@@ -574,13 +636,22 @@ fn plmn_of_realm(realm: &str, mnc_len: Option<usize>) -> Result<Plmn, Error> {
     let mcc = mcc
         .strip_prefix("mcc")
         .ok_or(Error::Malformed("realm lacks mccNNN"))?;
-    match mnc_len {
-        None | Some(3) => Ok(Plmn::new(mcc, mnc)?),
-        Some(2) if mnc.len() == 3 && mnc.starts_with('0') => Ok(Plmn::new(mcc, &mnc[1..])?),
-        Some(_) => Err(Error::InvalidInput(
-            "a 2-digit MNC needs a realm MNC of the form 0NN; the length must be 2 or 3",
-        )),
-    }
+    let plmn = match mnc_len {
+        None | Some(3) => Plmn::new(mcc, mnc)?,
+        Some(2) if mnc.len() == 3 && mnc.starts_with('0') => Plmn::new(mcc, &mnc[1..])?,
+        Some(_) => {
+            return Err(Error::InvalidInput(
+                "a 2-digit MNC needs a realm MNC of the form 0NN; the length must be 2 or 3",
+            ));
+        }
+    };
+    Ok(match nid {
+        Some(nid) => HomeNetwork::Snpn {
+            plmn,
+            nid: nid.to_owned(),
+        },
+        None => HomeNetwork::Plmn(plmn),
+    })
 }
 
 impl FromStr for Suci {
@@ -602,7 +673,7 @@ impl fmt::Display for Suci {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let s = match self.home_network {
             HomeNetwork::Plmn(_) => self.to_sbi_string(),
-            HomeNetwork::Realm(_) => self.to_nai(),
+            HomeNetwork::Snpn { .. } | HomeNetwork::Realm(_) => self.to_nai(),
         };
         match s {
             Ok(s) => f.write_str(&s),
