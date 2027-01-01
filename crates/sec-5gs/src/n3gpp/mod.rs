@@ -14,8 +14,8 @@
 //! ([`non_3gpp_ul_count`]).
 //!
 //! * [`eap5g`]: the EAP-5G packet envelope between UE and N3IWF/TNGF (TS 24.502 9.3.2).
-//! * [`ikev2`]: the IKEv2 AUTH payload value of RFC 7296 §2.15 / §2.16 from KN3IWF (MSK) or KTIPSec (PSK) (**verify**: RFC 7296 is not
-//!   vendored).
+//! * [`ikev2`]: the IKEv2 AUTH payload value of RFC 7296 §2.15 / §2.16 from KN3IWF (MSK) or KTIPSec (PSK) (checked against the
+//!   RFC, which is not vendored).
 
 use sec_core::secret_newtype;
 use sec_eps::eap_aka_prime::Msk;

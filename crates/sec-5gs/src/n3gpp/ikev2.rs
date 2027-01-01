@@ -1,7 +1,7 @@
 //! The IKEv2 AUTH payload value (RFC 7296 §2.15, §2.16) for the non-3GPP access of TS 33.501.
 //!
-//! **verify**: RFC 7296 is not vendored; the formulas below are those of §2.15, checked only against an independent implementation
-//! written from the same text (`tools/gen_n3gpp_vectors.py`), not against traffic.
+//! The formulas below are those of RFC 7296 §2.15 (checked against the text; the RFC is not vendored). Their values are checked against
+//! an independent implementation written from the same text (`tools/gen_n3gpp_vectors.py`), not against traffic.
 //!
 //! ```text
 //! AUTH = prf( prf(Shared Secret, "Key Pad for IKEv2"), <SignedOctets> )
@@ -9,7 +9,8 @@
 //! ResponderSignedOctets = RealMessage2 | NonceIData | prf(SK_pr, RestOfRespIDPayload)
 //! ```
 //!
-//! * `RealMessage1` / `RealMessage2` are the first (IKE_SA_INIT request / response) messages as sent, header included.
+//! * `RealMessage1` / `RealMessage2` are the first (IKE_SA_INIT request / response) messages as sent, from the first octet of the IKE header.
+//!   The four zero octets in front of a message on UDP port 4500 (the non-ESP marker) are **not** part of it.
 //! * `NonceRData` / `NonceIData` are the nonce *values* (no generic payload header) of the other side.
 //! * `RestOfInitIDPayload` is the ID payload without its 4-octet generic header: the ID type, three reserved octets and the
 //!   identification data.

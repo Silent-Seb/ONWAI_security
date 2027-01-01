@@ -23,16 +23,16 @@ EAP-AKA' MSK (AUN3 without the 5G hierarchy, no KAUSF, no KAMF) ──first 256 
 | 7A.2.4 | N5CW device, TWIF | `n3gpp::trusted_twif_n5cw` (a fresh primary authentication must come first, NOTE 1) |
 | 7B.7.2 / 7B.7.3 | AUN3 behind a 5G-RG | `aun3_without_hierarchy` (MSK) / `aun3_with_hierarchy` (KWAGF, COUNT 0) |
 
-## IKEv2 AUTH (RFC 7296 2.15, 2.16): **verify**
+## IKEv2 AUTH (RFC 7296 2.15, 2.16)
 
 ```
 AUTH = prf( prf(shared secret, "Key Pad for IKEv2"), RealMessage | Nonce(other side) | prf(SK_p, ID payload without its generic header) )
 ```
 
 The library computes this for the four HMAC PRFs (transform IDs 2, 5, 6, 7). It does not run IKEv2: the caller supplies the IKE_SA_INIT
-message as sent, the other side's nonce value, SK_pi / SK_pr and its ID payload body. The responder's first AUTH (before EAP) is a
-signature with the N3IWF certificate and is out of scope. RFC 7296 is not vendored; the oracle (`tools/gen_n3gpp_vectors.py`) is written
-from the same text, so a mismatch with a real implementation would show a misreading of the RFC, not of the Rust.
+message as sent (from the IKE header on: without the four zero octets of the non-ESP marker on UDP port 4500), the other side's nonce value, SK_pi / SK_pr and its ID payload body. The responder's first AUTH (before EAP) is a
+signature with the N3IWF certificate and is out of scope. The formulas were checked against RFC 7296 (not vendored). The oracle
+(`tools/gen_n3gpp_vectors.py`) is written from the same text, and no value has been checked against another IKEv2 implementation.
 
 ## EAP-5G: only the envelope
 

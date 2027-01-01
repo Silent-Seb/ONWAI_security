@@ -54,7 +54,7 @@ TS 38.413 (`38413-j40.docx`) gives the NCC range `INTEGER (0..7)`; its keySetCha
 ## Non-3GPP access (step 11)
 
 TS 33.501 clauses 7, 7A, 7B and Annex A.9, A.22 are local. RFC 7296 (IKEv2, AUTH computation 2.15 and 2.16) and RFC 3748 (expanded EAP type) are
-not vendored. TS 24.502 clause 9.3.2 gives the EAP-5G packet format; only the envelope is implemented (the
+not vendored; the AUTH formulas were checked against RFC 7296 on 2027-01-01. TS 24.502 clause 9.3.2 gives the EAP-5G packet format; only the envelope is implemented (the
 AN-parameters and NAS-PDU stay raw). See `docs/n3gpp.md`.
 
 ## NAS security (step 12)

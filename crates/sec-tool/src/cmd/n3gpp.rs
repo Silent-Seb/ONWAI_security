@@ -196,7 +196,7 @@ pub fn run(c: &N3gppCommand, explain: bool) -> Result<Report, String> {
             let (sk, id) = (dec(&a.sk_p, "--sk-p")?, dec(&a.id_body, "--id-body")?);
             let signed = ikev2::signed_octets(prf, &msg, &nonce, &sk, &id);
             let value = ikev2::auth_value(prf, &secret, &signed);
-            let mut r = Report::new("IKEv2 AUTH payload value (RFC 7296 2.15; verify)");
+            let mut r = Report::new("IKEv2 AUTH payload value (RFC 7296 2.15)");
             if explain {
                 r.field("prf", format!("{prf:?} (transform {})", prf.id()));
                 r.field(
