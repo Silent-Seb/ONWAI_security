@@ -29,7 +29,7 @@ const SSSLI: u8 = 1 << 3;
 /// One SOR-CMCI rule (figure 9.11.3.51.8, table 9.11.3.51.3).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CmciRule {
-    /// The Tsor-cm timer value: octet 2 of the GPRS timer IE (TS 24.008 10.5.7.3, **verify**: not local).
+    /// The Tsor-cm timer value: octet 2 of the GPRS timer IE (TS 24.008 10.5.7.3).
     pub timer: u8,
     /// The criterion type (1 DNN, 2 S-NSSAI SST, 3 SST and SD, 4 IMS registration signalling, 5 MMTEL voice, 6 MMTEL video, 7 SMS over
     /// NAS or SMSoIP, 8 SOR security check not successful, 0xFF match all; others are spare and the rule is ignored by the UE).

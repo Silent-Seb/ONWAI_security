@@ -203,9 +203,5 @@ fn ncc_is_a_three_bit_counter() {
     for _ in 0..7 {
         c.next_hop();
     }
-    assert_eq!(
-        c.nh().1,
-        0,
-        "NCC wraps from 7 to 0 (verify against TS 36.413)"
-    );
+    assert_eq!(c.nh().1, 0, "NCC wraps from 7 to 0 (TS 33.401: 3 bits)");
 }

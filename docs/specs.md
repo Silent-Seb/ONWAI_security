@@ -18,7 +18,8 @@ Local folder: `/home/sebastian/workspace/specs/TS_spec/` (not vendored here; see
 | TS 23.003 (`23003-k10.docx`) | `23003-k10.docx` | present; checked: the SUPI text forms (2.2, 28.7.2, 28.15, 28.16) and the SUCI NAI (2.2B, 28.7.3) |
 | TS 24.302 (`24302-j00.docx`) | `24302-j00.docx` | present; checked: the access network identity (8.1.1) |
 | TS 24.301 (`24301-k20.docx`) | `24301-k20.docx` | present; checked: the EPS NAS security layout (see NAS security below) |
-| TS 29.503, 36.413 | - | not present: rules from them are marked **verify** |
+| TS 29.503 | - | not present: rules from it are marked **verify** |
+| TS 36.413 | - | not present; no rule rests on it (the NCC range is that of TS 33.401 7.2.2) |
 | RFC 5448 (EAP-AKA'), RFC 9048 (its update), RFC 4187 (EAP-AKA) | - | read from rfc-editor.org on 2026-12-02, not vendored; used for the EAP packet layout, PRF', AT_MAC and the test vectors (Appendix C of RFC 5448 = Appendix D of RFC 9048) |
 | RFC 3748, 5295, 5216, 9190 | - | not read in full: 3748 only for the EAP header, 5216/9190 are referenced for the EAP-TLS EMSK (the TLS exporter itself is out of scope) |
 
@@ -47,8 +48,8 @@ Their scheme-output strings are pinned by C.4.2.2, C.4.3.2 and C.4.4.2.
 All of it is TS 33.501 (local) plus the TS 24.501 container layouts (local): 6.9.2.3 (handover), 6.9.3 (mobility registration update),
 6.9.4 (key change on the fly), 6.14 and 6.15 (SoR and UPU counters), 8.2-8.6 (interworking), Annex A.9-A.20 and A.23, Annex M.3.3.2 (KIAB), and
 TS 24.501 9.11.2.6, 9.11.2.7, 9.11.2.9, 9.11.3.32, 9.11.3.34 and 4.4.3.3 (which octets the container MAC covers). The EPS side uses TS 33.401 A.3 and A.4.
-TS 38.413 (NGAP, for the NCC range and the keySetChangeIndicator and NSCI semantics) and TS 38.331 (the RRC containers that carry the NAS containers)
-are not local: marked **verify**.
+TS 38.413 (`38413-j40.docx`) gives the NCC range `INTEGER (0..7)`; its keySetChangeIndicator and NSCI semantics have not been checked here. TS 38.331
+(the RRC containers that carry the NAS containers) is not local.
 
 ## Non-3GPP access (step 11)
 

@@ -21,7 +21,7 @@ pub fn split_nas_count(count: u32) -> Option<(u16, u8)> {
     (count >> 24 == 0).then_some(((count >> 8) as u16, count as u8))
 }
 
-/// NCC is a 3-bit value in NGAP and wraps (**verify**: TS 38.413 for the range).
+/// NCC is a 3-bit value in NGAP (0..=7, TS 38.413) and wraps: it is the 3 least significant bits of the NH derivation counter (TS 33.501).
 const NCC_MODULUS: u8 = 8;
 
 /// The AMF's and the UE's view of the AS key chain of one KAMF.

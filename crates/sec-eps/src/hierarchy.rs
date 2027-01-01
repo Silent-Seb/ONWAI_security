@@ -19,7 +19,7 @@ pub fn split_nas_count(count: u32) -> Option<(u16, u8)> {
 /// The BEARER input of the NAS algorithms: the constant 0 (8.1.1).
 pub const NAS_BEARER: u8 = 0;
 
-/// The NH chaining counter is a 3-bit value in S1AP (0..=7) and wraps (**verify**: TS 36.413 for the range).
+/// The NH chaining counter is a 3-bit value (0..=7) and wraps: it is the 3 least significant bits of the NH derivation counter (TS 33.401 7.2.2).
 const NCC_MODULUS: u8 = 8;
 
 /// The MME's and the UE's view of the AS key chain of one KASME: the active KeNB with its NCC and the NH chain.
