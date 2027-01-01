@@ -81,7 +81,7 @@ def protect(gen, conn, direction, htype, ealg, ialg, kenc, kint, count, plain):
 
 
 doc = {
-    "source": "independent oracle tools/gen_nas_vectors.py (TS 33.501 6.4.3/6.4.4, TS 33.401 8.1, TS 24.501 9.1.1/9.3; EPS layout verify)",
+    "source": "independent oracle tools/gen_nas_vectors.py (TS 33.501 6.4.3/6.4.4, TS 33.401 8.1, TS 24.501 9.1.1/9.3)",
     "cases": [], "service_request": [],
 }
 COUNTS = [0, 1, 255, 256, 257, 70000, 0x123456, 0xFFFFFF]

@@ -23,7 +23,7 @@
 //! Not implemented: the initial message without a valid security
 //! context (carried in the SECURITY MODE COMPLETE) and the 5GS CONTROL PLANE SERVICE REQUEST with a CIoT small data container (see [`initial`]).
 //!
-//! **verify**: TS 24.007 (the PD value `0x7`, the EPD values `0x7E` and `0x2E`) is not checked here.
+//! The PD value `0x7` and the EPD values `0x7E` and `0x2E` are those of TS 24.007 11.2.3.1.1 and 11.2.3.1.1A.
 #![forbid(unsafe_code)]
 
 pub mod acceptance;

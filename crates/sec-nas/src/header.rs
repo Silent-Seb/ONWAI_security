@@ -10,11 +10,11 @@
 
 use crate::Error;
 
-/// EPD of 5GS mobility management messages (TS 24.007, **verify**).
+/// EPD of 5GS mobility management messages (TS 24.007 11.2.3.1.1A).
 pub const EPD_5GMM: u8 = 0x7E;
-/// EPD of 5GS session management messages (TS 24.007, **verify**).
+/// EPD of 5GS session management messages (TS 24.007 11.2.3.1.1A).
 pub const EPD_5GSM: u8 = 0x2E;
-/// Protocol discriminator of EPS mobility management messages (TS 24.007, **verify**).
+/// Protocol discriminator of EPS mobility management messages (TS 24.007 11.2.3.1.1).
 pub const PD_EMM: u8 = 0x07;
 /// EPS security header type of the SERVICE REQUEST (TS 24.301 9.3.1).
 pub const EPS_SERVICE_REQUEST_TYPE: u8 = 12;

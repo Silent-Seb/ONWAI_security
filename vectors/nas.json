@@ -1,5 +1,5 @@
 {
- "source": "independent oracle tools/gen_nas_vectors.py (TS 33.501 6.4.3/6.4.4, TS 33.401 8.1, TS 24.501 9.1.1/9.3; EPS layout verify)",
+ "source": "independent oracle tools/gen_nas_vectors.py (TS 33.501 6.4.3/6.4.4, TS 33.401 8.1, TS 24.501 9.1.1/9.3)",
  "cases": [
   {
    "gen": "5g",

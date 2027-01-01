@@ -60,8 +60,8 @@ AN-parameters and NAS-PDU stay raw). See `docs/n3gpp.md`.
 
 Local: TS 24.501 4.4.3 (COUNT, replay, integrity, ciphering), 4.4.4 (integrity of signalling), 4.4.6, 9.1.1 (formats), 9.3 (security header types), 9.7 (message types),
 TS 33.501 6.4.3-6.4.5, D.2/D.3, TS 33.401 8.1, 8.2 (BEARER 0 for EPS NAS, the 16-bit short MAC of the SERVICE REQUEST). TS 24.301 (`24301-k20.docx`): 4.4.3.3, 4.4.3.4 and 4.4.5 (what is integrity protected and ciphered), 8.2.25, 8.2.33, 8.2.35, 9.3.1 (header types),
-9.9.3.19 and 9.9.3.28 (SERVICE REQUEST). The EPS NAS layout was checked against these clauses. TS 24.007 (the protocol discriminator and EPD
-values) is in the folder but has not been checked here: **verify**.
+9.9.3.19 and 9.9.3.28 (SERVICE REQUEST). The EPS NAS layout was checked against these clauses. TS 24.007 (`24007-k10.docx`): 11.2.3.1.1 and 11.2.3.1.1A (the protocol discriminator and
+EPD values) and 11.2.4 (the lengths of unknown IEIs).
 
 ## AKMA (step 17)
 

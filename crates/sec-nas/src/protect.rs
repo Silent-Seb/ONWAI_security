@@ -102,7 +102,8 @@ fn ciphered_part(header_type: HeaderType, body: &[u8]) -> Result<Option<Range<us
 }
 
 /// Finds the container value in a plain CONTROL PLANE SERVICE REQUEST (TS 24.301 Table 8.2.33.1); `None` if it has neither container.
-/// Element formats of unknown IEIs follow TS 24.007: bit 8 set is one octet, `0x7X` has a two-octet length, else a one-octet length.
+/// Element formats of unknown IEIs follow TS 24.007 11.2.4 for EPS: bit 8 set is one octet, `0x78` to `0x7F` have a two-octet length,
+/// else a one-octet length (in 5GS the two-octet range is `0x70` to `0x7F`).
 fn control_plane_container(m: &[u8]) -> Result<Option<Range<usize>>, Error> {
     const TRUNCATED: Error = Error::Malformed("truncated CONTROL PLANE SERVICE REQUEST");
     let [first, message_type, _, ..] = *m else {
@@ -120,7 +121,7 @@ fn control_plane_container(m: &[u8]) -> Result<Option<Range<usize>>, Error> {
         if iei & 0x80 != 0 {
             continue;
         }
-        let length = if iei & 0xF0 == 0x70 {
+        let length = if iei & 0x78 == 0x78 {
             let l = m.get(at..at + 2).ok_or(TRUNCATED)?;
             at += 2;
             usize::from(u16::from_be_bytes([l[0], l[1]]))

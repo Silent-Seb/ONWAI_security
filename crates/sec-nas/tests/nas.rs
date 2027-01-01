@@ -433,6 +433,15 @@ fn partial_ciphering_is_only_for_the_control_plane_service_request() {
     let body = &out[6..];
     assert_eq!((&body[..5], body[7]), (&plain[..5], 0xD1));
     assert_ne!(&body[5..7], &plain[5..7]);
+    // unknown IEIs before the container (TS 24.007 11.2.4, EPS): 0x70 has a one-octet length, 0x79 a two-octet length
+    for unknown in [&[0x70, 0x01, 0xEE][..], &[0x79, 0x00, 0x01, 0xEE]] {
+        let head = [&[0x07, 0x4D, 0x00][..], unknown, &[0x67, 0x02]].concat();
+        let plain = [&head[..], &[0xAA, 0xBB]].concat();
+        let out = send(Generation::Eps, &plain).unwrap();
+        let (clear, ciphered) = out[6..].split_at(head.len());
+        assert_eq!(clear, head);
+        assert_ne!(ciphered, [0xAA, 0xBB]);
+    }
     for bad in [
         &[0x07, 0x41, 0x00][..],                                 // another message
         &[0x07, 0x4D],                                           // too short
